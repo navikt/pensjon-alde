@@ -18,6 +18,7 @@ import {
   finnAktivitetUnderBehandling,
   nesteSideFraEvent,
 } from '~/behandling-events/event-handling'
+import AktivitetVelger from '~/components/AktivitetVelger'
 import FeilendeBehandling from '~/components/FeilendeBehandling'
 import AldeLoader from '~/components/Loader'
 import { settingsContext } from '~/context/settings-context'
@@ -25,6 +26,7 @@ import { BehandlingEventsContext, useBehandlingEvents } from '~/hooks/use-behand
 import { useIsSubmitting } from '~/hooks/use-is-submitting'
 import { useSamletRevalidering } from '~/hooks/use-samlet-revalidering'
 import { AktivitetStatus, AldeBehandlingStatus, type BehandlingDTO, BehandlingStatus } from '~/types/behandling'
+import { finnAapneAktiviteterForSaksbehandler } from '~/utils/aapne-aktiviteter'
 import {
   aktivitetSomVenterPaSaksbehandler,
   kanGaTilbakeTilSaksbehandler,
@@ -278,7 +280,14 @@ export default function Behandling({ loaderData }: Route.ComponentProps) {
     [sisteAktiviteter],
   )
 
-  // Create steps with redirect URLs
+  const aapneAktiviteter = React.useMemo(
+    () => finnAapneAktiviteterForSaksbehandler(behandling.aktiviteter),
+    [behandling.aktiviteter],
+  )
+
+  const visAktivitetVelger =
+    Boolean(currentAktivitetId) && aapneAktiviteter.length > 1 && !isLoading && !behandlingFeiler
+
   const allSteps = React.useMemo(() => {
     const aktivitetSteps = visibleAktiviteter.map(aktivitet => ({
       ...aktivitet,
@@ -400,7 +409,8 @@ export default function Behandling({ loaderData }: Route.ComponentProps) {
                         status={finnStatus(step)}
                         title={step.friendlyName}
                         onClick={() => {
-                          if (!showStepper || !step.redirectUrl) return
+                          if (!step.redirectUrl) return
+                          if (!showStepper && !aapneAktiviteter.some(it => it.aktivitetId === step.aktivitetId)) return
 
                           navigate(step.redirectUrl)
                         }}
@@ -413,13 +423,18 @@ export default function Behandling({ loaderData }: Route.ComponentProps) {
           </Box>
         </Show>
 
-        <main className={behandlingStyles.mainContent}>
+        <main
+          className={`${behandlingStyles.mainContent} ${visAktivitetVelger ? behandlingStyles.medAktivitetVelger : ''}`}
+        >
           {isLoading ? (
             <AldeLoader aktivitetNavn={aktivitetUnderBehandling} />
           ) : behandlingFeiler ? (
             <FeilendeBehandling behandling={behandling} retry={retry} avbrytAktivitet={avbrytAktivitet} />
           ) : (
             <BehandlingEventsContext value={sseLive}>
+              {visAktivitetVelger && currentAktivitetId && (
+                <AktivitetVelger aktiviteter={aapneAktiviteter} valgtAktivitetId={currentAktivitetId} />
+              )}
               <Outlet context={{ behandling, avbrytAktivitet }} />
             </BehandlingEventsContext>
           )}
