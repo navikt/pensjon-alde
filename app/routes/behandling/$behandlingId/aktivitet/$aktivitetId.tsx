@@ -4,6 +4,7 @@ import { Outlet, redirect, useOutlet, useOutletContext } from 'react-router'
 import { createBehandlingApi } from '~/api/behandling-api'
 import AktivitetDebug from '~/components/AktivitetDebug'
 import type { AktivitetDTO } from '~/types/behandling'
+import { erAktivitetReadOnly } from '~/utils/aktivitet-read-only'
 import { isAktivitetDebugEnabled } from '~/utils/env.server'
 import { buildAktivitetRedirectUrl } from '~/utils/handler-discovery'
 import type { Route } from './+types/$aktivitetId'
@@ -64,7 +65,7 @@ export default function Aktivitet({ loaderData }: Route.ComponentProps) {
 
   return (
     <Page.Block className="aktivitet">
-      <Outlet context={{ behandling, aktivitet, avbrytAktivitet }} />
+      <Outlet context={{ behandling, aktivitet, avbrytAktivitet, readOnly: erAktivitetReadOnly(aktivitet) }} />
       {!outlet && (
         <Page.Block gutters>
           <InfoCard data-color="info" as="section" aria-label="Aktivitet ikke implementert enda">
