@@ -17,7 +17,7 @@ import {
   useDatepicker,
   VStack,
 } from '@navikt/ds-react'
-import { format, isValid, parse } from 'date-fns'
+import { isValid, parse } from 'date-fns'
 import type { ReactNode } from 'react'
 import { data, Form, useOutletContext } from 'react-router'
 import { createAktivitetApi } from '~/api/aktivitet-api'
@@ -151,7 +151,7 @@ type VarigAdskiltComponentProps = AktivitetComponentProps<VarigAdskiltGrunnlag, 
   lastResult?: SubmissionResult | null
 }
 
-const tilSkjemaDato = (dato: string | null | undefined) => (dato ? format(new Date(dato), DATO_FORMAT) : '')
+const tilSkjemaDato = (dato: string | null | undefined) => formatDateToNorwegian(dato)
 
 const fraSkjemaDato = (dato: string | undefined) => {
   const parsed = parse(dato ?? '', DATO_FORMAT, new Date())
