@@ -1,13 +1,15 @@
 import { Alert, Button, Heading, VStack } from '@navikt/ds-react'
+import { useState } from 'react'
 import { data, Form, redirect, useOutletContext } from 'react-router'
 import { createAktivitetApi } from '~/api/aktivitet-api'
+import PensjonsbeholdningTabell from '~/components/opptjening/PensjonsbeholdningTabell'
+import PensjonspoengTabell from '~/components/opptjening/PensjonspoengTabell'
 import AktivitetVurderingLayout from '~/components/shared/AktivitetVurderingLayout'
+import { PopoutSeksjon } from '~/components/shared/popout/PopoutSeksjon'
 import { useIsSubmitting } from '~/hooks/use-is-submitting'
 import type { AktivitetComponentProps } from '~/types/aktivitet-component'
 import type { AktivitetOutletContext } from '~/types/aktivitetOutletContext'
 import type { Route } from './+types'
-import PensjonsbeholdningTabell from './PensjonsbeholdningTabell'
-import PensjonspoengTabell from './PensjonspoengTabell'
 import type { SendEosSkjemaTilSokerGrunnlag, SendEosSkjemaTilSokerVurdering } from './types'
 
 export function meta() {
@@ -84,6 +86,8 @@ function SendEosSkjemaTilSoker({
   serverFeil,
 }: SendEosSkjemaTilSokerProps) {
   const isSubmitting = useIsSubmitting()
+  const [valgtePensjonspoeng, setValgtePensjonspoeng] = useState<string[]>([])
+  const [valgteBeholdninger, setValgteBeholdninger] = useState<string[]>([])
 
   const sidebar = (
     <Form method="post">
@@ -114,18 +118,20 @@ function SendEosSkjemaTilSoker({
 
   return (
     <AktivitetVurderingLayout aktivitet={aktivitet} sidebar={sidebar}>
-      <VStack gap="space-16">
-        <Heading level="2" size="small">
-          Pensjonspoeng
-        </Heading>
-        <PensjonspoengTabell pensjonspoeng={grunnlag?.pensjonspoeng ?? []} />
-      </VStack>
-      <VStack gap="space-16">
-        <Heading level="2" size="small">
-          Pensjonsbeholdning
-        </Heading>
-        <PensjonsbeholdningTabell beholdninger={grunnlag?.beholdning ?? []} />
-      </VStack>
+      <PopoutSeksjon tittel="Pensjonspoeng" headingSize="small">
+        <PensjonspoengTabell
+          pensjonspoeng={grunnlag?.pensjonspoeng ?? []}
+          valgteRader={valgtePensjonspoeng}
+          onValgteRaderChange={setValgtePensjonspoeng}
+        />
+      </PopoutSeksjon>
+      <PopoutSeksjon tittel="Pensjonsbeholdning" headingSize="small">
+        <PensjonsbeholdningTabell
+          beholdninger={grunnlag?.beholdning ?? []}
+          valgteRader={valgteBeholdninger}
+          onValgteRaderChange={setValgteBeholdninger}
+        />
+      </PopoutSeksjon>
     </AktivitetVurderingLayout>
   )
 }

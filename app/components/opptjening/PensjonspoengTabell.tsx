@@ -5,6 +5,7 @@ import { formatCurrencyNok } from '~/utils/currency'
 import { formatDateToNorwegian } from '~/utils/date'
 import { sorterRader } from '~/utils/sorter-rader'
 import { type PensjonspoengRad, tilPensjonspoengRader } from './pensjonspoeng-rader'
+import { type RadValgProps, tilRadValg } from './rad-valg'
 import type { Pensjonspoeng } from './types'
 
 const poengFormat = new Intl.NumberFormat('nb-NO', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
@@ -45,13 +46,13 @@ const kolonner: DataGrid.Columns<PensjonspoengRad> = [
   },
 ]
 
-interface Props {
+interface Props extends RadValgProps {
   pensjonspoeng: Pensjonspoeng[]
 }
 
 const standardSortering: DataGrid.Table.SortEntry[] = [{ columnId: 'ar', direction: 'desc' }]
 
-export default function PensjonspoengTabell({ pensjonspoeng }: Props) {
+export default function PensjonspoengTabell({ pensjonspoeng, valgteRader, onValgteRaderChange }: Props) {
   const [sortState, setSortState] = useState<DataGrid.Table.SortEntry[]>(standardSortering)
 
   const rader = useMemo(() => tilPensjonspoengRader(pensjonspoeng), [pensjonspoeng])
@@ -66,12 +67,14 @@ export default function PensjonspoengTabell({ pensjonspoeng }: Props) {
       columns={kolonner}
       data={sorterteRader}
       getRowId={rad => rad.ar.toString()}
+      selection={tilRadValg<PensjonspoengRad>({ valgteRader, onValgteRaderChange })}
       defaultSettings={{ rowDensity: 'tight', textSize: 'small', zebraStripes: true }}
     >
       <DataGrid.Table
         aria-label="Pensjonspoeng"
         layout="auto"
         stickyHeader={false}
+        selectionTrigger="control"
         sorting={{ sortOrder: sortState, onSortOrderChange: handleSortOrderChange }}
         emptyContent={<BodyShort size="small">Ingen pensjonspoeng registrert.</BodyShort>}
       />
