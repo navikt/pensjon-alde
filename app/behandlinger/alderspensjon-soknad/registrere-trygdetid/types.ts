@@ -1,3 +1,4 @@
+import type { Beholdning, Pensjonspoeng } from '~/components/opptjening/types'
 import type { VurderingBase } from '~/types/vurdering'
 
 export type PeriodeState = 'UENDRET' | 'LAGT_TIL' | 'FJERNET'
@@ -36,6 +37,8 @@ export interface PeriodeData<T> {
 export interface RegistrerTrygdetidGrunnlag {
   dato16år: string
   dato66årsutgang: string
+  beholdning: Beholdning[]
+  pensjonspoeng: Pensjonspoeng[]
   kapittel19: PeriodeData<Kap19Periode>
   kapittel20: PeriodeData<Kap20Periode>
   lengde: ArMndDager

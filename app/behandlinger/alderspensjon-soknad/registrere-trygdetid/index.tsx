@@ -2,7 +2,10 @@ import { BodyShort, Button, Checkbox, Heading, HStack, InlineMessage, VStack } f
 import { type FormEvent, useEffect, useMemo, useRef, useState } from 'react'
 import { data, Form, redirect, useFetcher, useOutletContext } from 'react-router'
 import { createAktivitetApi } from '~/api/aktivitet-api'
+import PensjonsbeholdningTabell from '~/components/opptjening/PensjonsbeholdningTabell'
+import PensjonspoengTabell from '~/components/opptjening/PensjonspoengTabell'
 import AktivitetVurderingLayout from '~/components/shared/AktivitetVurderingLayout'
+import { PopoutSeksjon } from '~/components/shared/popout/PopoutSeksjon'
 import { useIsSubmitting } from '~/hooks/use-is-submitting'
 import type { AktivitetComponentProps } from '~/types/aktivitet-component'
 import type { AktivitetOutletContext } from '~/types/aktivitetOutletContext'
@@ -131,6 +134,8 @@ function RegistrereTrygdetid({
   const [kap19Perioder, setKap19Perioder] = useState(vurderteKap19)
   const [kap20Perioder, setKap20Perioder] = useState(vurderteKap20)
   const [visValideringsfeil, setVisValideringsfeil] = useState(false)
+  const [valgtePensjonspoeng, setValgtePensjonspoeng] = useState<string[]>([])
+  const [valgteBeholdninger, setValgteBeholdninger] = useState<string[]>([])
 
   const harValideringsfeil = harFeil([...kap19Perioder, ...kap20Perioder])
 
@@ -285,6 +290,24 @@ function RegistrereTrygdetid({
           onAngreFjern={radId => setKap20Perioder(perioder => angreFjernPeriode(perioder, radId))}
           onLeggTil={() => setKap20Perioder(perioder => [...perioder, nyKap20Periode(`ny-${crypto.randomUUID()}`)])}
         />
+      </AktivitetVurderingLayout.Section>
+      <AktivitetVurderingLayout.Section>
+        <PopoutSeksjon tittel="Pensjonspoeng">
+          <PensjonspoengTabell
+            pensjonspoeng={grunnlag.pensjonspoeng ?? []}
+            valgteRader={valgtePensjonspoeng}
+            onValgteRaderChange={setValgtePensjonspoeng}
+          />
+        </PopoutSeksjon>
+      </AktivitetVurderingLayout.Section>
+      <AktivitetVurderingLayout.Section>
+        <PopoutSeksjon tittel="Pensjonsbeholdning">
+          <PensjonsbeholdningTabell
+            beholdninger={grunnlag.beholdning ?? []}
+            valgteRader={valgteBeholdninger}
+            onValgteRaderChange={setValgteBeholdninger}
+          />
+        </PopoutSeksjon>
       </AktivitetVurderingLayout.Section>
     </AktivitetVurderingLayout>
   )
