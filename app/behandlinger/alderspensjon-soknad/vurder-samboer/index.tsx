@@ -32,7 +32,7 @@ import type { Route } from './+types'
 import AddressBlock from './AddressBlock/AddressBlock'
 import AddressWrapper from './AddressWrapper/AddressWrapper'
 import { DATO_FORMAT, type SamboerVurderingInput, samboerVurderingSchema } from './samboer-schema'
-import type { SamboerVurderingRespons, VurderSamboerGrunnlag } from './samboer-types'
+import type { SamboerVurderingRespons, VurderSamboerAktivitet, VurderSamboerGrunnlag } from './samboer-types'
 import { normaliserSamboerVurdering, tilSamboerVurderingPayload } from './samboer-vurdering'
 
 export function meta() {
@@ -42,14 +42,14 @@ export function meta() {
 export async function loader({ params, request, context }: Route.LoaderArgs) {
   const { behandlingId, aktivitetId } = params
 
-  const api = createAktivitetApi({
+  const api = createAktivitetApi<VurderSamboerAktivitet>({
     request,
     behandlingId,
     aktivitetId,
   })
 
-  const grunnlag = await api.hentGrunnlagsdata<VurderSamboerGrunnlag>()
-  const vurdering = await api.hentVurdering<SamboerVurderingRespons>()
+  const grunnlag = await api.hentGrunnlagsdata()
+  const vurdering = await api.hentVurdering()
 
   const { enhet } = context.get(userContext)
   const visNotat = isFeatureEnabled(Features.NOTAT, { enhet: enhet })

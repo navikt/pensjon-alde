@@ -230,7 +230,7 @@ pnpm capture-docs-screenshots    # Ta kun docs-skjermbilder og kopier til pensjo
 
 1. **Opprett mock-data** i `app/mocks/data/`:
    - `behandling-{id}.json` — BehandlingDTO med aktiviteter
-   - `aktivitet/{aktivitetId}-grunnlagsdata.json` — Grunnlagsdata for aktiviteten
+   - Grunnlag/vurdering for aktiviteten i `app/behandlinger/<behandling>/<aktivitet>/<aktivitet>.mock.ts`, som `{ standard: { behandlingId, aktivitetId, grunnlag } } satisfies AktivitetMocks<MinAktivitet>` (se `app/mocks/aktivitet-mock.ts`). Eldre aktiviteter bruker fortsatt `aktivitet/{aktivitetId}-grunnlagsdata.json`
    - Legg til MSW-handler i `app/mocks/server.ts` om nødvendig
 
 2. **Legg til side i `scripts/capture-screenshots.ts`** i `pages`-arrayet med mock-behandlingens ID
@@ -245,9 +245,25 @@ app/mocks/data/
 ├── behandling-1000001.json          # Vurder samboer (aktiv)
 ├── behandling-1000002.json          # Kontroller inntekt (aktiv)
 └── aktivitet/
-    ├── 6020943-grunnlagsdata.json   # Samboer-grunnlag
-    └── 7020942-grunnlagsdata.json   # Inntekt-grunnlag
+    └── 7010201-grunnlagsdata.json   # Omsorg-grunnlag (JSON-fallback)
+
+app/behandlinger/alderspensjon-soknad/vurder-samboer/
+├── vurder-samboer.mock.ts           # Grunnlag/vurdering for aktivitet 6020943, typet
+└── vurder-samboer.e2e.ts            # Playwright-tester for aktiviteten
 ```
+
+### E2e-tester (Playwright)
+
+Hver aktivitet tester seg selv i `app/behandlinger/<behandling>/<aktivitet>/<aktivitet>.e2e.ts`:
+
+1. **Typer:** Definer `type MinAktivitet = AktivitetTyper<Grunnlag, Vurdering>` (`~/types/aktivitet-typer`) og bruk den i loaderen: `createAktivitetApi<MinAktivitet>(...)` gir typet `hentGrunnlagsdata()`/`hentVurdering()`.
+2. **Mock:** `<aktivitet>.mock.ts` med navngitte scenarioer, `satisfies AktivitetMocks<MinAktivitet>`. Mock-serveren finner filen selv.
+3. **Behandling:** `app/mocks/data/behandling-<behandlingId>.json` må inneholde aktiviteten med `handlerName` lik mappenavnene. `app/mocks/aktivitet-mock.test.ts` (vitest) sjekker dette og at aktivitetId er unik.
+4. **Test:** `const URL = aktivitetUrl(mocks.standard)` og hjelpere fra `~/test/playwright` (`gaTil`, `sendInn`, `testAvbrytDelAuto`).
+
+Kjøring: `pnpm e2e` starter `pnpm dev:mock` på port 3101 (`E2E_PORT` for annen port). En kjørende server gjenbrukes kun med `E2E_REUSE_SERVER=true`, f.eks. sammen med `pnpm dev:mock --port 3101`.
+
+I pull requests kjøres e2e-testene av `.github/workflows/pullRequest.yml` (ikke på main). Ved feil lastes Playwright-rapporten opp som artefakten `playwright-report`.
 
 ### Mock-modus autentisering
 

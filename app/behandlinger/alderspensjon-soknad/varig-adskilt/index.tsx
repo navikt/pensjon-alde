@@ -29,7 +29,7 @@ import { Features } from '~/features'
 import { useIsSubmitting } from '~/hooks/use-is-submitting'
 import type { AktivitetComponentProps } from '~/types/aktivitet-component'
 import type { AktivitetOutletContext } from '~/types/aktivitetOutletContext'
-import { type VurderingRespons, valideringsfeilForFelt } from '~/types/vurdering'
+import { valideringsfeilForFelt } from '~/types/vurdering'
 import { formatDateToNorwegian } from '~/utils/date/formatDateToNorwegian'
 import { isFeatureEnabled } from '~/utils/unleash.server'
 import AddressBlock from '../vurder-samboer/AddressBlock/AddressBlock'
@@ -43,6 +43,7 @@ import {
   SAMBOERSKAP_VURDERING_TEKST,
   type Sivilstand,
   type SivilstandIEktefellePartnersSak,
+  type VarigAdskiltAktivitet,
   type VarigAdskiltGrunnlag,
   type VarigAdskiltVurdering,
   VURDERT_SIVILSTAND_KORT_TEKST,
@@ -66,16 +67,13 @@ export function meta() {
 export async function loader({ params, request, context }: Route.LoaderArgs) {
   const { behandlingId, aktivitetId } = params
 
-  const api = createAktivitetApi({
+  const api = createAktivitetApi<VarigAdskiltAktivitet>({
     request,
     behandlingId,
     aktivitetId,
   })
 
-  const [grunnlag, vurderingRespons] = await Promise.all([
-    api.hentGrunnlagsdata<VarigAdskiltGrunnlag>(),
-    api.hentVurdering<VurderingRespons<VarigAdskiltVurdering>>(),
-  ])
+  const [grunnlag, vurderingRespons] = await Promise.all([api.hentGrunnlagsdata(), api.hentVurdering()])
 
   const vurdering: VarigAdskiltVurdering | null = vurderingRespons?.vurdering
     ? {

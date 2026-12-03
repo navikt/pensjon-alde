@@ -1,0 +1,35 @@
+{
+  "behandlingId": 1000003,
+  "type": "FleksibelApSakBehandling",
+  "handlerName": "alderspensjon-soknad",
+  "friendlyName": "Førstegangsbehandling av alderspensjonssøknad",
+  "processName": "Alderspensjon søknad",
+  "aldeBehandlingStatus": "VENTER_SAKSBEHANDLER",
+  "saksbehandletAv": [],
+  "sisteKjoring": null,
+  "sisteKjoringDato": "2025-05-02T09:00:00.000000",
+  "utsattTil": null,
+  "opprettet": "2025-05-02T08:50:00.000000",
+  "stoppet": null,
+  "status": "UNDER_BEHANDLING",
+  "aktiviteter": [
+    {
+      "aktivitetId": 9030001,
+      "type": "FleksibelApSakVarigAdskiltAktivitet",
+      "handlerName": "varig-adskilt",
+      "friendlyName": "Varig adskilt",
+      "opprettet": "2025-05-02T08:50:00.000000",
+      "antallGangerKjort": 1,
+      "sisteAktiveringsdato": "2025-05-02T09:00:00.000000",
+      "status": "UNDER_BEHANDLING",
+      "utsattTil": null
+    }
+  ],
+  "fnr": "12345678901",
+  "sakId": 23077283,
+  "kravId": 46365421,
+  "fornavn": "Kari",
+  "mellomnavn": null,
+  "etternavn": "Hansen",
+  "fodselsdato": "1963-07-22"
+}
