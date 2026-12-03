@@ -79,7 +79,7 @@ export function InntektSeksjon({
     () =>
       new Set(
         grupperInntektLinjerPerAr(linjer)
-          .filter(({ inntektAr, linjer: linjerForAr }) => inntektAr !== null && (readOnly || harEndring(linjerForAr)))
+          .filter(({ inntektAr, linjer: linjerForAr }) => inntektAr !== null && harEndring(linjerForAr))
           .map(({ inntektAr }) => inntektAr as string),
       ),
   )

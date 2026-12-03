@@ -236,15 +236,17 @@ test.describe('oppdater opptjening inntekt – attestering', () => {
     await expect(page.getByRole('main').getByRole('button', { name: /Legg til|Endre|Slett/ })).toHaveCount(0)
   })
 
-  test('viser alle inntektsår uten at attestanten kan endre eller fjerne dem', async ({ page }) => {
+  test('viser bare saksbehandlers inntektsår uten at attestanten kan endre utvalget', async ({ page }) => {
     await goto(page, ATTESTERING.inntekt)
 
     const main = page.getByRole('main')
     const velger = main.getByRole('combobox', { name: 'Inntektsår' })
     await expect(velger).not.toBeEditable()
     await expect(main.getByRole('button', { name: /2019|2020|2021|2022/ })).toHaveCount(0)
-    await expect(arSeksjon(page, '2019')).toBeVisible()
-    await expect(arSeksjon(page, '2021')).toBeVisible()
+    await expect(arSeksjon(page, '2019')).toHaveCount(0)
+    await expect(arSeksjon(page, '2020')).toBeVisible()
+    await expect(arSeksjon(page, '2021')).toHaveCount(0)
+    await expect(arSeksjon(page, '2022')).toBeVisible()
 
     await velger.focus()
     await velger.press('Backspace')
@@ -254,9 +256,10 @@ test.describe('oppdater opptjening inntekt – attestering', () => {
 
     await expect(velger).toHaveValue('')
     await expect(main.getByRole('option')).toHaveCount(0)
-    await expect(arSeksjon(page, '2019')).toBeVisible()
+    await expect(arSeksjon(page, '2019')).toHaveCount(0)
     await expect(arSeksjon(page, '2020')).toBeVisible()
-    await expect(arSeksjon(page, '2021')).toBeVisible()
+    await expect(arSeksjon(page, '2021')).toHaveCount(0)
     await expect(arSeksjon(page, '2022')).toBeVisible()
+    await expect(arSeksjon(page, '2023')).toHaveCount(0)
   })
 })

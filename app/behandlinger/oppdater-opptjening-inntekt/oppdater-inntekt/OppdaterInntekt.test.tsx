@@ -100,13 +100,13 @@ describe('OppdaterInntekt', () => {
     expect(html).toContain('Lagre og gå videre')
   })
 
-  it('viser vurderingen read-only i attestering og oppsummering', () => {
+  it('viser bare inntektsår fra vurderingen read-only i attestering og oppsummering', () => {
     const html = render(true, vurdering)
-    expect(html).toContain('Inntektsår 2019')
+    expect(html).not.toContain('Inntektsår 2019')
     expect(html).toContain('Inntektsår 2020')
-    expect(html).toContain('Inntektsår 2021')
-    expect(html).toContain('490 000 kr')
-    expect(html).toContain('520 000 kr')
+    expect(html).not.toContain('Inntektsår 2021')
+    expect(html).not.toContain('490 000 kr')
+    expect(html).not.toContain('520 000 kr')
     expect(html).not.toContain('Velg årene du vil se.')
     expect(html).toMatch(/<input(?=[^>]*role="combobox")(?=[^>]*readonly="")[^>]*>/i)
     expect(html).not.toContain('Skriv et nytt år')
@@ -122,14 +122,14 @@ describe('OppdaterInntekt', () => {
     expect(html).not.toContain('<form')
   })
 
-  it('viser alle inntektsår read-only når det ikke finnes en vurdering', () => {
+  it('viser ingen inntektsår read-only når det ikke finnes en vurdering', () => {
     const html = render(true, null)
-    expect(html).toContain('Inntektsår 2019')
-    expect(html).toContain('Inntektsår 2020')
-    expect(html).toContain('Inntektsår 2021')
-    expect(html).toContain('490 000 kr')
-    expect(html).toContain('500 000 kr')
-    expect(html).toContain('520 000 kr')
+    expect(html).not.toContain('Inntektsår 2019')
+    expect(html).not.toContain('Inntektsår 2020')
+    expect(html).not.toContain('Inntektsår 2021')
+    expect(html).not.toContain('490 000 kr')
+    expect(html).not.toContain('500 000 kr')
+    expect(html).not.toContain('520 000 kr')
     expect(html).not.toContain('Legg til')
     expect(html).not.toContain('<form')
   })
