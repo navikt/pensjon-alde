@@ -20,7 +20,7 @@ interface Props {
  * Tilstand som eies av forelderen (f.eks. valgte rader) beholdes når innholdet flyttes mellom vinduene.
  */
 export function PopoutSeksjon({ tittel, headingLevel = '2', headingSize = 'xsmall', bredde, hoyde, children }: Props) {
-  const { vindu, erÅpen, blokkert, åpne, lukk } = usePopoutVindu({ bredde, hoyde })
+  const { vindu, erÅpen, blokkert, åpne, lukk } = usePopoutVindu({ tittel, bredde, hoyde })
 
   return (
     <VStack gap="space-16">

@@ -1,29 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { sorterRader } from '~/utils/sorter-rader'
 import { tilPensjonspoengRader } from './pensjonspoeng-rader'
-import type { OpptjeningChangeStamp, Pensjonspoeng } from './types'
-
-function stempel(createdDate: string, updatedDate: string | null = null): OpptjeningChangeStamp {
-  return { createdBy: null, createdDate, updatedBy: null, updatedDate }
-}
-
-function lagPensjonspoeng(overrides: Partial<Pensjonspoeng>): Pensjonspoeng {
-  return {
-    pensjonspoengId: null,
-    fnr: null,
-    fnrOmsorgFor: null,
-    kilde: null,
-    pensjonspoengType: 'PPI',
-    inntekt: null,
-    omsorg: null,
-    ar: 2000,
-    anvendtPi: null,
-    poeng: null,
-    maxUforegrad: null,
-    changeStamp: null,
-    ...overrides,
-  }
-}
+import { lagPensjonspoeng, stempel } from './test-data'
 
 describe('tilPensjonspoengRader', () => {
   it('slår sammen inntekts- og omsorgspoeng til én rad per år', () => {

@@ -2,12 +2,12 @@ import { Alert, Button, Heading, VStack } from '@navikt/ds-react'
 import { data, Form, redirect, useOutletContext } from 'react-router'
 import { createAktivitetApi } from '~/api/aktivitet-api'
 import AktivitetVurderingLayout from '~/components/shared/AktivitetVurderingLayout'
+import UtenlandsoppholdTabell from '~/components/utland/UtenlandsoppholdTabell'
 import { useIsSubmitting } from '~/hooks/use-is-submitting'
 import type { AktivitetComponentProps } from '~/types/aktivitet-component'
 import type { AktivitetOutletContext } from '~/types/aktivitetOutletContext'
 import type { Route } from './+types'
 import type { UtenlandsoppholdGrunnlag, UtenlandsoppholdVurdering } from './types'
-import UtenlandsoppholdTabell from './UtenlandsoppholdTabell'
 
 export function meta() {
   return [{ title: 'Utenlandsopphold' }, { name: 'description', content: 'Utenlandsopphold' }]

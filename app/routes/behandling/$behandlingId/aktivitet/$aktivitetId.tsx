@@ -3,6 +3,7 @@ import { BodyShort, InfoCard, Page } from '@navikt/ds-react'
 import { Outlet, redirect, useOutlet, useOutletContext } from 'react-router'
 import { createBehandlingApi } from '~/api/behandling-api'
 import AktivitetDebug from '~/components/AktivitetDebug'
+import { useLukkPopoutVedFortsett } from '~/components/shared/popout/use-lukk-popout-ved-fortsett'
 import type { AktivitetDTO } from '~/types/behandling'
 import { erAktivitetReadOnly } from '~/utils/aktivitet-read-only'
 import { isAktivitetDebugEnabled } from '~/utils/env.server'
@@ -61,6 +62,7 @@ export default function Aktivitet({ loaderData }: Route.ComponentProps) {
   const { behandling, aktivitet, showDebug } = loaderData
   const outlet = useOutlet()
   const { avbrytAktivitet } = useOutletContext<{ avbrytAktivitet: () => void }>()
+  useLukkPopoutVedFortsett()
 
   return (
     <Page.Block className="aktivitet">

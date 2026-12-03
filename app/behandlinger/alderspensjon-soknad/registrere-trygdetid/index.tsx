@@ -2,10 +2,16 @@ import { BodyShort, Button, Checkbox, Heading, HStack, InlineMessage, VStack } f
 import { type FormEvent, useEffect, useMemo, useRef, useState } from 'react'
 import { data, Form, redirect, useFetcher, useOutletContext } from 'react-router'
 import { createAktivitetApi } from '~/api/aktivitet-api'
-import PensjonsbeholdningTabell from '~/components/opptjening/PensjonsbeholdningTabell'
-import PensjonspoengTabell from '~/components/opptjening/PensjonspoengTabell'
 import AktivitetVurderingLayout from '~/components/shared/AktivitetVurderingLayout'
 import { PopoutSeksjon } from '~/components/shared/popout/PopoutSeksjon'
+import { AdresseTabell } from '~/components/utland/AdresseTabell'
+import { InnOgUtvandringTabell } from '~/components/utland/InnOgUtvandringTabell'
+import { LandtilknytningVisning } from '~/components/utland/LandtilknytningVisning'
+import { MedlemskapTabell } from '~/components/utland/MedlemskapTabell'
+import { OppholdOversikt } from '~/components/utland/OppholdKort'
+import { OpptjeningArTabell } from '~/components/utland/OpptjeningArTabell'
+import type { TrygdetidUtlandGrunnlag } from '~/components/utland/types'
+import UtenlandsoppholdTabell from '~/components/utland/UtenlandsoppholdTabell'
 import { useIsSubmitting } from '~/hooks/use-is-submitting'
 import type { AktivitetComponentProps } from '~/types/aktivitet-component'
 import type { AktivitetOutletContext } from '~/types/aktivitetOutletContext'
@@ -24,7 +30,13 @@ import {
   tilRedigerbarePerioder,
   tilVurderingPayload,
 } from './trygdetid-perioder'
-import type { Kap19Periode, Kap20Periode, RegistrerTrygdetidGrunnlag, RegistrerTrygdetidVurdering } from './types'
+import type {
+  Kap19Periode,
+  Kap20Periode,
+  RegistrerTrygdetidAktivitet,
+  RegistrerTrygdetidGrunnlag,
+  RegistrerTrygdetidVurdering,
+} from './types'
 
 export function meta() {
   return [{ title: 'Registrer trygdetid' }, { name: 'description', content: 'Registrer trygdetid' }]
@@ -33,13 +45,13 @@ export function meta() {
 export async function loader({ params, request }: Route.LoaderArgs) {
   const { behandlingId, aktivitetId } = params
 
-  const api = createAktivitetApi({
+  const api = createAktivitetApi<RegistrerTrygdetidAktivitet>({
     request,
     behandlingId,
     aktivitetId,
   })
 
-  const grunnlag = await api.hentGrunnlagsdata<RegistrerTrygdetidGrunnlag>()
+  const grunnlag = await api.hentGrunnlagsdata()
   const vurdering = await api.hentVurdering<RegistrerTrygdetidVurdering>()
 
   return {
@@ -134,8 +146,9 @@ function RegistrereTrygdetid({
   const [kap19Perioder, setKap19Perioder] = useState(vurderteKap19)
   const [kap20Perioder, setKap20Perioder] = useState(vurderteKap20)
   const [visValideringsfeil, setVisValideringsfeil] = useState(false)
-  const [valgtePensjonspoeng, setValgtePensjonspoeng] = useState<string[]>([])
-  const [valgteBeholdninger, setValgteBeholdninger] = useState<string[]>([])
+  const [valgteOpptjeningsar, setValgteOpptjeningsar] = useState<string[]>([])
+  const utland: TrygdetidUtlandGrunnlag = grunnlag.trygdetidUtland ?? {}
+  const utlandFeil = utland.feil ?? []
 
   const harValideringsfeil = harFeil([...kap19Perioder, ...kap20Perioder])
 
@@ -217,6 +230,17 @@ function RegistrereTrygdetid({
 
   return (
     <AktivitetVurderingLayout aktivitet={aktivitet} sidebar={sidebar}>
+      {utlandFeil.length > 0 && (
+        <AktivitetVurderingLayout.Section>
+          <VStack gap="space-8">
+            {utlandFeil.map(feil => (
+              <InlineMessage key={feil.kilde} status="warning" size="small">
+                {feil.melding}. Opplysningene fra denne kilden mangler under.
+              </InlineMessage>
+            ))}
+          </VStack>
+        </AktivitetVurderingLayout.Section>
+      )}
       <AktivitetVurderingLayout.Section>
         <HStack gap="space-32">
           <VStack>
@@ -233,6 +257,15 @@ function RegistrereTrygdetid({
           </VStack>
         </HStack>
       </AktivitetVurderingLayout.Section>
+      {(utland.opphold?.length ?? 0) > 0 && (
+        <AktivitetVurderingLayout.Section>
+          <OppholdOversikt
+            opphold={utland.opphold ?? []}
+            registrertePerioder={kap19Perioder.length > 0 ? kap19Perioder : kap20Perioder}
+            dato16ar={grunnlag.dato16år}
+          />
+        </AktivitetVurderingLayout.Section>
+      )}
       <AktivitetVurderingLayout.Section>
         <PeriodeTabell<Kap19Periode>
           tittel="Trygdetid kapittel 19"
@@ -292,20 +325,36 @@ function RegistrereTrygdetid({
         />
       </AktivitetVurderingLayout.Section>
       <AktivitetVurderingLayout.Section>
-        <PopoutSeksjon tittel="Pensjonspoeng">
-          <PensjonspoengTabell
-            pensjonspoeng={grunnlag.pensjonspoeng ?? []}
-            valgteRader={valgtePensjonspoeng}
-            onValgteRaderChange={setValgtePensjonspoeng}
-          />
+        <PopoutSeksjon tittel="Opphold utenfor Norge i søknaden">
+          <UtenlandsoppholdTabell utenlandsopphold={utland.utenlandsoppholdSoknad ?? []} />
         </PopoutSeksjon>
       </AktivitetVurderingLayout.Section>
       <AktivitetVurderingLayout.Section>
-        <PopoutSeksjon tittel="Pensjonsbeholdning">
-          <PensjonsbeholdningTabell
-            beholdninger={grunnlag.beholdning ?? []}
-            valgteRader={valgteBeholdninger}
-            onValgteRaderChange={setValgteBeholdninger}
+        <PopoutSeksjon tittel="Landtilknytning">
+          <LandtilknytningVisning landtilknytning={utland.landtilknytning} />
+        </PopoutSeksjon>
+      </AktivitetVurderingLayout.Section>
+      <AktivitetVurderingLayout.Section>
+        <PopoutSeksjon tittel="Inn- og utvandring" bredde={1200}>
+          <InnOgUtvandringTabell vandringer={utland.innOgUtvandring ?? []} />
+        </PopoutSeksjon>
+      </AktivitetVurderingLayout.Section>
+      <AktivitetVurderingLayout.Section>
+        <PopoutSeksjon tittel="Adressehistorikk" bredde={1200}>
+          <AdresseTabell adresser={utland.adresser ?? []} />
+        </PopoutSeksjon>
+      </AktivitetVurderingLayout.Section>
+      <AktivitetVurderingLayout.Section>
+        <PopoutSeksjon tittel="Medlemskap i folketrygden" bredde={1100}>
+          <MedlemskapTabell medlemskap={utland.medlemskap ?? []} />
+        </PopoutSeksjon>
+      </AktivitetVurderingLayout.Section>
+      <AktivitetVurderingLayout.Section>
+        <PopoutSeksjon tittel="Opptjening">
+          <OpptjeningArTabell
+            opptjening={utland.opptjening ?? []}
+            valgteRader={valgteOpptjeningsar}
+            onValgteRaderChange={setValgteOpptjeningsar}
           />
         </PopoutSeksjon>
       </AktivitetVurderingLayout.Section>

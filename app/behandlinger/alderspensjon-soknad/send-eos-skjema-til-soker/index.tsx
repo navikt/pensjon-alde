@@ -2,8 +2,7 @@ import { Alert, Button, Heading, VStack } from '@navikt/ds-react'
 import { useState } from 'react'
 import { data, Form, redirect, useOutletContext } from 'react-router'
 import { createAktivitetApi } from '~/api/aktivitet-api'
-import PensjonsbeholdningTabell from '~/components/opptjening/PensjonsbeholdningTabell'
-import PensjonspoengTabell from '~/components/opptjening/PensjonspoengTabell'
+import OpptjeningTabell from '~/components/opptjening/OpptjeningTabell'
 import AktivitetVurderingLayout from '~/components/shared/AktivitetVurderingLayout'
 import { PopoutSeksjon } from '~/components/shared/popout/PopoutSeksjon'
 import { useIsSubmitting } from '~/hooks/use-is-submitting'
@@ -86,8 +85,7 @@ function SendEosSkjemaTilSoker({
   serverFeil,
 }: SendEosSkjemaTilSokerProps) {
   const isSubmitting = useIsSubmitting()
-  const [valgtePensjonspoeng, setValgtePensjonspoeng] = useState<string[]>([])
-  const [valgteBeholdninger, setValgteBeholdninger] = useState<string[]>([])
+  const [valgteOpptjeningsar, setValgteOpptjeningsar] = useState<string[]>([])
 
   const sidebar = (
     <Form method="post">
@@ -118,18 +116,12 @@ function SendEosSkjemaTilSoker({
 
   return (
     <AktivitetVurderingLayout aktivitet={aktivitet} sidebar={sidebar}>
-      <PopoutSeksjon tittel="Pensjonspoeng" headingSize="small">
-        <PensjonspoengTabell
+      <PopoutSeksjon tittel="Pensjonspoeng og pensjonsbeholdning" headingSize="small" bredde={1200}>
+        <OpptjeningTabell
           pensjonspoeng={grunnlag?.pensjonspoeng ?? []}
-          valgteRader={valgtePensjonspoeng}
-          onValgteRaderChange={setValgtePensjonspoeng}
-        />
-      </PopoutSeksjon>
-      <PopoutSeksjon tittel="Pensjonsbeholdning" headingSize="small">
-        <PensjonsbeholdningTabell
           beholdninger={grunnlag?.beholdning ?? []}
-          valgteRader={valgteBeholdninger}
-          onValgteRaderChange={setValgteBeholdninger}
+          valgteRader={valgteOpptjeningsar}
+          onValgteRaderChange={setValgteOpptjeningsar}
         />
       </PopoutSeksjon>
     </AktivitetVurderingLayout>

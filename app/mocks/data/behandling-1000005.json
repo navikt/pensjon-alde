@@ -1,0 +1,35 @@
+{
+  "behandlingId": 1000005,
+  "type": "FleksibelApSakBehandling",
+  "handlerName": "alderspensjon-soknad",
+  "friendlyName": "Førstegangsbehandling av alderspensjonssøknad",
+  "processName": "Alderspensjon søknad",
+  "aldeBehandlingStatus": "VENTER_SAKSBEHANDLER",
+  "saksbehandletAv": [],
+  "sisteKjoring": null,
+  "sisteKjoringDato": "2026-11-02T09:00:00.000000",
+  "utsattTil": null,
+  "opprettet": "2026-11-02T08:50:00.000000",
+  "stoppet": null,
+  "status": "UNDER_BEHANDLING",
+  "aktiviteter": [
+    {
+      "aktivitetId": 9050001,
+      "type": "Alde_RegistrerTrygdetid",
+      "handlerName": "registrere-trygdetid",
+      "friendlyName": "Registrer trygdetid",
+      "opprettet": "2026-11-02T08:50:00.000000",
+      "antallGangerKjort": 1,
+      "sisteAktiveringsdato": "2026-11-02T09:00:00.000000",
+      "status": "UNDER_BEHANDLING",
+      "utsattTil": null
+    }
+  ],
+  "fnr": "15036012345",
+  "sakId": 23077284,
+  "kravId": 46365422,
+  "fornavn": "Ola",
+  "mellomnavn": null,
+  "etternavn": "Nordmann",
+  "fodselsdato": "1960-03-15"
+}
