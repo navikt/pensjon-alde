@@ -32,6 +32,7 @@ import { parseForm, radiogroup, string } from '~/utils/parse-form'
 import { isFeatureEnabled } from '~/utils/unleash.server'
 import type { Route } from './+types'
 import type {
+  KontrollerInntektsopplysningerForEpsAktivitet,
   KontrollerInntektsopplysningerForEpsGrunnlag,
   KontrollerInntektsopplysningerForEpsVurdering,
 } from './types'
@@ -44,14 +45,14 @@ export async function loader({ params, request, context }: Route.LoaderArgs) {
     behandlingId,
   })
 
-  const aktivtetApi = createAktivitetApi({
+  const aktivtetApi = createAktivitetApi<KontrollerInntektsopplysningerForEpsAktivitet>({
     request,
     behandlingId,
     aktivitetId,
   })
 
   const toppbarinfo = await behandlingApi.hentToppbarinfo()
-  const grunnlag = await aktivtetApi.hentGrunnlagsdata<KontrollerInntektsopplysningerForEpsGrunnlag>()
+  const grunnlag = await aktivtetApi.hentGrunnlagsdata()
 
   // const vurdering = await api.hentVurdering<KontrollerInntektsopplysningerForEpsVurdering>()
   const vurdering = null

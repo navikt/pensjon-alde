@@ -1,4 +1,5 @@
 import { redirect } from 'react-router'
+import type { AktivitetTyper } from '~/types/aktivitet-typer'
 import { env } from '~/utils/env.server'
 import { medForrigeKjoring } from '~/utils/fortsett-behandling'
 import { fetcher } from '../api-client'
@@ -10,7 +11,11 @@ interface AktivitetApiParams {
   aktivitetId?: string
 }
 
-export function createAktivitetApi({ request, behandlingId, aktivitetId }: AktivitetApiParams) {
+export function createAktivitetApi<A extends AktivitetTyper = AktivitetTyper>({
+  request,
+  behandlingId,
+  aktivitetId,
+}: AktivitetApiParams) {
   if (!behandlingId || !aktivitetId) {
     throw new Error('Missing required parameters')
   }
@@ -24,5 +29,8 @@ export function createAktivitetApi({ request, behandlingId, aktivitetId }: Aktiv
     return redirect(medForrigeKjoring(aktivitetPathname, kjoringUuidForVurdering))
   }
 
-  return { ...api, lagreVurderingOgFortsett }
+  const hentGrunnlagsdata = <T = A['grunnlag']>() => api.hentGrunnlagsdata<T>()
+  const hentVurdering = <T = A['vurdering']>() => api.hentVurdering<T>()
+
+  return { ...api, hentGrunnlagsdata, hentVurdering, lagreVurderingOgFortsett }
 }

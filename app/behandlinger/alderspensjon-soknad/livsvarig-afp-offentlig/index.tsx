@@ -21,6 +21,7 @@ import { Features } from '~/features'
 import { useIsSubmitting } from '~/hooks/use-is-submitting'
 import { useBehandlingHeaderData } from '~/layout/BehandlingHeaderLayout/use-behandling-header-data'
 import type { AktivitetComponentProps, FormErrors } from '~/types/aktivitet-component'
+import type { AktivitetTyper } from '~/types/aktivitet-typer'
 import type { AktivitetOutletContext } from '~/types/aktivitetOutletContext'
 import { buildUrl } from '~/utils/build-url'
 import { formatCurrencyNok } from '~/utils/currency'
@@ -95,6 +96,11 @@ export type LivsvarigAfpOffentligIngen = {
 
 export type LivsvarigAfpOffentligVurdering = LivsvarigAfpOffentligInnvilget | LivsvarigAfpOffentligIngen
 
+export type LivsvarigAfpOffentligAktivitet = AktivitetTyper<
+  LivsvarigOffentligAfpGrunnlag,
+  LivsvarigAfpOffentligVurdering
+>
+
 const isSoknad = (s: AldeAfpOffentligStatus): s is Soknad => s.status === 'soknad'
 
 export type Props = AktivitetComponentProps<LivsvarigOffentligAfpGrunnlag, LivsvarigAfpOffentligVurdering> & {
@@ -107,10 +113,10 @@ export async function loader({ params, request }: Route.LoaderArgs) {
 
   const visMedMulighetForVurdering = isFeatureEnabled(Features.AFP_LIVSVARIG_MED_VURDERING)
 
-  const api = createAktivitetApi({ request, behandlingId, aktivitetId })
+  const api = createAktivitetApi<LivsvarigAfpOffentligAktivitet>({ request, behandlingId, aktivitetId })
 
-  const grunnlag = await api.hentGrunnlagsdata<LivsvarigOffentligAfpGrunnlag>()
-  const vurdering = await api.hentVurdering<LivsvarigAfpOffentligVurdering>()
+  const grunnlag = await api.hentGrunnlagsdata()
+  const vurdering = await api.hentVurdering()
 
   return {
     readOnly: false,
@@ -123,7 +129,7 @@ export async function loader({ params, request }: Route.LoaderArgs) {
 
 export async function action({ params, request }: Route.ActionArgs) {
   const { behandlingId, aktivitetId } = params
-  const api = createAktivitetApi({
+  const api = createAktivitetApi<LivsvarigAfpOffentligAktivitet>({
     request,
     behandlingId,
     aktivitetId,
@@ -150,7 +156,7 @@ export async function action({ params, request }: Route.ActionArgs) {
     }
   }
 
-  const grunnlag = await api.hentGrunnlagsdata<LivsvarigOffentligAfpGrunnlag>()
+  const grunnlag = await api.hentGrunnlagsdata()
   const soknadTpLeverandorer = grunnlag.afpOffentligStatus.filter(
     status => status.status === 'soknad' || status.status === 'ukjent',
   )

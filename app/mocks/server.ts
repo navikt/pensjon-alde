@@ -1,8 +1,21 @@
 import { randomUUID } from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
+import type { JsonBodyType } from 'msw'
 import { HttpResponse, http } from 'msw/http'
 import { setupServer } from 'msw/node'
+import { type AktivitetMocks, indekserAktivitetMocks } from './aktivitet-mock'
+
+const aktivitetMockModuler = import.meta.glob<AktivitetMocks>('../behandlinger/*/*/*.mock.ts', { import: 'default' })
+
+async function finnAktivitetMock(aktivitetId: string) {
+  const moduler = Object.fromEntries(
+    await Promise.all(Object.entries(aktivitetMockModuler).map(async ([fil, last]) => [fil, await last()] as const)),
+  )
+  const { etterAktivitetId, duplikater } = indekserAktivitetMocks(moduler)
+  for (const duplikat of duplikater) console.warn(`⚠️  Duplikat aktivitetsmock: ${duplikat}`)
+  return etterAktivitetId.get(Number(aktivitetId))?.mock ?? null
+}
 
 // Function to load mock data from JSON files
 function loadMockData(filename: string) {
@@ -193,9 +206,15 @@ const handlers = [
   // GET /api/saksbehandling/alde/behandling/:id/aktivitet/:aid/grunnlagsdata
   http.get(
     '*/api/saksbehandling/alde/behandling/:behandlingId/aktivitet/:aktivitetId/grunnlagsdata',
-    ({ params, request }) => {
+    async ({ params, request }) => {
       const { aktivitetId } = params
       console.log(`🎯 MSW intercepted grunnlagsdata request to: ${request.url}`)
+
+      const aktivitetMock = await finnAktivitetMock(String(aktivitetId))
+      if (aktivitetMock) {
+        console.log(`📄 Returning grunnlagsdata for aktivitet ${aktivitetId} from aktivitet mock`)
+        return HttpResponse.json(aktivitetMock.grunnlag as JsonBodyType)
+      }
 
       const mockData = loadMockData(`aktivitet/${aktivitetId}-grunnlagsdata.json`)
       if (mockData) {
@@ -211,9 +230,15 @@ const handlers = [
   // GET /api/saksbehandling/alde/behandling/:id/aktivitet/:aid/vurdering
   http.get(
     '*/api/saksbehandling/alde/behandling/:behandlingId/aktivitet/:aktivitetId/vurdering',
-    ({ params, request }) => {
+    async ({ params, request }) => {
       const { aktivitetId } = params
       console.log(`🎯 MSW intercepted vurdering request to: ${request.url}`)
+
+      const aktivitetMock = await finnAktivitetMock(String(aktivitetId))
+      if (aktivitetMock?.vurdering) {
+        console.log(`📄 Returning vurdering for aktivitet ${aktivitetId} from aktivitet mock`)
+        return HttpResponse.json(aktivitetMock.vurdering as JsonBodyType)
+      }
 
       const mockData = loadMockData(`aktivitet/${aktivitetId}-vurdering.json`)
       if (mockData) {

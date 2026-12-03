@@ -1,3 +1,4 @@
+import type { AktivitetTyper } from '~/types/aktivitet-typer'
 import type { VurderingBase } from '~/types/vurdering'
 
 export interface NavnTilPerson {
@@ -102,3 +103,5 @@ export type NormalisertSamboerVurdering = VurderingBase & {
 export type SamboerVurderingPayload = SamboerVurdering & {
   vurdering: SamboerType
 }
+
+export type VurderSamboerAktivitet = AktivitetTyper<VurderSamboerGrunnlag, SamboerVurderingRespons>
