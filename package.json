@@ -80,7 +80,7 @@
     "@types/react-dom": "^19.3.0",
     "@vitest/coverage-v8": "5.1.1",
     "glob": "^14.0.6",
-    "lefthook": "^2.2.2",
+    "lefthook": "^2.2.4",
     "msw": "^3.0.7",
     "playwright": "1.65.1",
     "react-router-devtools": "^6.2.3",
