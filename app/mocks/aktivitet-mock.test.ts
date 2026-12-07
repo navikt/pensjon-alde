@@ -1,7 +1,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { type AktivitetMocks, indekserAktivitetMocks } from './aktivitet-mock'
+import { type AktivitetMocks, indekserAktivitetMocks, scenarioerForAktivitet } from './aktivitet-mock'
 
 const moduler = import.meta.glob<AktivitetMocks>('../behandlinger/*/*/*.mock.ts', { import: 'default', eager: true })
 
@@ -50,4 +50,16 @@ describe('aktivitetsmocker', () => {
       expect(aktivitetIBehandling?.handlerName).toBe(aktivitet)
     },
   )
+})
+
+describe('scenarioerForAktivitet', () => {
+  it('lister alle scenarioer i mockfilen til aktiviteten, med URL fra mappenavnene', () => {
+    const scenarioer = scenarioerForAktivitet(moduler, 9040001)
+    expect(scenarioer.map(s => s.scenario)).toEqual(['standard', 'utenAdressehistorikk'])
+    expect(scenarioer[1].url).toBe('/behandling/1000005/aktivitet/9050001/alderspensjon-soknad/registrere-trygdetid')
+  })
+
+  it('gir tom liste for ukjent aktivitet', () => {
+    expect(scenarioerForAktivitet(moduler, -1)).toEqual([])
+  })
 })

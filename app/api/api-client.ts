@@ -96,9 +96,9 @@ async function buildApiError(response: Response) {
 export type Fetcher = <T>(url: string, options: RequestInit) => Promise<T>
 
 export const fetcher =
-  (BASE_URL: string, request: Request): Fetcher =>
+  (BASE_URL: string, request: Request, scope?: string): Fetcher =>
   async <T>(url: string, options: RequestInit = {}): Promise<T> => {
-    const token = isMockEnv ? 'mock-token' : await requireAccessToken(request)
+    const token = isMockEnv ? 'mock-token' : await requireAccessToken(request, scope)
     const headers = new Headers(options.headers)
     headers.set('Authorization', `Bearer ${token}`)
 

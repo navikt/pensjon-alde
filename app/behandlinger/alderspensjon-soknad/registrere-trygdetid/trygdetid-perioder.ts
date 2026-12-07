@@ -3,73 +3,50 @@ import type { ArMndDager, Kap19Periode, Kap20Periode, PeriodeData, RegistrerTryg
 
 export type Periode = Kap19Periode | Kap20Periode
 
-export type RedigerbarPeriode<T extends Periode> = T & { radId: string }
-
 export type PeriodeStatus = 'UENDRET' | 'ENDRET' | 'LAGT_TIL' | 'FJERNET'
 
-export type PeriodeFeil = Partial<Record<'land' | 'fomDato' | 'tomDato', string>>
+export type PeriodeFeil = Partial<Record<'fomDato' | 'tomDato', string>>
 
-const REDIGERBARE_FELTER = ['land', 'fomDato', 'tomDato', 'ikkeProRata', 'poengIInnAr', 'poengIUtAr'] as const
+const REDIGERBARE_FELTER = ['fomDato', 'tomDato', 'poengIInnAr', 'poengIUtAr'] as const
 
-const INGEN_LENGDE: ArMndDager = { ar: 0, mnd: 0, dager: 0 }
-
-export function tilRedigerbarePerioder<T extends Periode>(perioder: T[], prefiks: string): RedigerbarPeriode<T>[] {
-  return perioder.map((periode, index) => ({
-    ...periode,
-    radId:
-      periode.trygdetidsgrunnlagId != null ? `${prefiks}-${periode.trygdetidsgrunnlagId}` : `${prefiks}-ny-${index}`,
-  }))
-}
-
-function nyPeriodeBase(radId: string): RedigerbarPeriode<Kap20Periode> {
+function nyPeriodeBase(uuid: string): Kap20Periode {
   return {
-    radId,
+    uuid,
     trygdetidsgrunnlagId: null,
     state: 'LAGT_TIL',
-    land: '',
+    land: 'NOR',
     fomDato: null,
     tomDato: null,
-    ikkeProRata: false,
     endretAv: null,
     grunnlagKildeCode: 'SAKSB',
     versjon: null,
-    lengde: INGEN_LENGDE,
+    lengde: null,
   }
 }
 
-export function nyKap19Periode(radId: string): RedigerbarPeriode<Kap19Periode> {
-  return { ...nyPeriodeBase(radId), poengIInnAr: false, poengIUtAr: false }
+export function nyKap19Periode(uuid: string): Kap19Periode {
+  return { ...nyPeriodeBase(uuid), poengIInnAr: false, poengIUtAr: false }
 }
 
-export function nyKap20Periode(radId: string): RedigerbarPeriode<Kap20Periode> {
-  return nyPeriodeBase(radId)
+export function nyKap20Periode(uuid: string): Kap20Periode {
+  return nyPeriodeBase(uuid)
 }
 
-export function oppdaterPeriode<T extends Periode>(
-  perioder: RedigerbarPeriode<T>[],
-  radId: string,
-  endring: Partial<T>,
-): RedigerbarPeriode<T>[] {
-  return perioder.map(periode => (periode.radId === radId ? { ...periode, ...endring } : periode))
+export function oppdaterPeriode<T extends Periode>(perioder: T[], uuid: string, endring: Partial<T>): T[] {
+  return perioder.map(periode => (periode.uuid === uuid ? { ...periode, ...endring } : periode))
 }
 
-export function fjernPeriode<T extends Periode>(
-  perioder: RedigerbarPeriode<T>[],
-  radId: string,
-): RedigerbarPeriode<T>[] {
+export function fjernPeriode<T extends Periode>(perioder: T[], uuid: string): T[] {
   return perioder.flatMap(periode => {
-    if (periode.radId !== radId) return [periode]
+    if (periode.uuid !== uuid) return [periode]
     if (periode.state === 'LAGT_TIL') return []
     return [{ ...periode, state: 'FJERNET' as const }]
   })
 }
 
-export function angreFjernPeriode<T extends Periode>(
-  perioder: RedigerbarPeriode<T>[],
-  radId: string,
-): RedigerbarPeriode<T>[] {
+export function angreFjernPeriode<T extends Periode>(perioder: T[], uuid: string): T[] {
   return perioder.map(periode =>
-    periode.radId === radId && periode.state === 'FJERNET' ? { ...periode, state: 'UENDRET' } : periode,
+    periode.uuid === uuid && periode.state === 'FJERNET' ? { ...periode, state: 'UENDRET' } : periode,
   )
 }
 
@@ -89,7 +66,6 @@ export function validerPeriode(periode: Periode): PeriodeFeil {
   const fom = periode.fomDato ? parseISO(periode.fomDato) : null
   const tom = periode.tomDato ? parseISO(periode.tomDato) : null
 
-  if (!periode.land.trim()) feil.land = 'Land må fylles ut'
   if (!fom || !isValid(fom)) feil.fomDato = 'Fra og med må fylles ut'
   if (!tom || !isValid(tom)) feil.tomDato = 'Til og med må fylles ut'
   if (fom && tom && isValid(fom) && isValid(tom) && isAfter(fom, tom)) {
@@ -103,27 +79,24 @@ export function harFeil(perioder: Periode[]): boolean {
   return perioder.some(periode => Object.keys(validerPeriode(periode)).length > 0)
 }
 
-function utenRadId<T extends Periode>({ radId: _radId, ...periode }: RedigerbarPeriode<T>): T {
-  return periode as unknown as T
-}
-
-export function leggSammenLengde(a: ArMndDager, b: ArMndDager): ArMndDager {
+export function leggSammenLengde(a: ArMndDager | null, b: ArMndDager | null): ArMndDager | null {
+  if (!a || !b) return null
   return { ar: a.ar + b.ar, mnd: a.mnd + b.mnd, dager: a.dager + b.dager }
 }
 
-export function totalLengde(perioder: Periode[]): ArMndDager {
+export function totalLengde(perioder: Periode[]): ArMndDager | null {
   return perioder
     .filter(periode => periode.state !== 'FJERNET')
-    .reduce((sum, periode) => leggSammenLengde(sum, periode.lengde), INGEN_LENGDE)
+    .reduce<ArMndDager | null>((sum, periode) => leggSammenLengde(sum, periode.lengde), { ar: 0, mnd: 0, dager: 0 })
 }
 
-function tilPeriodeData<T extends Periode>(perioder: RedigerbarPeriode<T>[]): PeriodeData<T> {
-  return { perioder: perioder.map(utenRadId), lengde: totalLengde(perioder) }
+function tilPeriodeData<T extends Periode>(perioder: T[]): PeriodeData<T> {
+  return { perioder, lengde: totalLengde(perioder) }
 }
 
 export function tilVurderingPayload(
-  kap19Perioder: RedigerbarPeriode<Kap19Periode>[],
-  kap20Perioder: RedigerbarPeriode<Kap20Periode>[],
+  kap19Perioder: Kap19Periode[],
+  kap20Perioder: Kap20Periode[],
 ): RegistrerTrygdetidVurdering {
   const kapittel19 = tilPeriodeData(kap19Perioder)
   const kapittel20 = tilPeriodeData(kap20Perioder)
@@ -136,8 +109,8 @@ function erPeriodeData(verdi: unknown): verdi is PeriodeData<never> {
 
 function tilVurdering(verdi: unknown): RegistrerTrygdetidVurdering | null {
   if (!verdi || typeof verdi !== 'object') return null
-  const { kapittel19, kapittel20, lengde } = verdi as Partial<RegistrerTrygdetidVurdering>
-  if (!erPeriodeData(kapittel19) || !erPeriodeData(kapittel20) || !lengde) return null
+  const { kapittel19, kapittel20, lengde = null } = verdi as Partial<RegistrerTrygdetidVurdering>
+  if (!erPeriodeData(kapittel19) || !erPeriodeData(kapittel20)) return null
   return { kapittel19, kapittel20, lengde }
 }
 

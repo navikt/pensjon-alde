@@ -87,7 +87,7 @@ if (isLocalEnv) {
  * Applikasjonen benytter On-Behalf-Of (OBO)-flow for å utveksle brukerens access token
  * med et nytt token til bruk mot underliggende API-er.
  */
-export async function requireAccessToken(request: Request) {
+export async function requireAccessToken(request: Request, scope: string = env.penScope) {
   function redirectUrl(request: Request) {
     // request.url kan være en single fetch-request (`.data`) ved klientnavigasjon
     const searchParams = new URLSearchParams([['returnTo', normalizeRequestUrl(request.url).pathname]])
@@ -97,7 +97,7 @@ export async function requireAccessToken(request: Request) {
   const authorization = request.headers.get('authorization')
 
   if (authorization?.toLowerCase().startsWith('bearer')) {
-    const tokenResponse = await exchange(authorization?.substring('bearer '.length), env.penScope)
+    const tokenResponse = await exchange(authorization?.substring('bearer '.length), scope)
     return tokenResponse.access_token
   } else if (isLocalEnv) {
     // biome-ignore lint/style/noNonNullAssertion: Skal være satt før man kommer hit
@@ -112,7 +112,7 @@ export async function requireAccessToken(request: Request) {
         throw redirect(redirectUrl(request))
       }
 
-      const tokenResponse = await exchange(user.accessToken, env.penScope)
+      const tokenResponse = await exchange(user.accessToken, scope)
       return tokenResponse.access_token
     }
   } else {

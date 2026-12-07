@@ -8,8 +8,6 @@ import {
   nyKap20Periode,
   oppdaterPeriode,
   parseVurdering,
-  type RedigerbarPeriode,
-  tilRedigerbarePerioder,
   tilVurderingPayload,
   totalLengde,
   validerPeriode,
@@ -17,12 +15,12 @@ import {
 import type { Kap20Periode } from './types'
 
 const eksisterende: Kap20Periode = {
+  uuid: 'a',
   trygdetidsgrunnlagId: 1,
   state: 'UENDRET',
   land: 'NOR',
   fomDato: '2000-01-01',
   tomDato: '2010-12-31',
-  ikkeProRata: false,
   endretAv: 'Z999999',
   grunnlagKildeCode: 'PEN',
   versjon: 1,
@@ -30,35 +28,35 @@ const eksisterende: Kap20Periode = {
 }
 
 describe('trygdetid-perioder', () => {
-  it('lager radId basert på trygdetidsgrunnlagId', () => {
-    expect(tilRedigerbarePerioder([eksisterende], 'kap20')[0].radId).toBe('kap20-1')
+  it('oppdaterer kun riktig rad', () => {
+    const perioder = [eksisterende, nyKap20Periode('ny-1')]
+    const oppdatert = oppdaterPeriode(perioder, 'ny-1', { fomDato: '2020-01-01' })
+    expect(oppdatert[0].fomDato).toBe('2000-01-01')
+    expect(oppdatert[1].fomDato).toBe('2020-01-01')
   })
 
-  it('oppdaterer kun riktig rad', () => {
-    const perioder = [...tilRedigerbarePerioder([eksisterende], 'kap20'), nyKap20Periode('ny-1')]
-    const oppdatert = oppdaterPeriode(perioder, 'ny-1', { land: 'SWE' })
-    expect(oppdatert[0].land).toBe('NOR')
-    expect(oppdatert[1].land).toBe('SWE')
+  it('nye perioder gjelder Norge, er lagt til av saksbehandler og mangler lengde', () => {
+    const ny = nyKap19Periode('ny-1')
+    expect(ny).toMatchObject({ uuid: 'ny-1', land: 'NOR', state: 'LAGT_TIL', grunnlagKildeCode: 'SAKSB', lengde: null })
+    expect(nyKap20Periode('ny-2')).not.toHaveProperty('poengIInnAr')
   })
 
   it('fjerner nye rader helt og markerer eksisterende som FJERNET', () => {
-    const perioder = [...tilRedigerbarePerioder([eksisterende], 'kap20'), nyKap20Periode('ny-1')]
-    const etterFjerning = fjernPeriode(fjernPeriode(perioder, 'ny-1'), 'kap20-1')
+    const perioder = [eksisterende, nyKap20Periode('ny-1')]
+    const etterFjerning = fjernPeriode(fjernPeriode(perioder, 'ny-1'), 'a')
     expect(etterFjerning).toHaveLength(1)
     expect(etterFjerning[0].state).toBe('FJERNET')
-    expect(angreFjernPeriode(etterFjerning, 'kap20-1')[0].state).toBe('UENDRET')
+    expect(angreFjernPeriode(etterFjerning, 'a')[0].state).toBe('UENDRET')
   })
 
   it('finner status for perioder', () => {
-    const [periode] = tilRedigerbarePerioder([eksisterende], 'kap20')
-    expect(finnPeriodeStatus(periode, eksisterende)).toBe('UENDRET')
-    expect(finnPeriodeStatus({ ...periode, land: 'SWE' }, eksisterende)).toBe('ENDRET')
+    expect(finnPeriodeStatus(eksisterende, eksisterende)).toBe('UENDRET')
+    expect(finnPeriodeStatus({ ...eksisterende, tomDato: '2011-12-31' }, eksisterende)).toBe('ENDRET')
     expect(finnPeriodeStatus(nyKap19Periode('ny-1'), undefined)).toBe('LAGT_TIL')
   })
 
   it('validerer påkrevde felter og datorekkefølge', () => {
     expect(validerPeriode(nyKap20Periode('ny-1'))).toEqual({
-      land: 'Land må fylles ut',
       fomDato: 'Fra og med må fylles ut',
       tomDato: 'Til og med må fylles ut',
     })
@@ -69,10 +67,9 @@ describe('trygdetid-perioder', () => {
     expect(harFeil([eksisterende])).toBe(false)
   })
 
-  it('fjerner radId fra payload og parser den tilbake', () => {
-    const kap20: RedigerbarPeriode<Kap20Periode>[] = tilRedigerbarePerioder([eksisterende], 'kap20')
-    const payload = tilVurderingPayload([], kap20)
-    expect(payload.kapittel20.perioder[0]).not.toHaveProperty('radId')
+  it('lager payload og parser den tilbake', () => {
+    const payload = tilVurderingPayload([], [eksisterende])
+    expect(payload.kapittel20.perioder[0]).toEqual(eksisterende)
     expect(payload.kapittel20.lengde).toEqual({ ar: 11, mnd: 0, dager: 0 })
     expect(payload.lengde).toEqual({ ar: 11, mnd: 0, dager: 0 })
     expect(parseVurdering(JSON.stringify(payload))).toEqual(payload)
@@ -80,9 +77,19 @@ describe('trygdetid-perioder', () => {
     expect(parseVurdering(null)).toBeNull()
   })
 
+  it('godtar vurdering uten lengde', () => {
+    const payload = tilVurderingPayload([], [nyKap20Periode('ny-1')])
+    expect(payload.lengde).toBeNull()
+    expect(parseVurdering(JSON.stringify(payload))).toEqual(payload)
+  })
+
   it('summerer lengde og hopper over fjernede perioder', () => {
-    const fjernet: Kap20Periode = { ...eksisterende, trygdetidsgrunnlagId: 2, state: 'FJERNET' }
-    const annen: Kap20Periode = { ...eksisterende, trygdetidsgrunnlagId: 3, lengde: { ar: 1, mnd: 2, dager: 3 } }
+    const fjernet: Kap20Periode = { ...eksisterende, uuid: 'b', state: 'FJERNET', lengde: null }
+    const annen: Kap20Periode = { ...eksisterende, uuid: 'c', lengde: { ar: 1, mnd: 2, dager: 3 } }
     expect(totalLengde([eksisterende, fjernet, annen])).toEqual({ ar: 12, mnd: 2, dager: 3 })
+  })
+
+  it('gir ingen total lengde når en aktiv periode mangler lengde', () => {
+    expect(totalLengde([eksisterende, nyKap20Periode('ny-1')])).toBeNull()
   })
 })

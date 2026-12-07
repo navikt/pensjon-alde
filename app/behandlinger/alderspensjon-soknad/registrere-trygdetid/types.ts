@@ -1,7 +1,7 @@
-import type { Beholdning, Pensjonspoeng } from '~/components/opptjening/types'
-import type { TrygdetidUtlandGrunnlag } from '~/components/utland/types'
 import type { AktivitetTyper } from '~/types/aktivitet-typer'
 import type { VurderingBase, VurderingRespons } from '~/types/vurdering'
+
+/** Speiler PEN: registrer_trygdetid/A200_RegistrerTrygdetid.kt */
 
 export type PeriodeState = 'UENDRET' | 'LAGT_TIL' | 'FJERNET'
 
@@ -12,16 +12,16 @@ export interface ArMndDager {
 }
 
 interface TrygdetidPeriodeBase {
+  uuid: string
   trygdetidsgrunnlagId: number | null
   state: PeriodeState
-  land: string
+  land: string // LandKode
   fomDato: string | null
   tomDato: string | null
-  ikkeProRata: boolean
   endretAv: string | null
-  grunnlagKildeCode: string | null
+  grunnlagKildeCode: string | null // GrunnlagKildeCode
   versjon: number | null
-  lengde: ArMndDager
+  lengde: ArMndDager | null
 }
 
 export interface Kap19Periode extends TrygdetidPeriodeBase {
@@ -33,25 +33,208 @@ export type Kap20Periode = TrygdetidPeriodeBase
 
 export interface PeriodeData<T> {
   perioder: T[]
-  lengde: ArMndDager
+  lengde: ArMndDager | null
 }
 
 export interface RegistrerTrygdetidGrunnlag {
   dato16år: string
   dato66årsutgang: string
-  beholdning: Beholdning[]
   pensjonspoeng: Pensjonspoeng[]
-  /** Mangler i grunnlag hentet før feltet ble lagt til */
-  trygdetidUtland?: TrygdetidUtlandGrunnlag
   kapittel19: PeriodeData<Kap19Periode>
   kapittel20: PeriodeData<Kap20Periode>
-  lengde: ArMndDager
+  lengde: ArMndDager | null
+  innflyttingsHistorikk: Innflytting[]
+  utflyttingsHistorikk: Utflytting[]
+  /** Utelates av PEN når den er null */
+  adressehistorikk?: Adressehistorikk | null
+  utenlandsopphold: Utenlandsopphold[]
 }
 
 export interface RegistrerTrygdetidVurdering extends VurderingBase {
   kapittel19: PeriodeData<Kap19Periode>
   kapittel20: PeriodeData<Kap20Periode>
-  lengde: ArMndDager
+  lengde: ArMndDager | null
+}
+
+export interface UtenlandsoppholdChangeStamp {
+  createdDate: string | null // LocalDate
+  createdBy: string | null
+  updatedDate: string | null // LocalDate
+  updatedBy: string | null
+}
+
+/** Utenlandsopphold oppgitt i søknaden */
+export interface Utenlandsopphold {
+  utenlandsoppholdId: number | null
+  fom: string | null // LocalDate
+  tom: string | null // LocalDate
+  land: string | null // LandKode (enum-navn, f.eks. "SWE")
+  pensjonsordning: string | null
+  bodd: boolean | null
+  arbeidet: boolean | null
+  persongrunnlagId: number | null
+  version: number | null
+  changeStamp: UtenlandsoppholdChangeStamp | null
+}
+
+/** Innflytting til Norge fra PDL. PDL har ingen flyttedato på innflytting. */
+export interface Innflytting {
+  fraflyttingsland: string | null // LandKode
+  ajourholdstidspunkt: string | null // LocalDate
+  gyldighetstidspunkt: string | null // LocalDate
+}
+
+/** Utflytting fra Norge fra PDL */
+export interface Utflytting {
+  tilflyttingsland: string | null // LandKode
+  utflyttingsdato: string | null // LocalDate
+  ajourholdstidspunkt: string | null // LocalDate
+  gyldighetstidspunkt: string | null // LocalDate
+}
+
+export interface Vegadresse {
+  type: 'vegadresse'
+  matrikkelId: string | null
+  adressenavn: string | null
+  husnummer: string | null
+  husbokstav: string | null
+  postnummer: string | null
+  poststed: string | null
+  tilleggsnavn: string | null
+  kommunenummer: string | null
+  bruksenhetsnummer: string | null
+  bydelsnummer: string | null
+  koordinater: string | null
+}
+
+export interface Matrikkeladresse {
+  type: 'matrikkeladresse'
+  matrikkelId: string | null
+  postnummer: string | null
+  poststed: string | null
+  tilleggsnavn: string | null
+  kommunenummer: string | null
+  bruksenhetsnummer: string | null
+  bydelsnummer: string | null
+  koordinater: string | null
+}
+
+export interface UtenlandskAdresse {
+  type: 'utenlandskAdresse'
+  adressenavnNummer: string | null
+  bygningEtasjeLeilighet: string | null
+  postboksNummerNavn: string | null
+  postkode: string | null
+  bySted: string | null
+  regionDistriktOmraade: string | null
+  landkode: string | null
+}
+
+export interface UtenlandskAdresseIFrittFormat {
+  type: 'utenlandskAdresseIFrittFormat'
+  adresselinje1: string | null
+  adresselinje2: string | null
+  adresselinje3: string | null
+  postkode: string | null
+  bySted: string | null
+  landkode: string | null
+}
+
+export interface PostadresseIFrittFormat {
+  type: 'postadresseIFrittFormat'
+  adresselinje1: string | null
+  adresselinje2: string | null
+  adresselinje3: string | null
+  postnummer: string | null
+  poststed: string | null
+}
+
+export interface Postboksadresse {
+  type: 'postboksadresse'
+  postbokseier: string | null
+  postboks: string | null
+  postnummer: string | null
+  poststed: string | null
+}
+
+export interface UkjentBosted {
+  type: 'ukjentBosted'
+  bostedskommune: string | null
+}
+
+export type Adresseopplysninger =
+  | Vegadresse
+  | Matrikkeladresse
+  | UtenlandskAdresse
+  | UtenlandskAdresseIFrittFormat
+  | PostadresseIFrittFormat
+  | Postboksadresse
+  | UkjentBosted
+
+export interface AdressehistorikkTilleggsdata {
+  angittFlyttedato: string | null // LocalDate
+  gyldigFraOgMed: string | null // LocalDate
+  gyldigTilOgMed: string | null // LocalDate
+  coAdressenavn: string | null
+  oppholdAnnetSted: string | null
+  kontaktadressetype: string | null
+}
+
+export interface HistoriskAdresse {
+  adresse: string
+  adresselinjer: string[]
+  detaljer: Adresseopplysninger
+  tilleggsdata: AdressehistorikkTilleggsdata | null
+}
+
+export interface Adressehistorikk {
+  bostedsadresser: HistoriskAdresse[]
+  oppholdsadresser: HistoriskAdresse[]
+  kontaktadresser: HistoriskAdresse[]
+}
+
+export interface OpptjeningChangeStamp {
+  createdBy: string | null
+  createdDate: string | null // LocalDate
+  updatedBy: string | null
+  updatedDate: string | null // LocalDate
+}
+
+export interface Inntekt {
+  inntektId: number | null
+  fnr: string | null
+  kilde: string | null
+  kommune: string | null
+  piMerke: string | null
+  inntektAr: number | null
+  belop: number | null
+  changeStamp: OpptjeningChangeStamp | null
+  inntektType: string | null
+}
+
+export interface Omsorg {
+  omsorgId: number | null
+  fnr: string | null
+  fnrOmsorgFor: string | null
+  omsorgType: string | null
+  kilde: string | null
+  ar: number | null
+  changeStamp: OpptjeningChangeStamp | null
+}
+
+export interface Pensjonspoeng {
+  pensjonspoengId: number | null
+  fnr: string | null
+  fnrOmsorgFor: string | null
+  kilde: string | null
+  pensjonspoengType: string | null // OpptjeningTypeCode
+  inntekt: Inntekt | null
+  omsorg: Omsorg | null
+  ar: number | null
+  anvendtPi: number | null
+  poeng: number | null
+  maxUforegrad: number | null
+  changeStamp: OpptjeningChangeStamp | null
 }
 
 export type RegistrerTrygdetidAktivitet = AktivitetTyper<

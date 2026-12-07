@@ -18,6 +18,8 @@ import type { AktivitetTyper } from '~/types/aktivitet-typer'
 export interface AktivitetMock<A extends AktivitetTyper = AktivitetTyper> {
   behandlingId: number
   aktivitetId: number
+  /** Vises i debug-panelet i mock-modus */
+  beskrivelse?: string
   grunnlag: A['grunnlag']
   /** Utelates eller `null` når aktiviteten ikke er vurdert ennå. */
   vurdering?: A['vurdering'] | null
@@ -50,4 +52,33 @@ export function indekserAktivitetMocks(moduler: Record<string, AktivitetMocks>) 
   }
 
   return { etterAktivitetId, duplikater }
+}
+
+export interface AktivitetScenario {
+  scenario: string
+  beskrivelse: string | null
+  behandlingId: number
+  aktivitetId: number
+  url: string
+}
+
+/** Finner alle scenarioer i samme mockfil som aktiviteten, med URL bygget fra mappenavnene. */
+export function scenarioerForAktivitet(
+  moduler: Record<string, AktivitetMocks>,
+  aktivitetId: number,
+): AktivitetScenario[] {
+  const treff = Object.entries(moduler).find(([, mocks]) =>
+    Object.values(mocks).some(mock => mock.aktivitetId === aktivitetId),
+  )
+  const mapper = treff?.[0].match(/behandlinger\/([^/]+)\/([^/]+)\/[^/]+\.mock\.ts$/)
+  if (!treff || !mapper) return []
+
+  const [, behandling, aktivitet] = mapper
+  return Object.entries(treff[1]).map(([scenario, mock]) => ({
+    scenario,
+    beskrivelse: mock.beskrivelse ?? null,
+    behandlingId: mock.behandlingId,
+    aktivitetId: mock.aktivitetId,
+    url: `/behandling/${mock.behandlingId}/aktivitet/${mock.aktivitetId}/${behandling}/${aktivitet}`,
+  }))
 }

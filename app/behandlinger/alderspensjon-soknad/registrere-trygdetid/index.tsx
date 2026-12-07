@@ -2,21 +2,20 @@ import { BodyShort, Button, Checkbox, Heading, HStack, InlineMessage, VStack } f
 import { type FormEvent, useEffect, useMemo, useRef, useState } from 'react'
 import { data, Form, redirect, useFetcher, useOutletContext } from 'react-router'
 import { createAktivitetApi } from '~/api/aktivitet-api'
+import { createKodeverkApi, tilTermer } from '~/api/kodeverk-api'
+import type { Kodetermer } from '~/api/kodeverk-api/kodeverk'
 import AktivitetVurderingLayout from '~/components/shared/AktivitetVurderingLayout'
 import { PopoutSeksjon } from '~/components/shared/popout/PopoutSeksjon'
-import { AdresseTabell } from '~/components/utland/AdresseTabell'
-import { InnOgUtvandringTabell } from '~/components/utland/InnOgUtvandringTabell'
-import { LandtilknytningVisning } from '~/components/utland/LandtilknytningVisning'
-import { MedlemskapTabell } from '~/components/utland/MedlemskapTabell'
-import { OppholdOversikt } from '~/components/utland/OppholdKort'
-import { OpptjeningArTabell } from '~/components/utland/OpptjeningArTabell'
-import type { TrygdetidUtlandGrunnlag } from '~/components/utland/types'
-import UtenlandsoppholdTabell from '~/components/utland/UtenlandsoppholdTabell'
 import { useIsSubmitting } from '~/hooks/use-is-submitting'
 import type { AktivitetComponentProps } from '~/types/aktivitet-component'
 import type { AktivitetOutletContext } from '~/types/aktivitetOutletContext'
 import { formatDateToNorwegian } from '~/utils/date'
 import type { Route } from './+types'
+import { AdresseTabell } from './grunnlag/AdresseTabell'
+import { InnOgUtvandringTabell } from './grunnlag/InnOgUtvandringTabell'
+import { lagLandnavn } from './grunnlag/landnavn'
+import PensjonspoengTabell from './grunnlag/PensjonspoengTabell'
+import UtenlandsoppholdTabell from './grunnlag/UtenlandsoppholdTabell'
 import { PeriodeTabell } from './PeriodeTabell'
 import {
   angreFjernPeriode,
@@ -26,8 +25,6 @@ import {
   nyKap20Periode,
   oppdaterPeriode,
   parseVurdering,
-  type RedigerbarPeriode,
-  tilRedigerbarePerioder,
   tilVurderingPayload,
 } from './trygdetid-perioder'
 import type {
@@ -42,6 +39,8 @@ export function meta() {
   return [{ title: 'Registrer trygdetid' }, { name: 'description', content: 'Registrer trygdetid' }]
 }
 
+const LANDKODER = 'Landkoder'
+
 export async function loader({ params, request }: Route.LoaderArgs) {
   const { behandlingId, aktivitetId } = params
 
@@ -51,12 +50,24 @@ export async function loader({ params, request }: Route.LoaderArgs) {
     aktivitetId,
   })
 
-  const grunnlag = await api.hentGrunnlagsdata()
-  const vurdering = await api.hentVurdering<RegistrerTrygdetidVurdering>()
+  const kodeverk = createKodeverkApi({ request })
+
+  const [grunnlag, vurdering, landkoder] = await Promise.all([
+    api.hentGrunnlagsdata(),
+    api.hentVurdering<RegistrerTrygdetidVurdering>(),
+    kodeverk
+      .hentKodeverk(LANDKODER)
+      .then(tilTermer)
+      .catch((error: unknown) => {
+        console.error(`Kunne ikke hente kodeverket ${LANDKODER}`, error)
+        return null
+      }),
+  ])
 
   return {
     grunnlag,
     vurdering,
+    landkoder,
   }
 }
 
@@ -98,7 +109,7 @@ export async function action({ params, request }: Route.ActionArgs) {
 }
 
 export default function RegistrereTrygdetidRoute({ loaderData, actionData }: Route.ComponentProps) {
-  const { grunnlag, vurdering } = loaderData
+  const { grunnlag, vurdering, landkoder } = loaderData
   const { aktivitet, behandling, avbrytAktivitet, readOnly } = useOutletContext<AktivitetOutletContext>()
 
   return (
@@ -106,6 +117,7 @@ export default function RegistrereTrygdetidRoute({ loaderData, actionData }: Rou
       readOnly={readOnly}
       grunnlag={grunnlag}
       vurdering={vurdering}
+      landkoder={landkoder}
       aktivitet={aktivitet}
       behandling={behandling}
       avbrytAktivitet={avbrytAktivitet}
@@ -116,10 +128,11 @@ export default function RegistrereTrygdetidRoute({ loaderData, actionData }: Rou
 
 type RegistrereTrygdetidProps = AktivitetComponentProps<RegistrerTrygdetidGrunnlag, RegistrerTrygdetidVurdering> & {
   serverFeil?: string
+  landkoder: Kodetermer | null
 }
 
-function tilMap<T extends Kap19Periode | Kap20Periode>(perioder: RedigerbarPeriode<T>[]) {
-  return new Map<string, T>(perioder.map(periode => [periode.radId, periode]))
+function tilMap<T extends Kap19Periode | Kap20Periode>(perioder: T[]) {
+  return new Map<string, T>(perioder.map(periode => [periode.uuid, periode]))
 }
 
 function RegistrereTrygdetid({
@@ -129,17 +142,13 @@ function RegistrereTrygdetid({
   readOnly,
   avbrytAktivitet,
   serverFeil,
+  landkoder,
 }: RegistrereTrygdetidProps) {
   const isSubmitting = useIsSubmitting()
+  const landnavn = useMemo(() => lagLandnavn(landkoder), [landkoder])
 
-  const vurderteKap19 = useMemo(
-    () => tilRedigerbarePerioder(vurdering?.kapittel19.perioder ?? [], 'kap19'),
-    [vurdering?.kapittel19.perioder],
-  )
-  const vurderteKap20 = useMemo(
-    () => tilRedigerbarePerioder(vurdering?.kapittel20.perioder ?? [], 'kap20'),
-    [vurdering?.kapittel20.perioder],
-  )
+  const vurderteKap19 = useMemo(() => vurdering?.kapittel19.perioder ?? [], [vurdering?.kapittel19.perioder])
+  const vurderteKap20 = useMemo(() => vurdering?.kapittel20.perioder ?? [], [vurdering?.kapittel20.perioder])
   const originaleKap19 = useMemo(() => tilMap(vurderteKap19), [vurderteKap19])
   const originaleKap20 = useMemo(() => tilMap(vurderteKap20), [vurderteKap20])
 
@@ -147,8 +156,6 @@ function RegistrereTrygdetid({
   const [kap20Perioder, setKap20Perioder] = useState(vurderteKap20)
   const [visValideringsfeil, setVisValideringsfeil] = useState(false)
   const [valgteOpptjeningsar, setValgteOpptjeningsar] = useState<string[]>([])
-  const utland: TrygdetidUtlandGrunnlag = grunnlag.trygdetidUtland ?? {}
-  const utlandFeil = utland.feil ?? []
 
   const harValideringsfeil = harFeil([...kap19Perioder, ...kap20Perioder])
 
@@ -230,15 +237,11 @@ function RegistrereTrygdetid({
 
   return (
     <AktivitetVurderingLayout aktivitet={aktivitet} sidebar={sidebar}>
-      {utlandFeil.length > 0 && (
+      {!landkoder && (
         <AktivitetVurderingLayout.Section>
-          <VStack gap="space-8">
-            {utlandFeil.map(feil => (
-              <InlineMessage key={feil.kilde} status="warning" size="small">
-                {feil.melding}. Opplysningene fra denne kilden mangler under.
-              </InlineMessage>
-            ))}
-          </VStack>
+          <InlineMessage status="warning" size="small">
+            Kunne ikke hente landnavn fra Felles kodeverk. Landkodene vises i stedet.
+          </InlineMessage>
         </AktivitetVurderingLayout.Section>
       )}
       <AktivitetVurderingLayout.Section>
@@ -257,26 +260,17 @@ function RegistrereTrygdetid({
           </VStack>
         </HStack>
       </AktivitetVurderingLayout.Section>
-      {(utland.opphold?.length ?? 0) > 0 && (
-        <AktivitetVurderingLayout.Section>
-          <OppholdOversikt
-            opphold={utland.opphold ?? []}
-            registrertePerioder={kap19Perioder.length > 0 ? kap19Perioder : kap20Perioder}
-            dato16ar={grunnlag.dato16år}
-          />
-        </AktivitetVurderingLayout.Section>
-      )}
       <AktivitetVurderingLayout.Section>
         <PeriodeTabell<Kap19Periode>
-          tittel="Trygdetid kapittel 19"
+          tittel="Trygdetid i Norge, kapittel 19"
           perioder={kap19Perioder}
           originale={originaleKap19}
           readOnly={readOnly}
           visValideringsfeil={visValideringsfeil}
-          onOppdater={(radId, endring) => setKap19Perioder(perioder => oppdaterPeriode(perioder, radId, endring))}
-          onFjern={radId => setKap19Perioder(perioder => fjernPeriode(perioder, radId))}
-          onAngreFjern={radId => setKap19Perioder(perioder => angreFjernPeriode(perioder, radId))}
-          onLeggTil={() => setKap19Perioder(perioder => [...perioder, nyKap19Periode(`ny-${crypto.randomUUID()}`)])}
+          onOppdater={(uuid, endring) => setKap19Perioder(perioder => oppdaterPeriode(perioder, uuid, endring))}
+          onFjern={uuid => setKap19Perioder(perioder => fjernPeriode(perioder, uuid))}
+          onAngreFjern={uuid => setKap19Perioder(perioder => angreFjernPeriode(perioder, uuid))}
+          onLeggTil={() => setKap19Perioder(perioder => [...perioder, nyKap19Periode(crypto.randomUUID())])}
           ekstraKolonner={(oppdater, erLåst) => [
             {
               id: 'poengIInnAr',
@@ -287,7 +281,7 @@ function RegistrereTrygdetid({
                   size="small"
                   checked={periode.poengIInnAr}
                   readOnly={erLåst(periode)}
-                  onChange={event => oppdater(periode.radId, { poengIInnAr: event.target.checked })}
+                  onChange={event => oppdater(periode.uuid, { poengIInnAr: event.target.checked })}
                 >
                   Poeng i inn-år
                 </Checkbox>
@@ -302,7 +296,7 @@ function RegistrereTrygdetid({
                   size="small"
                   checked={periode.poengIUtAr}
                   readOnly={erLåst(periode)}
-                  onChange={event => oppdater(periode.radId, { poengIUtAr: event.target.checked })}
+                  onChange={event => oppdater(periode.uuid, { poengIUtAr: event.target.checked })}
                 >
                   Poeng i ut-år
                 </Checkbox>
@@ -313,46 +307,40 @@ function RegistrereTrygdetid({
       </AktivitetVurderingLayout.Section>
       <AktivitetVurderingLayout.Section>
         <PeriodeTabell<Kap20Periode>
-          tittel="Trygdetid kapittel 20"
+          tittel="Trygdetid i Norge, kapittel 20"
           perioder={kap20Perioder}
           originale={originaleKap20}
           readOnly={readOnly}
           visValideringsfeil={visValideringsfeil}
-          onOppdater={(radId, endring) => setKap20Perioder(perioder => oppdaterPeriode(perioder, radId, endring))}
-          onFjern={radId => setKap20Perioder(perioder => fjernPeriode(perioder, radId))}
-          onAngreFjern={radId => setKap20Perioder(perioder => angreFjernPeriode(perioder, radId))}
-          onLeggTil={() => setKap20Perioder(perioder => [...perioder, nyKap20Periode(`ny-${crypto.randomUUID()}`)])}
+          onOppdater={(uuid, endring) => setKap20Perioder(perioder => oppdaterPeriode(perioder, uuid, endring))}
+          onFjern={uuid => setKap20Perioder(perioder => fjernPeriode(perioder, uuid))}
+          onAngreFjern={uuid => setKap20Perioder(perioder => angreFjernPeriode(perioder, uuid))}
+          onLeggTil={() => setKap20Perioder(perioder => [...perioder, nyKap20Periode(crypto.randomUUID())])}
         />
       </AktivitetVurderingLayout.Section>
       <AktivitetVurderingLayout.Section>
         <PopoutSeksjon tittel="Opphold utenfor Norge i søknaden">
-          <UtenlandsoppholdTabell utenlandsopphold={utland.utenlandsoppholdSoknad ?? []} />
+          <UtenlandsoppholdTabell utenlandsopphold={grunnlag.utenlandsopphold} landnavn={landnavn} />
         </PopoutSeksjon>
       </AktivitetVurderingLayout.Section>
       <AktivitetVurderingLayout.Section>
-        <PopoutSeksjon tittel="Landtilknytning">
-          <LandtilknytningVisning landtilknytning={utland.landtilknytning} />
-        </PopoutSeksjon>
-      </AktivitetVurderingLayout.Section>
-      <AktivitetVurderingLayout.Section>
-        <PopoutSeksjon tittel="Inn- og utvandring" bredde={1200}>
-          <InnOgUtvandringTabell vandringer={utland.innOgUtvandring ?? []} />
+        <PopoutSeksjon tittel="Inn- og utvandring" bredde={600}>
+          <InnOgUtvandringTabell
+            landnavn={landnavn}
+            innflytting={grunnlag.innflyttingsHistorikk}
+            utflytting={grunnlag.utflyttingsHistorikk}
+          />
         </PopoutSeksjon>
       </AktivitetVurderingLayout.Section>
       <AktivitetVurderingLayout.Section>
         <PopoutSeksjon tittel="Adressehistorikk" bredde={1200}>
-          <AdresseTabell adresser={utland.adresser ?? []} />
+          <AdresseTabell adressehistorikk={grunnlag.adressehistorikk} landnavn={landnavn} />
         </PopoutSeksjon>
       </AktivitetVurderingLayout.Section>
       <AktivitetVurderingLayout.Section>
-        <PopoutSeksjon tittel="Medlemskap i folketrygden" bredde={1100}>
-          <MedlemskapTabell medlemskap={utland.medlemskap ?? []} />
-        </PopoutSeksjon>
-      </AktivitetVurderingLayout.Section>
-      <AktivitetVurderingLayout.Section>
-        <PopoutSeksjon tittel="Opptjening">
-          <OpptjeningArTabell
-            opptjening={utland.opptjening ?? []}
+        <PopoutSeksjon tittel="Pensjonspoeng" bredde={1000}>
+          <PensjonspoengTabell
+            pensjonspoeng={grunnlag.pensjonspoeng}
             valgteRader={valgteOpptjeningsar}
             onValgteRaderChange={setValgteOpptjeningsar}
           />

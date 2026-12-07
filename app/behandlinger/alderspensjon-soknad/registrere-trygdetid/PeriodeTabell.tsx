@@ -1,16 +1,5 @@
 import { ArrowUndoIcon, PlusIcon, TrashIcon } from '@navikt/aksel-icons'
-import {
-  Box,
-  Button,
-  Checkbox,
-  DatePicker,
-  Heading,
-  HStack,
-  Tag,
-  TextField,
-  useDatepicker,
-  VStack,
-} from '@navikt/ds-react'
+import { Box, Button, DatePicker, Heading, HStack, Tag, useDatepicker, VStack } from '@navikt/ds-react'
 import { DataGrid } from '@navikt/ds-react/PREVIEW/DataGrid'
 import { format } from 'date-fns'
 import { parseDate } from '~/utils/date'
@@ -19,7 +8,6 @@ import {
   type Periode,
   type PeriodeFeil,
   type PeriodeStatus,
-  type RedigerbarPeriode,
   validerPeriode,
 } from './trygdetid-perioder'
 import type { ArMndDager } from './types'
@@ -62,17 +50,17 @@ export function formatLengde({ ar, mnd, dager }: ArMndDager) {
 
 type PeriodeTabellProps<T extends Periode> = {
   tittel: string
-  perioder: RedigerbarPeriode<T>[]
+  perioder: T[]
   originale: Map<string, T>
   readOnly: boolean
   visValideringsfeil: boolean
   ekstraKolonner?: (
-    oppdater: (radId: string, endring: Partial<T>) => void,
-    erLåst: (periode: RedigerbarPeriode<T>) => boolean,
-  ) => DataGrid.Columns<RedigerbarPeriode<T>>
-  onOppdater: (radId: string, endring: Partial<T>) => void
-  onFjern: (radId: string) => void
-  onAngreFjern: (radId: string) => void
+    oppdater: (uuid: string, endring: Partial<T>) => void,
+    erLåst: (periode: T) => boolean,
+  ) => DataGrid.Columns<T>
+  onOppdater: (uuid: string, endring: Partial<T>) => void
+  onFjern: (uuid: string) => void
+  onAngreFjern: (uuid: string) => void
   onLeggTil: () => void
 }
 
@@ -88,11 +76,11 @@ export function PeriodeTabell<T extends Periode>({
   onAngreFjern,
   onLeggTil,
 }: PeriodeTabellProps<T>) {
-  const erLåst = (periode: RedigerbarPeriode<T>) => readOnly || periode.state === 'FJERNET'
-  const feilFor = (periode: RedigerbarPeriode<T>): PeriodeFeil => (visValideringsfeil ? validerPeriode(periode) : {})
-  const statusFor = (periode: RedigerbarPeriode<T>) => finnPeriodeStatus(periode, originale.get(periode.radId))
+  const erLåst = (periode: T) => readOnly || periode.state === 'FJERNET'
+  const feilFor = (periode: T): PeriodeFeil => (visValideringsfeil ? validerPeriode(periode) : {})
+  const statusFor = (periode: T) => finnPeriodeStatus(periode, originale.get(periode.uuid))
 
-  const kolonner: DataGrid.Columns<RedigerbarPeriode<T>> = [
+  const kolonner: DataGrid.Columns<T> = [
     {
       id: 'status',
       header: 'Status',
@@ -108,33 +96,16 @@ export function PeriodeTabell<T extends Periode>({
       },
     },
     {
-      id: 'land',
-      header: 'Land',
-      isRowHeader: true,
-      bodyCell: periode => (
-        <TextField
-          label="Land"
-          hideLabel
-          size="small"
-          htmlSize={5}
-          maxLength={3}
-          value={periode.land}
-          readOnly={erLåst(periode)}
-          error={feilFor(periode).land}
-          onChange={event => onOppdater(periode.radId, { land: event.target.value.toUpperCase() } as Partial<T>)}
-        />
-      ),
-    },
-    {
       id: 'fomDato',
       header: 'Fra og med',
+      isRowHeader: true,
       bodyCell: periode => (
         <DatoCelle
           label="Fra og med"
           value={periode.fomDato}
           readOnly={erLåst(periode)}
           error={feilFor(periode).fomDato}
-          onChange={fomDato => onOppdater(periode.radId, { fomDato } as Partial<T>)}
+          onChange={fomDato => onOppdater(periode.uuid, { fomDato } as Partial<T>)}
         />
       ),
     },
@@ -147,30 +118,15 @@ export function PeriodeTabell<T extends Periode>({
           value={periode.tomDato}
           readOnly={erLåst(periode)}
           error={feilFor(periode).tomDato}
-          onChange={tomDato => onOppdater(periode.radId, { tomDato } as Partial<T>)}
+          onChange={tomDato => onOppdater(periode.uuid, { tomDato } as Partial<T>)}
         />
       ),
     },
     ...(ekstraKolonner?.(onOppdater, erLåst) ?? []),
     {
-      id: 'ikkeProRata',
-      header: 'Ikke pro rata',
-      bodyCell: periode => (
-        <Checkbox
-          hideLabel
-          size="small"
-          checked={periode.ikkeProRata}
-          readOnly={erLåst(periode)}
-          onChange={event => onOppdater(periode.radId, { ikkeProRata: event.target.checked } as Partial<T>)}
-        >
-          Ikke pro rata
-        </Checkbox>
-      ),
-    },
-    {
       id: 'trygdetid',
       header: 'Trygdetid',
-      bodyCell: periode => (statusFor(periode) === 'UENDRET' ? formatLengde(periode.lengde) : '-'),
+      bodyCell: periode => (statusFor(periode) === 'UENDRET' && periode.lengde ? formatLengde(periode.lengde) : '-'),
     },
     {
       id: 'kilde',
@@ -190,7 +146,7 @@ export function PeriodeTabell<T extends Periode>({
             size="xsmall"
             variant="tertiary"
             icon={<ArrowUndoIcon aria-hidden />}
-            onClick={() => onAngreFjern(periode.radId)}
+            onClick={() => onAngreFjern(periode.uuid)}
           >
             Angre
           </Button>
@@ -200,7 +156,7 @@ export function PeriodeTabell<T extends Periode>({
             size="xsmall"
             variant="tertiary"
             icon={<TrashIcon aria-hidden />}
-            onClick={() => onFjern(periode.radId)}
+            onClick={() => onFjern(periode.uuid)}
           >
             Fjern
           </Button>
@@ -220,7 +176,7 @@ export function PeriodeTabell<T extends Periode>({
           </Button>
         )}
       </HStack>
-      <DataGrid columns={kolonner} data={perioder} getRowId={periode => periode.radId}>
+      <DataGrid columns={kolonner} data={perioder} getRowId={periode => periode.uuid}>
         <DataGrid.Table layout="auto" stickyHeader={false} emptyContent="Ingen perioder registrert" />
       </DataGrid>
     </VStack>
