@@ -14,6 +14,7 @@ import type { Route } from './+types'
 import { AdresseTabell } from './grunnlag/AdresseTabell'
 import { InnOgUtvandringTabell } from './grunnlag/InnOgUtvandringTabell'
 import { lagLandnavn } from './grunnlag/landnavn'
+import { MedlemskapTabell } from './grunnlag/MedlemskapTabell'
 import PensjonspoengTabell from './grunnlag/PensjonspoengTabell'
 import UtenlandsoppholdTabell from './grunnlag/UtenlandsoppholdTabell'
 import { PeriodeTabell } from './PeriodeTabell'
@@ -330,6 +331,11 @@ function RegistrereTrygdetid({
             innflytting={grunnlag.innflyttingsHistorikk}
             utflytting={grunnlag.utflyttingsHistorikk}
           />
+        </PopoutSeksjon>
+      </AktivitetVurderingLayout.Section>
+      <AktivitetVurderingLayout.Section>
+        <PopoutSeksjon tittel="Medlemskap i folketrygden (MEDL)" bredde={1200}>
+          <MedlemskapTabell medlemskapsunntak={grunnlag.medlemskapsunntak ?? []} landnavn={landnavn} />
         </PopoutSeksjon>
       </AktivitetVurderingLayout.Section>
       <AktivitetVurderingLayout.Section>

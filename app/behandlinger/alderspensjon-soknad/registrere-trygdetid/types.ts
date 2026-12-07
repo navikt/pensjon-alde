@@ -48,6 +48,8 @@ export interface RegistrerTrygdetidGrunnlag {
   /** Utelates av PEN når den er null */
   adressehistorikk?: Adressehistorikk | null
   utenlandsopphold: Utenlandsopphold[]
+  /** Medlemskapsperioder fra MEDL med status gyldig, uavklart eller avvist */
+  medlemskapsunntak: Medlemskapsunntak[]
 }
 
 export interface RegistrerTrygdetidVurdering extends VurderingBase {
@@ -75,6 +77,23 @@ export interface Utenlandsopphold {
   persongrunnlagId: number | null
   version: number | null
   changeStamp: UtenlandsoppholdChangeStamp | null
+}
+
+/** Medlemskapsperiode fra MEDL. Speiler PEN: registrer_trygdetid/Medlemskapsunntak.kt */
+export interface Medlemskapsunntak {
+  periodeId: number
+  fom: string // LocalDate
+  tom: string | null // LocalDate
+  medlem: boolean | null
+  kildesystem: string | null // f.eks. "AVGSYS", "LAANEKASSEN"
+  status: string | null // GYLD | UAVK | AVST
+  lovvalgstype: string | null // ENDL | FORL | UAVK
+  dekning: string | null // f.eks. "Full", "Unntatt"
+  grunnlag: string | null // f.eks. "FO_12_1"
+  lovvalgsland: string | null // LandKode
+  statusaarsak: string | null
+  registrertDato: string | null // LocalDate
+  beslutningDato: string | null // LocalDate
 }
 
 /** Innflytting til Norge fra PDL. PDL har ingen flyttedato på innflytting. */

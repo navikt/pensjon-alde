@@ -21,8 +21,8 @@ const toppbarinfo: ToppbarInfo = {
   fnr: '12345678901',
   sakId: 456,
   sakType: 'Alderspensjon',
-  fornavn: 'Ola',
-  etternavn: 'Nordmann',
+  fornavn: 'SNILL',
+  etternavn: 'MANN',
   mellomnavn: null,
   fodselsdato: '1962-03-15',
 }
