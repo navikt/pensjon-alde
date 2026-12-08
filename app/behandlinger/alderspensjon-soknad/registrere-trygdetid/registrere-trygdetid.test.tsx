@@ -54,6 +54,15 @@ describe('registrere-trygdetid med mockscenarioene', () => {
     expect(html).toContain('Adressehistorikk')
     expect(html).toContain('Pensjonspoeng')
     expect(html).toContain('Medlemskap i folketrygden (MEDL)')
+    expect(html).toContain('Barn')
+  })
+
+  it('viser barn med fødeland og markerer år der EPS har fått omsorgspoeng', () => {
+    const html = render('standard')
+    expect(html).toContain('12.09.1988')
+    expect(html).toContain('Syria')
+    expect(html).toContain('EPS omsorgspoeng')
+    expect(html).toContain('>Ja<')
   })
 
   it('viser perioder fra MEDL med termer fra kodeverkene', () => {

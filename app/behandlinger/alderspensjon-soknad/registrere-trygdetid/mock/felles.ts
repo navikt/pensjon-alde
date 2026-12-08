@@ -4,6 +4,7 @@ import type {
   AdressehistorikkTilleggsdata,
   Adresseopplysninger,
   ArMndDager,
+  Barn,
   HistoriskAdresse,
   Innflytting,
   Kap19Periode,
@@ -249,6 +250,17 @@ export function utenlandsopphold(
   }
 }
 
+/* ---------- Barn ---------- */
+
+export function barn(foedselsdato: string, foedeland: string | null = 'NOR', doedsdato: string | null = null): Barn {
+  return { foedselsdato, doedsdato, foedeland }
+}
+
+/** Årene fra og med `fra` til og med `til` */
+export function år(fra: number, til: number): number[] {
+  return Array.from({ length: til - fra + 1 }, (_, i) => fra + i)
+}
+
 /* ---------- Medlemskap fra MEDL ---------- */
 
 /** Standard: endelig, gyldig unntak fra medlemskap (ikke medlem) registrert i MEDL */
@@ -492,9 +504,14 @@ export function omsorgspoeng(
 /* ---------- Grunnlag og vurdering ---------- */
 
 interface GrunnlagInput
-  extends Omit<RegistrerTrygdetidGrunnlag, 'dato16år' | 'kapittel19' | 'kapittel20' | 'lengde' | 'medlemskapsunntak'> {
+  extends Omit<
+    RegistrerTrygdetidGrunnlag,
+    'dato16år' | 'kapittel19' | 'kapittel20' | 'lengde' | 'medlemskapsunntak' | 'barn' | 'andreForeldresOmsorgspoengAar'
+  > {
   fodselsdato: string
   medlemskapsunntak?: Medlemskapsunntak[]
+  barn?: Barn[]
+  andreForeldresOmsorgspoengAar?: number[]
   kapittel19: Kap19Periode[]
   kapittel20: Kap20Periode[]
 }
@@ -504,6 +521,8 @@ export function lagGrunnlag({
   kapittel19,
   kapittel20,
   medlemskapsunntak = [],
+  barn = [],
+  andreForeldresOmsorgspoengAar = [],
   ...rest
 }: GrunnlagInput): RegistrerTrygdetidGrunnlag {
   const [år, mnd, dag] = fodselsdato.split('-')
@@ -512,6 +531,8 @@ export function lagGrunnlag({
   return {
     ...rest,
     medlemskapsunntak,
+    barn,
+    andreForeldresOmsorgspoengAar,
     dato16år: `${Number(år) + 16}-${mnd}-${dag}`,
     kapittel19: kap19,
     kapittel20: kap20,

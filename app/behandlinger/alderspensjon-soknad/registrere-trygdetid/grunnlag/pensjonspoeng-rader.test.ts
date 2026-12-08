@@ -36,18 +36,31 @@ describe('tilPensjonspoengRader', () => {
         pensjonsgivendeInntekt: 450000,
         pensjonspoeng: 3.2,
         omsorgspoeng: 3.5,
+        epsOmsorgspoeng: false,
       },
       {
         ar: 2011,
         pensjonsgivendeInntekt: null,
         pensjonspoeng: null,
         omsorgspoeng: 3.0,
+        epsOmsorgspoeng: false,
       },
     ])
   })
 
   it('hopper over poeng uten år', () => {
     expect(tilPensjonspoengRader([lagPensjonspoeng({ ar: null })])).toEqual([])
+  })
+
+  it('markerer år der EPS har fått omsorgspoeng, uten å legge til egne rader for dem', () => {
+    const rader = tilPensjonspoengRader(
+      [2000, 2001].map(ar => lagPensjonspoeng({ ar })),
+      [2001, 2002],
+    )
+    expect(rader.map(({ ar, epsOmsorgspoeng }) => ({ ar, epsOmsorgspoeng }))).toEqual([
+      { ar: 2000, epsOmsorgspoeng: false },
+      { ar: 2001, epsOmsorgspoeng: true },
+    ])
   })
 })
 

@@ -1,5 +1,6 @@
 import type { MockPerson } from '~/mocks/aktivitet-mock'
 import {
+  barn,
   innflytting,
   kap19,
   lagGrunnlag,
@@ -11,6 +12,7 @@ import {
   utenlandsopphold,
   utflytting,
   vurdering,
+  år,
 } from './felles'
 
 // Født 04.05.1962 i Aleppo, Syria (ikke avtaleland). Kom til Norge som asylsøker 12.11.1990, bodde i asylmottak
@@ -48,6 +50,9 @@ export const grunnlag = lagGrunnlag({
   fodselsdato: FODSELSDATO,
   dato66årsutgang: sluttdato(FODSELSDATO),
   pensjonspoeng: lagPensjonspoengListe(1991, FNR, 51000, inntektIG),
+  // Eldste barn født i Syria før flukten. Ektefellen har fått omsorgspoeng mens søker var i arbeid i Norge.
+  barn: [barn('1988-09-12', 'SYR'), barn('1993-04-02'), barn('1997-11-23')],
+  andreForeldresOmsorgspoengAar: [...år(1991, 2007), ...år(2013, 2015)],
   kapittel19: kap19Perioder,
   kapittel20: tilKap20(kap19Perioder),
   // Som i PDL: gyldighetstidspunktet på inn- og utflytting er registreringstidspunktet, ikke flyttedatoen.

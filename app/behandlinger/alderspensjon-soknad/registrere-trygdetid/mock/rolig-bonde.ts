@@ -1,5 +1,6 @@
 import type { MockPerson } from '~/mocks/aktivitet-mock'
 import {
+  barn,
   kap19,
   lagGrunnlag,
   lagPensjonspoengListe,
@@ -42,6 +43,7 @@ export const grunnlag = lagGrunnlag({
     ...lagPensjonspoengListe(1976, FNR, 61000, inntektIG),
     ...[1986, 1987, 1988, 1989, 1990, 1991, 1992, 1993].map((ar, i) => omsorgspoeng(61900 + i, FNR, ar)),
   ],
+  barn: [barn('1986-04-18'), barn('1988-12-03'), barn('1991-07-27')],
   kapittel19: kap19Perioder,
   kapittel20: tilKap20(kap19Perioder),
   innflyttingsHistorikk: [],

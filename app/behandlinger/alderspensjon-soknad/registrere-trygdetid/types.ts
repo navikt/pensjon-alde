@@ -40,6 +40,10 @@ export interface RegistrerTrygdetidGrunnlag {
   dato16år: string
   dato66årsutgang: string
   pensjonspoeng: Pensjonspoeng[]
+  /** Barn fra PDL */
+  barn: Barn[]
+  /** År der en annen forelder til et felles barn har fått omsorgspoeng (barnets fødselsår til og med 18 år etter) */
+  andreForeldresOmsorgspoengAar: number[]
   kapittel19: PeriodeData<Kap19Periode>
   kapittel20: PeriodeData<Kap20Periode>
   lengde: ArMndDager | null
@@ -56,6 +60,13 @@ export interface RegistrerTrygdetidVurdering extends VurderingBase {
   kapittel19: PeriodeData<Kap19Periode>
   kapittel20: PeriodeData<Kap20Periode>
   lengde: ArMndDager | null
+}
+
+/** Barn fra PDL. Speiler PEN: registrer_trygdetid/A200_RegistrerTrygdetid.kt */
+export interface Barn {
+  foedselsdato: string | null // LocalDate
+  doedsdato: string | null // LocalDate
+  foedeland: string | null // LandKode (ISO 3166 alpha-3)
 }
 
 export interface UtenlandsoppholdChangeStamp {

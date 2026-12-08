@@ -1,6 +1,7 @@
 import type { MockPerson } from '~/mocks/aktivitet-mock'
 import type { HistoriskAdresse, Innflytting, Kap19Periode, Utenlandsopphold, Utflytting } from '../types'
 import {
+  barn,
   innflytting,
   kap19,
   lagGrunnlag,
@@ -11,6 +12,7 @@ import {
   tilKap20,
   utenlandsopphold,
   utflytting,
+  år,
 } from './felles'
 
 // Født 11.07.1958 i Stavanger. Sjømann og senere oljearbeider: ti opphold i utlandet, oppgitt i søknaden.
@@ -92,6 +94,9 @@ export const grunnlag = lagGrunnlag({
   fodselsdato: FODSELSDATO,
   dato66årsutgang: sluttdato(FODSELSDATO),
   pensjonspoeng: lagPensjonspoengListe(1976, FNR, 91000, inntektIG),
+  // Ektefellen var hjemme med barna og fikk omsorgspoeng mens søker var til sjøs. Ett barn døde som spedbarn.
+  barn: [barn('1983-02-14'), barn('1986-10-01', 'NOR', '1987-01-20'), barn('1990-06-30', 'GBR')],
+  andreForeldresOmsorgspoengAar: år(1983, 1997),
   kapittel19: kap19Perioder,
   kapittel20: tilKap20(kap19Perioder),
   innflyttingsHistorikk: innflyttinger,

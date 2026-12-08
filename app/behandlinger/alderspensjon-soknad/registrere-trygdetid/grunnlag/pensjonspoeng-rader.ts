@@ -7,6 +7,8 @@ export interface PensjonspoengRad {
   pensjonsgivendeInntekt: number | null
   pensjonspoeng: number | null
   omsorgspoeng: number | null
+  /** En annen forelder til et felles barn har fått omsorgspoeng dette året */
+  epsOmsorgspoeng: boolean
 }
 
 function maks(a: number | null, b: number | null | undefined): number | null {
@@ -18,8 +20,13 @@ function maks(a: number | null, b: number | null | undefined): number | null {
  * Slår sammen pensjonspoeng til én rad per år.
  * - `PPI` gir pensjonspoeng og pensjonsgivende inntekt
  * - øvrige typer (OBU6, OBU7, OBO6H, OBO7H, OSFE) gir omsorgspoeng
+ * - `epsOmsorgspoengAr` er årene der EPS (annen forelder til felles barn) har fått omsorgspoeng
  */
-export function tilPensjonspoengRader(pensjonspoeng: Pensjonspoeng[]): PensjonspoengRad[] {
+export function tilPensjonspoengRader(
+  pensjonspoeng: Pensjonspoeng[],
+  epsOmsorgspoengAr: number[] = [],
+): PensjonspoengRad[] {
+  const epsAr = new Set(epsOmsorgspoengAr)
   const rader = new Map<number, PensjonspoengRad>()
 
   for (const poeng of pensjonspoeng) {
@@ -31,6 +38,7 @@ export function tilPensjonspoengRader(pensjonspoeng: Pensjonspoeng[]): Pensjonsp
       pensjonsgivendeInntekt: null,
       pensjonspoeng: null,
       omsorgspoeng: null,
+      epsOmsorgspoeng: epsAr.has(ar),
     }
 
     if (poeng.pensjonspoengType === INNTEKT_TYPE) {

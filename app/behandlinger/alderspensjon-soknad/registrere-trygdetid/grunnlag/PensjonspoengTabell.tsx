@@ -41,21 +41,33 @@ const kolonner: DataGrid.Columns<OpptjeningRad> = [
     align: 'right',
     bodyCell: rad => formaterPoeng(rad.omsorgspoeng),
   },
+  {
+    id: 'epsOmsorgspoeng',
+    header: 'EPS omsorgspoeng',
+    bodyCell: rad => (rad.epsOmsorgspoeng ? 'Ja' : tomVerdi),
+  },
 ]
 
 interface Props extends RadValgProps {
   pensjonspoeng: Pensjonspoeng[]
+  /** År der EPS (annen forelder til felles barn) har fått omsorgspoeng */
+  epsOmsorgspoengAr?: number[]
 }
 
 const standardSortering: DataGrid.Table.SortEntry[] = [{ columnId: 'ar', direction: 'desc' }]
 
-/** Pensjonsgivende inntekt, pensjonspoeng og omsorgspoeng per år. */
-export default function PensjonspoengTabell({ pensjonspoeng, valgteRader, onValgteRaderChange }: Props) {
+/** Pensjonsgivende inntekt, pensjonspoeng og omsorgspoeng per år, og om EPS har fått omsorgspoeng samme år. */
+export default function PensjonspoengTabell({
+  pensjonspoeng,
+  epsOmsorgspoengAr,
+  valgteRader,
+  onValgteRaderChange,
+}: Props) {
   const [sortState, setSortState] = useState<DataGrid.Table.SortEntry[]>(standardSortering)
 
   const rader = useMemo(
-    () => tilPensjonspoengRader(pensjonspoeng).map(rad => ({ ...rad, id: rad.ar.toString() })),
-    [pensjonspoeng],
+    () => tilPensjonspoengRader(pensjonspoeng, epsOmsorgspoengAr).map(rad => ({ ...rad, id: rad.ar.toString() })),
+    [pensjonspoeng, epsOmsorgspoengAr],
   )
   const sorterteRader = useMemo(() => sorterRader(rader, sortState), [rader, sortState])
 

@@ -12,6 +12,7 @@ import type { AktivitetOutletContext } from '~/types/aktivitetOutletContext'
 import { formatDateToNorwegian } from '~/utils/date'
 import type { Route } from './+types'
 import { AdresseTabell } from './grunnlag/AdresseTabell'
+import { BarnTabell } from './grunnlag/BarnTabell'
 import { InnOgUtvandringTabell } from './grunnlag/InnOgUtvandringTabell'
 import { lagLandnavn } from './grunnlag/landnavn'
 import { MedlemskapTabell } from './grunnlag/MedlemskapTabell'
@@ -350,9 +351,15 @@ function RegistrereTrygdetid({
         </PopoutSeksjon>
       </AktivitetVurderingLayout.Section>
       <AktivitetVurderingLayout.Section>
+        <PopoutSeksjon tittel="Barn" bredde={600}>
+          <BarnTabell barn={grunnlag.barn ?? []} landnavn={landnavn} />
+        </PopoutSeksjon>
+      </AktivitetVurderingLayout.Section>
+      <AktivitetVurderingLayout.Section>
         <PopoutSeksjon tittel="Pensjonspoeng" bredde={1000}>
           <PensjonspoengTabell
             pensjonspoeng={grunnlag.pensjonspoeng}
+            epsOmsorgspoengAr={grunnlag.andreForeldresOmsorgspoengAar ?? []}
             valgteRader={valgteOpptjeningsar}
             onValgteRaderChange={setValgteOpptjeningsar}
           />
