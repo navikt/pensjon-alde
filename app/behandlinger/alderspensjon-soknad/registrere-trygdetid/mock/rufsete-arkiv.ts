@@ -21,6 +21,8 @@ import {
 // - Utenlandsopphold med tomme felt.
 // - Ukjent bosted, adresse i fritt format, adresse uten tekst og uten tilleggsdata.
 // - Ingen pensjonspoeng.
+// - Ukjent bosted i over to år, så Folkeregisteret har registrert en administrativ utflytting til XUK uten dato.
+// - Gammel bostedsadresse uten oppgitt flyttedato (migrert fra det gamle Folkeregisteret).
 // - MEDL: uavklart åpen periode, ukjent lovvalgsland og en periode der nesten alt mangler.
 
 const FODSELSDATO = '1961-01-30'
@@ -50,16 +52,16 @@ export const grunnlag = lagGrunnlag({
   ],
   kapittel20: [kap20(960101, '1979-06-01', null)],
   innflyttingsHistorikk: [
-    innflytting('YUG', '1979-06-01'),
+    innflytting('YUG', '2017-09-28'),
     innflytting(null, null, null),
-    innflytting('XUK', '1998-02-01'),
+    innflytting('XYZ', '1998-02-03'),
   ],
-  utflyttingsHistorikk: [utflytting('XYZ', '1997-05-01'), utflytting(null, null, null, null)],
+  utflyttingsHistorikk: [utflytting('XUK', null, '1997-05-02'), utflytting(null, null, null, null)],
   adressehistorikk: {
     bostedsadresser: [
-      norskAdresse('Thereses gate 20, 0168 Oslo', '1979-06-01', '1997-04-30'),
-      ukjentBosted('0301', '1997-05-01', '1998-01-31'),
-      norskAdresse('Trondheimsveien 100, 0565 Oslo', '1998-02-01', null),
+      norskAdresse('Thereses gate 20, 0168 Oslo', '1979-06-01', '1995-02-28', null),
+      ukjentBosted('0301', '1995-03-01', '1997-05-01'),
+      norskAdresse('Trondheimsveien 100, 0565 Oslo', '1998-02-01', null, '1998-01-20'),
     ],
     oppholdsadresser: [adresseUtenTekst],
     kontaktadresser: [postadresseIFrittFormat(['c/o Rufsete', 'Postboks 77 Sentrum', '0101 Oslo'], '2010-01-01', null)],

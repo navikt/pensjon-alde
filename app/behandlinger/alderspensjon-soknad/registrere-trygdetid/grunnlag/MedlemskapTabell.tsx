@@ -3,22 +3,11 @@ import { useMemo } from 'react'
 import { formatDateToNorwegian } from '~/utils/date'
 import type { Medlemskapsunntak } from '../types'
 import type { Landnavn } from './landnavn'
+import { lagMedlTerm, type MedlKodeverk } from './medl-kodeverk'
 import { SorterbarTabell } from './SorterbarTabell'
 
 const tomVerdi = '–'
 const dato = (verdi: string | null) => formatDateToNorwegian(verdi) || tomVerdi
-
-const STATUS_TEKST: Record<string, string> = {
-  GYLD: 'Gyldig',
-  UAVK: 'Uavklart',
-  AVST: 'Avvist',
-}
-
-const LOVVALG_TEKST: Record<string, string> = {
-  ENDL: 'Endelig',
-  FORL: 'Foreløpig',
-  UAVK: 'Under avklaring',
-}
 
 export interface MedlemskapRad {
   id: string
@@ -34,21 +23,24 @@ export interface MedlemskapRad {
   kildesystem: string | null
 }
 
-const tekst = (koder: Record<string, string>, kode: string | null) => (kode ? (koder[kode] ?? kode) : null)
-
-export function tilMedlemskapRader(perioder: Medlemskapsunntak[], landnavn: Landnavn): MedlemskapRad[] {
+export function tilMedlemskapRader(
+  perioder: Medlemskapsunntak[],
+  landnavn: Landnavn,
+  medlKodeverk: MedlKodeverk,
+): MedlemskapRad[] {
+  const term = lagMedlTerm(medlKodeverk)
   return perioder.map(periode => ({
     id: periode.periodeId.toString(),
     fom: periode.fom,
     tom: periode.tom,
     medlem: periode.medlem == null ? tomVerdi : periode.medlem ? 'Ja' : 'Nei',
     lovvalgsland: landnavn(periode.lovvalgsland),
-    dekning: periode.dekning,
-    lovvalgstype: tekst(LOVVALG_TEKST, periode.lovvalgstype),
-    status: tekst(STATUS_TEKST, periode.status),
-    statusaarsak: periode.statusaarsak,
-    grunnlag: periode.grunnlag,
-    kildesystem: periode.kildesystem,
+    dekning: term('DekningMedl', periode.dekning),
+    lovvalgstype: term('LovvalgMedl', periode.lovvalgstype),
+    status: term('PeriodestatusMedl', periode.status),
+    statusaarsak: term('StatusaarsakMedl', periode.statusaarsak),
+    grunnlag: term('GrunnlagMedl', periode.grunnlag),
+    kildesystem: term('KildesystemMedl', periode.kildesystem),
   }))
 }
 
@@ -72,11 +64,16 @@ const kolonner: DataGrid.Columns<MedlemskapRad> = [
 export function MedlemskapTabell({
   medlemskapsunntak,
   landnavn,
+  medlKodeverk,
 }: {
   medlemskapsunntak: Medlemskapsunntak[]
   landnavn: Landnavn
+  medlKodeverk: MedlKodeverk
 }) {
-  const rader = useMemo(() => tilMedlemskapRader(medlemskapsunntak, landnavn), [medlemskapsunntak, landnavn])
+  const rader = useMemo(
+    () => tilMedlemskapRader(medlemskapsunntak, landnavn, medlKodeverk),
+    [medlemskapsunntak, landnavn, medlKodeverk],
+  )
 
   return (
     <SorterbarTabell

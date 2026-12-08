@@ -14,7 +14,7 @@ import {
 } from './felles'
 
 // Født 04.05.1962 i Aleppo, Syria (ikke avtaleland). Kom til Norge som asylsøker 12.11.1990, bodde i asylmottak
-// og ble folkeregistrert 04.03.1991. Flyttet tilbake til Syria 2008–2013 for å drive familiebedriften, og kom
+// og ble folkeregistrert 04.03.1991 (oppgitt flyttedato 15.02.1991). Flyttet tilbake til Syria 2008–2013 for å drive familiebedriften, og kom
 // tilbake til Norge etter krigsutbruddet. Seks måneder i Tyrkia i 2016 er oppgitt i søknaden, men ikke meldt
 // som utflytting.
 
@@ -50,11 +50,10 @@ export const grunnlag = lagGrunnlag({
   pensjonspoeng: lagPensjonspoengListe(1991, FNR, 51000, inntektIG),
   kapittel19: kap19Perioder,
   kapittel20: tilKap20(kap19Perioder),
-  innflyttingsHistorikk: [
-    innflytting('SYR', '1991-03-04', '1991-03-06'),
-    innflytting('SYR', '2013-01-20', '2013-01-22'),
-  ],
-  utflyttingsHistorikk: [utflytting('SYR', '2008-06-01', '2008-06-01', '2008-05-20')],
+  // Som i PDL: gyldighetstidspunktet på inn- og utflytting er registreringstidspunktet, ikke flyttedatoen.
+  // Utflyttingen i 2008 er meldt på forhånd og mangler utflyttingsdato.
+  innflyttingsHistorikk: [innflytting('SYR', '1991-03-06'), innflytting('SYR', '2013-01-22')],
+  utflyttingsHistorikk: [utflytting('SYR', null, '2008-05-20')],
   adressehistorikk: {
     bostedsadresser: [
       norskAdresse('Tøyengata 12, 0190 Oslo', '1991-03-04', '1999-07-31', '1991-02-15'),
@@ -62,7 +61,8 @@ export const grunnlag = lagGrunnlag({
       norskAdresse('Kirkegata 8, 3015 Drammen', '2013-01-20', null, '2013-01-14'),
     ],
     oppholdsadresser: [norskAdresse('Hvalstad asylmottak, 1395 Hvalstad', '1990-11-20', '1991-02-14', null)],
-    kontaktadresser: [utenlandskAdresseIFrittFormat(['Baron Street 14', 'Aleppo'], 'SYR', '2008-06-01', '2013-01-19')],
+    // Kontaktadresse oppgitt av bruker, uten gyldighetsperiode.
+    kontaktadresser: [utenlandskAdresseIFrittFormat(['Baron Street 14', 'Aleppo'], 'SYR', null, null)],
   },
   utenlandsopphold: [
     utenlandsopphold(82001, 'SYR', '1978-05-04', '1990-11-11', { arbeidet: true }),

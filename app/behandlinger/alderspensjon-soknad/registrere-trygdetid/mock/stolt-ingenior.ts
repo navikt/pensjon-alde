@@ -7,14 +7,13 @@ import {
   medlemskapsunntak,
   norskAdresse,
   sluttdato,
-  utenlandskAdresseIFrittFormat,
   utenlandsopphold,
   utflytting,
 } from './felles'
 
 // Født 02.11.1952 i Bergen. Født før 1954, så kun kapittel 19. Utvandret til USA 1978 (ingeniør i Houston),
 // returnerte 1994. Jobbet i Göteborg 2001–2003; PDL mangler utflyttingsdato for Sverige, så datoen er
-// gyldighetstidspunktet. Har poeng i både inn- og utår. Beholdt kontaktadresse i USA.
+// gyldighetstidspunktet. Har poeng i både inn- og utår. Ingen utenlandske adresser i PDL.
 
 const FNR = '02915211111'
 const FODSELSDATO = '1952-11-02'
@@ -47,14 +46,10 @@ export const grunnlag = lagGrunnlag({
     kap19(950003, '2003-09-01', sluttdato(FODSELSDATO), { poengIInnAr: true }),
   ],
   kapittel20: [],
-  innflyttingsHistorikk: [
-    innflytting('USA', '1994-06-01', '1994-06-08'),
-    innflytting('SWE', '2003-09-01', '2003-09-03'),
-  ],
-  utflyttingsHistorikk: [
-    utflytting('USA', '1978-09-01', '1978-09-01', '1978-09-15'),
-    utflytting('SWE', null, '2001-04-02', '2001-04-10'),
-  ],
+  // Utvandringen i 1978 er migrert fra det gamle Folkeregisteret: ingen utflyttingsdato, og registreringsdatoen er
+  // satt ved migreringen. Ingen av utflyttingene har utflyttingsdato.
+  innflyttingsHistorikk: [innflytting('USA', '1994-06-08'), innflytting('SWE', '2003-09-03')],
+  utflyttingsHistorikk: [utflytting('USA', null, '2017-09-28'), utflytting('SWE', null, '2001-04-10')],
   adressehistorikk: {
     bostedsadresser: [
       norskAdresse('Nygårdsgaten 4, 5015 Bergen', '1952-11-02', '1978-08-31'),
@@ -62,10 +57,7 @@ export const grunnlag = lagGrunnlag({
       norskAdresse('Fjøsangerveien 50, 5054 Bergen', '2003-09-01', null),
     ],
     oppholdsadresser: [],
-    kontaktadresser: [
-      utenlandskAdresseIFrittFormat(['2200 Westheimer Rd', 'Houston, TX 77098'], 'USA', '1978-09-01', '1994-05-31'),
-      utenlandskAdresseIFrittFormat(['Avenyn 12', '411 36 Göteborg'], 'SWE', '2001-04-01', '2003-08-31'),
-    ],
+    kontaktadresser: [],
   },
   utenlandsopphold: [
     utenlandsopphold(85001, 'USA', '1978-09-01', '1994-05-31', { arbeidet: true, pensjonsordning: 'Social Security' }),

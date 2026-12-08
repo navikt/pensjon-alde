@@ -1,0 +1,40 @@
+{
+  "betydninger": {
+    "Full": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "Full",
+            "tekst": "Full"
+          }
+        }
+      }
+    ],
+    "Unntatt": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "Unntatt",
+            "tekst": "Unntatt"
+          }
+        }
+      }
+    ],
+    "FTL_2_9_1_ledd_a": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "Folketrygdloven § 2-9 første ledd bokstav a",
+            "tekst": "Folketrygdloven § 2-9 første ledd bokstav a"
+          }
+        }
+      }
+    ]
+  }
+}

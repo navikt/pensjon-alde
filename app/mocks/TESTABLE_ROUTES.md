@@ -45,21 +45,21 @@ Start the mock server with `pnpm dev:mock`.
 
 Behandlinger for aktivitetsmocker (`*.mock.ts`) uten egen fil lages av mock-serveren. Se `/` i mock-modus for alle scenarioer.
 
-| Fil                       | Behandling | `aldeBehandlingStatus`                                                       |
-| ------------------------- | ---------- | ---------------------------------------------------------------------------- |
-| `behandling-1000001.json` | 1000001    | UNDER_BEHANDLING                                                             |
-| `behandling-1000002.json` | 1000002    | UNDER_BEHANDLING                                                             |
-| `behandling-2000001.json` | 2000001    | VENTER_ATTESTERING                                                           |
-| `behandling-2000002.json` | 2000002    | AUTOMATISK_TIL_MANUELL                                                       |
-| `behandling-2000003.json` | 2000003    | AVBRUTT_AV_BRUKER                                                            |
-| `behandling-2000004.json` | 2000004    | FULLFORT                                                                     |
-| `behandling-3000001.json` | 3000001    | UNDER_BEHANDLING                                                             |
-| `behandling-3000002.json` | 3000002    | UNDER_BEHANDLING                                                             |
-| `behandling-5000001.json` | 5000001    | VENTER_MASKINELL                                                             |
-| `behandling-6359437.json` | 6359437    | VENTER_ATTESTERING                                                           |
-| `behandling-7000201.json` | 7000201    | VENTER_SAKSBEHANDLER (omsorg)                                                |
-| `behandling-7000202.json` | 7000202    | VENTER_ATTESTERING (omsorg)                                                  |
-| `behandling-7000204.json` | 7000204    | RETURNERT_TIL_SAKSBEHANDLER (omsorg)                                         |
+| Fil                       | Behandling | `aldeBehandlingStatus`               |
+| ------------------------- | ---------- | ------------------------------------ |
+| `behandling-1000001.json` | 1000001    | UNDER_BEHANDLING                     |
+| `behandling-1000002.json` | 1000002    | UNDER_BEHANDLING                     |
+| `behandling-2000001.json` | 2000001    | VENTER_ATTESTERING                   |
+| `behandling-2000002.json` | 2000002    | AUTOMATISK_TIL_MANUELL               |
+| `behandling-2000003.json` | 2000003    | AVBRUTT_AV_BRUKER                    |
+| `behandling-2000004.json` | 2000004    | FULLFORT                             |
+| `behandling-3000001.json` | 3000001    | UNDER_BEHANDLING                     |
+| `behandling-3000002.json` | 3000002    | UNDER_BEHANDLING                     |
+| `behandling-5000001.json` | 5000001    | VENTER_MASKINELL                     |
+| `behandling-6359437.json` | 6359437    | VENTER_ATTESTERING                   |
+| `behandling-7000201.json` | 7000201    | VENTER_SAKSBEHANDLER (omsorg)        |
+| `behandling-7000202.json` | 7000202    | VENTER_ATTESTERING (omsorg)          |
+| `behandling-7000204.json` | 7000204    | RETURNERT_TIL_SAKSBEHANDLER (omsorg) |
 
 ## Attesteringsdata
 

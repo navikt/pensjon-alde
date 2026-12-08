@@ -41,21 +41,17 @@ export const grunnlag = lagGrunnlag({
   pensjonspoeng: lagPensjonspoengListe(2004, FNR, 71000, inntektIG),
   kapittel19: [],
   kapittel20: [kap20(940001, '2004-05-01', '2009-03-14'), kap20(940002, '2011-09-01', sluttdato(FODSELSDATO))],
-  innflyttingsHistorikk: [
-    innflytting('POL', '2004-05-10', '2004-05-12'),
-    innflytting('DEU', '2011-09-01', '2011-09-05'),
-  ],
-  utflyttingsHistorikk: [utflytting('DEU', null, '2009-03-20', '2009-03-25')],
+  innflyttingsHistorikk: [innflytting('POL', '2004-05-12'), innflytting('DEU', '2011-09-05')],
+  utflyttingsHistorikk: [utflytting('DEU', null, '2009-03-25')],
   adressehistorikk: {
     bostedsadresser: [
       norskAdresse('Grønlandsleiret 40, 0190 Oslo', '2004-05-10', '2009-03-14', '2004-05-01'),
       norskAdresse('Storgata 101, 3018 Drammen', '2011-09-01', '2019-12-31'),
       norskAdresse('Bølerlia 22, 0689 Oslo', '2020-01-01', null),
     ],
-    oppholdsadresser: [
-      utenlandskAdresse('Kaiserstraße 12', '60311', 'Frankfurt am Main', 'DEU', '2009-03-15', '2011-08-31'),
-    ],
-    kontaktadresser: [utenlandskAdresse('ul. Floriańska 3/7', '31-019', 'Kraków', 'POL', '2004-05-10', null)],
+    oppholdsadresser: [],
+    // Kontaktadresse oppgitt av bruker. Ingen utenlandsk bostedsadresse bekreftet av tyske myndigheter.
+    kontaktadresser: [utenlandskAdresse('ul. Floriańska 3/7', '31-019', 'Kraków', 'POL', null, null)],
   },
   utenlandsopphold: [
     utenlandsopphold(84001, 'POL', '1981-08-20', '2004-04-30', { arbeidet: true, pensjonsordning: 'ZUS' }),

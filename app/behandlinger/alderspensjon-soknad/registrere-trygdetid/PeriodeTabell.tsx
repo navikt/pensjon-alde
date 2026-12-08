@@ -2,6 +2,7 @@ import { ArrowUndoIcon, PlusIcon, TrashIcon } from '@navikt/aksel-icons'
 import { Box, Button, DatePicker, Heading, HStack, Tag, useDatepicker, VStack } from '@navikt/ds-react'
 import { DataGrid } from '@navikt/ds-react/PREVIEW/DataGrid'
 import { format } from 'date-fns'
+import { useEffect, useRef } from 'react'
 import { parseDate } from '~/utils/date'
 import {
   finnPeriodeStatus,
@@ -32,10 +33,21 @@ function DatoCelle({
   readOnly: boolean
   onChange: (verdi: string | null) => void
 }) {
-  const { inputProps, datepickerProps } = useDatepicker({
+  const sistSendt = useRef(value)
+  const { inputProps, datepickerProps, setSelected } = useDatepicker({
     defaultSelected: parseDate(value) ?? undefined,
-    onDateChange: dato => onChange(dato ? format(dato, 'yyyy-MM-dd') : null),
+    onDateChange: dato => {
+      const verdi = dato ? format(dato, 'yyyy-MM-dd') : null
+      sistSendt.current = verdi
+      onChange(verdi)
+    },
   })
+
+  useEffect(() => {
+    if (value === sistSendt.current) return
+    sistSendt.current = value
+    setSelected(parseDate(value) ?? undefined)
+  }, [value, setSelected])
 
   return (
     <DatePicker dropdownCaption {...datepickerProps}>

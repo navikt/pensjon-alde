@@ -3,11 +3,20 @@ import { sorterRader } from '~/utils/sorter-rader'
 import { medlemskapsunntak } from '../mock/felles'
 import { lagLandnavn } from './landnavn'
 import { tilMedlemskapRader } from './MedlemskapTabell'
+import type { MedlKodeverk } from './medl-kodeverk'
 
 const landnavn = lagLandnavn({ SWE: 'Sverige' })
+const medlKodeverk: MedlKodeverk = {
+  GrunnlagMedl: { FO_13_1_a: 'Forordning 883/2004 art. 13.1 a' },
+  DekningMedl: { Unntatt: 'Unntatt fra medlemskap' },
+  KildesystemMedl: { AVGSYS: 'Avgiftssystemet' },
+  LovvalgMedl: { FORL: 'Foreløpig' },
+  PeriodestatusMedl: { AVST: 'Avvist' },
+  StatusaarsakMedl: { Feilregistrert: 'Feilregistrert periode' },
+}
 
 describe('tilMedlemskapRader', () => {
-  it('mapper MEDL-perioder til rader med landnavn og tekst for kodene', () => {
+  it('mapper MEDL-perioder til rader med landnavn og termer fra kodeverkene', () => {
     expect(
       tilMedlemskapRader(
         [
@@ -19,6 +28,7 @@ describe('tilMedlemskapRader', () => {
           }),
         ],
         landnavn,
+        medlKodeverk,
       ),
     ).toEqual([
       {
@@ -27,12 +37,12 @@ describe('tilMedlemskapRader', () => {
         tom: '2003-08-31',
         medlem: 'Nei',
         lovvalgsland: 'Sverige',
-        dekning: 'Unntatt',
+        dekning: 'Unntatt fra medlemskap',
         lovvalgstype: 'Foreløpig',
         status: 'Avvist',
-        statusaarsak: 'Feilregistrert',
-        grunnlag: 'FO_13_1_a',
-        kildesystem: 'AVGSYS',
+        statusaarsak: 'Feilregistrert periode',
+        grunnlag: 'Forordning 883/2004 art. 13.1 a',
+        kildesystem: 'Avgiftssystemet',
       },
     ])
   })
@@ -45,17 +55,36 @@ describe('tilMedlemskapRader', () => {
           status: 'NY_STATUS',
           lovvalgstype: null,
           dekning: null,
+          grunnlag: 'NY_GRUNNLAG',
         }),
       ],
       landnavn,
+      medlKodeverk,
     )
 
     expect(rad).toMatchObject({
       medlem: '–',
       lovvalgsland: 'XYZ',
       status: 'NY_STATUS',
+      grunnlag: 'NY_GRUNNLAG',
       lovvalgstype: null,
       dekning: null,
+    })
+  })
+
+  it('viser kodene som de er når kodeverkene ikke kunne hentes', () => {
+    const [rad] = tilMedlemskapRader(
+      [medlemskapsunntak(1, 'SWE', '2001-04-01', null, { status: 'AVST', kildesystem: 'AVGSYS' })],
+      landnavn,
+      { GrunnlagMedl: null, PeriodestatusMedl: null },
+    )
+
+    expect(rad).toMatchObject({
+      status: 'AVST',
+      grunnlag: 'FO_13_1_a',
+      kildesystem: 'AVGSYS',
+      dekning: 'Unntatt',
+      lovvalgstype: 'ENDL',
     })
   })
 
@@ -67,6 +96,7 @@ describe('tilMedlemskapRader', () => {
         medlemskapsunntak(3, 'SWE', '1990-01-01', null),
       ],
       landnavn,
+      medlKodeverk,
     )
 
     expect(sorterRader(rader, [{ columnId: 'fom', direction: 'desc' }]).map(it => it.id)).toEqual(['2', '1', '3'])

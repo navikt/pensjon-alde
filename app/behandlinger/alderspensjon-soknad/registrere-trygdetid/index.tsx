@@ -15,8 +15,12 @@ import { AdresseTabell } from './grunnlag/AdresseTabell'
 import { InnOgUtvandringTabell } from './grunnlag/InnOgUtvandringTabell'
 import { lagLandnavn } from './grunnlag/landnavn'
 import { MedlemskapTabell } from './grunnlag/MedlemskapTabell'
+import { MEDL_KODEVERK, type MedlKodeverk } from './grunnlag/medl-kodeverk'
 import PensjonspoengTabell from './grunnlag/PensjonspoengTabell'
 import UtenlandsoppholdTabell from './grunnlag/UtenlandsoppholdTabell'
+import { brukDato, gjeldendeKapitler, registrertDato, type Side } from './opphold/bruk-dato'
+import { OppholdINorgeOversikt } from './opphold/OppholdINorgeOversikt'
+import { finnOppholdINorge, type OppholdINorge } from './opphold/opphold-i-norge'
 import { PeriodeTabell } from './PeriodeTabell'
 import {
   angreFjernPeriode,
@@ -53,22 +57,32 @@ export async function loader({ params, request }: Route.LoaderArgs) {
 
   const kodeverk = createKodeverkApi({ request })
 
-  const [grunnlag, vurdering, landkoder] = await Promise.all([
-    api.hentGrunnlagsdata(),
-    api.hentVurdering<RegistrerTrygdetidVurdering>(),
+  const hentTermer = (kodeverksnavn: string) =>
     kodeverk
-      .hentKodeverk(LANDKODER)
+      .hentKodeverk(kodeverksnavn)
       .then(tilTermer)
       .catch((error: unknown) => {
-        console.error(`Kunne ikke hente kodeverket ${LANDKODER}`, error)
+        console.error(`Kunne ikke hente kodeverket ${kodeverksnavn}`, error)
         return null
-      }),
+      })
+
+  const hentMedlKodeverk = async (): Promise<MedlKodeverk> => {
+    const termer = await Promise.all(MEDL_KODEVERK.map(hentTermer))
+    return Object.fromEntries(MEDL_KODEVERK.map((navn, i) => [navn, termer[i]]))
+  }
+
+  const [grunnlag, vurdering, landkoder, medlKodeverk] = await Promise.all([
+    api.hentGrunnlagsdata(),
+    api.hentVurdering<RegistrerTrygdetidVurdering>(),
+    hentTermer(LANDKODER),
+    hentMedlKodeverk(),
   ])
 
   return {
     grunnlag,
     vurdering,
     landkoder,
+    medlKodeverk,
   }
 }
 
@@ -110,7 +124,7 @@ export async function action({ params, request }: Route.ActionArgs) {
 }
 
 export default function RegistrereTrygdetidRoute({ loaderData, actionData }: Route.ComponentProps) {
-  const { grunnlag, vurdering, landkoder } = loaderData
+  const { grunnlag, vurdering, landkoder, medlKodeverk } = loaderData
   const { aktivitet, behandling, avbrytAktivitet, readOnly } = useOutletContext<AktivitetOutletContext>()
 
   return (
@@ -119,6 +133,7 @@ export default function RegistrereTrygdetidRoute({ loaderData, actionData }: Rou
       grunnlag={grunnlag}
       vurdering={vurdering}
       landkoder={landkoder}
+      medlKodeverk={medlKodeverk}
       aktivitet={aktivitet}
       behandling={behandling}
       avbrytAktivitet={avbrytAktivitet}
@@ -130,6 +145,7 @@ export default function RegistrereTrygdetidRoute({ loaderData, actionData }: Rou
 type RegistrereTrygdetidProps = AktivitetComponentProps<RegistrerTrygdetidGrunnlag, RegistrerTrygdetidVurdering> & {
   serverFeil?: string
   landkoder: Kodetermer | null
+  medlKodeverk: MedlKodeverk
 }
 
 function tilMap<T extends Kap19Periode | Kap20Periode>(perioder: T[]) {
@@ -144,6 +160,7 @@ function RegistrereTrygdetid({
   avbrytAktivitet,
   serverFeil,
   landkoder,
+  medlKodeverk,
 }: RegistrereTrygdetidProps) {
   const isSubmitting = useIsSubmitting()
   const landnavn = useMemo(() => lagLandnavn(landkoder), [landkoder])
@@ -159,6 +176,23 @@ function RegistrereTrygdetid({
   const [valgteOpptjeningsar, setValgteOpptjeningsar] = useState<string[]>([])
 
   const harValideringsfeil = harFeil([...kap19Perioder, ...kap20Perioder])
+
+  const opphold = useMemo(() => finnOppholdINorge(grunnlag), [grunnlag])
+  const kapitler = useMemo(() => gjeldendeKapitler(grunnlag.dato16år), [grunnlag.dato16år])
+
+  const valgtIOpphold = (o: OppholdINorge): Record<Side, string | null> => {
+    const perioder = kapitler.kapittel19 ? kap19Perioder : kap20Perioder
+    return { fom: registrertDato(perioder, o, 'fom'), tom: registrertDato(perioder, o, 'tom') }
+  }
+
+  const velgDato = (o: OppholdINorge, side: Side, dato: string) => {
+    if (kapitler.kapittel19) {
+      setKap19Perioder(perioder => brukDato(perioder, o, side, dato, () => nyKap19Periode(crypto.randomUUID())))
+    }
+    if (kapitler.kapittel20) {
+      setKap20Perioder(perioder => brukDato(perioder, o, side, dato, () => nyKap20Periode(crypto.randomUUID())))
+    }
+  }
 
   const payload = useMemo(
     () => JSON.stringify(tilVurderingPayload(kap19Perioder, kap20Perioder)),
@@ -262,6 +296,15 @@ function RegistrereTrygdetid({
         </HStack>
       </AktivitetVurderingLayout.Section>
       <AktivitetVurderingLayout.Section>
+        <OppholdINorgeOversikt
+          opphold={opphold}
+          valgt={valgtIOpphold}
+          readOnly={readOnly}
+          landnavn={landnavn}
+          onVelg={velgDato}
+        />
+      </AktivitetVurderingLayout.Section>
+      <AktivitetVurderingLayout.Section>
         <PeriodeTabell<Kap19Periode>
           tittel="Trygdetid i Norge, kapittel 19"
           perioder={kap19Perioder}
@@ -335,7 +378,11 @@ function RegistrereTrygdetid({
       </AktivitetVurderingLayout.Section>
       <AktivitetVurderingLayout.Section>
         <PopoutSeksjon tittel="Medlemskap i folketrygden (MEDL)" bredde={1200}>
-          <MedlemskapTabell medlemskapsunntak={grunnlag.medlemskapsunntak ?? []} landnavn={landnavn} />
+          <MedlemskapTabell
+            medlemskapsunntak={grunnlag.medlemskapsunntak ?? []}
+            landnavn={landnavn}
+            medlKodeverk={medlKodeverk}
+          />
         </PopoutSeksjon>
       </AktivitetVurderingLayout.Section>
       <AktivitetVurderingLayout.Section>

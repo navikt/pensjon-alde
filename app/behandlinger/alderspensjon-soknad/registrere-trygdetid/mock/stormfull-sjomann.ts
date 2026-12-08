@@ -9,13 +9,14 @@ import {
   norskAdresse,
   sluttdato,
   tilKap20,
-  utenlandskAdresse,
   utenlandsopphold,
   utflytting,
 } from './felles'
 
-// Født 11.07.1958 i Stavanger. Sjømann og senere oljearbeider: mange korte perioder i utlandet, med inn- og
-// utflytting til ulike land nesten annethvert år. Lange tabeller for å teste sortering og popout-vinduer.
+// Født 11.07.1958 i Stavanger. Sjømann og senere oljearbeider: ti opphold i utlandet, oppgitt i søknaden.
+// Som i Folkeregisteret er bare opphold på minst 12 måneder registrert som utflytting, med opphør av norsk
+// bostedsadresse. De korte oppholdene finnes bare i søknaden og MEDL. Bare noen utflyttinger har utflyttingsdato,
+// og gyldighetstidspunktet er registreringsdatoen. Lange tabeller for å teste sortering og popout-vinduer.
 
 const FNR = '11875822222'
 const FODSELSDATO = '1958-07-11'
@@ -45,21 +46,31 @@ function dagenFør(dato: string) {
   return new Date(Date.parse(`${dato}T00:00:00Z`) - 86_400_000).toISOString().slice(0, 10)
 }
 
+function leggTilDager(dato: string, dager: number) {
+  return new Date(Date.parse(`${dato}T00:00:00Z`) + dager * 86_400_000).toISOString().slice(0, 10)
+}
+
+/** Folkeregisteret registrerer bare utflytting når oppholdet er ment å vare minst 12 måneder */
+const erMeldtFlytting = ([, ut, inn]: [string, string, string, string, string]) =>
+  Date.parse(inn) - Date.parse(ut) >= 365 * 86_400_000
+
+const MELDTE = UTENLANDSOPPHOLD.filter(erMeldtFlytting)
+
 function inntektIG(ar: number): number {
   const ute = UTENLANDSOPPHOLD.some(([, ut, inn]) => ar > Number(ut.slice(0, 4)) && ar < Number(inn.slice(0, 4)))
   return ute ? 0 : 3.5 + (ar % 5) * 0.3
 }
 
-const hjemmeFra = ['1974-07-11', ...UTENLANDSOPPHOLD.map(([, , inn]) => inn)]
-const hjemmeTil = [...UTENLANDSOPPHOLD.map(([, ut]) => dagenFør(ut)), sluttdato(FODSELSDATO)]
+const hjemmeFra = ['1974-07-11', ...MELDTE.map(([, , inn]) => inn)]
+const hjemmeTil = [...MELDTE.map(([, ut]) => dagenFør(ut)), sluttdato(FODSELSDATO)]
 
 const kap19Perioder: Kap19Periode[] = hjemmeFra.map((fom, i) =>
   kap19(970001 + i, fom, hjemmeTil[i], { poengIInnAr: i > 0, poengIUtAr: i < hjemmeFra.length - 1 }),
 )
 
-const innflyttinger: Innflytting[] = UTENLANDSOPPHOLD.map(([land, , inn]) => innflytting(land, inn))
-const utflyttinger: Utflytting[] = UTENLANDSOPPHOLD.map(([land, ut], i) =>
-  i % 3 === 2 ? utflytting(land, null, ut) : utflytting(land, ut),
+const innflyttinger: Innflytting[] = MELDTE.map(([land, , inn], i) => innflytting(land, leggTilDager(inn, 3 + i * 4)))
+const utflyttinger: Utflytting[] = MELDTE.map(([land, ut], i) =>
+  i % 2 === 0 ? utflytting(land, null, leggTilDager(ut, 6 + i)) : utflytting(land, ut, leggTilDager(ut, -10)),
 )
 const opphold: Utenlandsopphold[] = UTENLANDSOPPHOLD.map(([land, ut, inn], i) =>
   utenlandsopphold(87001 + i, land, ut, dagenFør(inn), { arbeidet: true }),
@@ -76,9 +87,6 @@ const STAVANGER = [
 const bosteder: HistoriskAdresse[] = hjemmeFra.map((fom, i) =>
   norskAdresse(STAVANGER[i % STAVANGER.length], fom, i === hjemmeFra.length - 1 ? null : hjemmeTil[i]),
 )
-const utenlandskeAdresser: HistoriskAdresse[] = UTENLANDSOPPHOLD.map(([land, ut, inn, by, gate]) =>
-  utenlandskAdresse(gate, null, by, land, ut, dagenFør(inn)),
-)
 
 export const grunnlag = lagGrunnlag({
   fodselsdato: FODSELSDATO,
@@ -90,7 +98,7 @@ export const grunnlag = lagGrunnlag({
   utflyttingsHistorikk: utflyttinger,
   adressehistorikk: {
     bostedsadresser: bosteder,
-    oppholdsadresser: utenlandskeAdresser,
+    oppholdsadresser: [],
     kontaktadresser: [],
   },
   utenlandsopphold: opphold,

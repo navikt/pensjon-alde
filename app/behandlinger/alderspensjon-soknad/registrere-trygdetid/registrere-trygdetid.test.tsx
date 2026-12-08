@@ -2,12 +2,29 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { describe, expect, it } from 'vitest'
 import type { AktivitetDTO, BehandlingDTO } from '~/types/behandling'
+import type { MedlKodeverk } from './grunnlag/medl-kodeverk'
 import { Component as RegistrereTrygdetid } from './index'
 import mocks from './registrere-trygdetid.mock'
 
-const landkoder = { NOR: 'NORGE', SYR: 'SYRIA', POL: 'POLEN', USA: 'USA', SWE: 'SVERIGE', DEU: 'TYSKLAND' }
+const landkoder = {
+  TUR: 'TYRKIA',
+  NOR: 'NORGE',
+  SYR: 'SYRIA',
+  POL: 'POLEN',
+  USA: 'USA',
+  SWE: 'SVERIGE',
+  DEU: 'TYSKLAND',
+}
 
-function render(scenario: keyof typeof mocks, valg: { readOnly?: boolean; landkoder?: typeof landkoder | null } = {}) {
+const medlKodeverk: MedlKodeverk = {
+  GrunnlagMedl: { FO_883_2004_ART11_3A: 'Forordning 883/2004 art. 11.3 a' },
+  KildesystemMedl: { srvmelosys: 'Melosys' },
+}
+
+function render(
+  scenario: keyof typeof mocks,
+  valg: { readOnly?: boolean; landkoder?: typeof landkoder | null; medlKodeverk?: MedlKodeverk } = {},
+) {
   const { grunnlag, vurdering } = mocks[scenario]
   const router = createMemoryRouter([
     {
@@ -18,6 +35,7 @@ function render(scenario: keyof typeof mocks, valg: { readOnly?: boolean; landko
           grunnlag={grunnlag}
           vurdering={vurdering?.vurdering ?? null}
           landkoder={valg.landkoder === undefined ? landkoder : valg.landkoder}
+          medlKodeverk={valg.medlKodeverk ?? medlKodeverk}
           aktivitet={{ aktivitetId: mocks[scenario].aktivitetId, friendlyName: 'Registrer trygdetid' } as AktivitetDTO}
           behandling={{} as BehandlingDTO}
         />
@@ -37,8 +55,15 @@ describe('registrere-trygdetid med mockscenarioene', () => {
     expect(html).toContain('Medlemskap i folketrygden (MEDL)')
   })
 
-  it('viser perioder fra MEDL', () => {
+  it('viser perioder fra MEDL med termer fra kodeverkene', () => {
     const html = render('eosArbeidstaker')
+    expect(html).toContain('Forordning 883/2004 art. 11.3 a')
+    expect(html).not.toContain('FO_883_2004_ART11_3A')
+    expect(html).toContain('Melosys')
+  })
+
+  it('viser kodene fra MEDL når kodeverkene ikke kunne hentes', () => {
+    const html = render('eosArbeidstaker', { medlKodeverk: { GrunnlagMedl: null, KildesystemMedl: null } })
     expect(html).toContain('FO_883_2004_ART11_3A')
     expect(html).toContain('srvmelosys')
   })
@@ -71,5 +96,27 @@ describe('registrere-trygdetid med mockscenarioene', () => {
     const html = render('ferdigVurdert', { readOnly: true })
     expect(html).not.toContain('Fortsett behandling')
     expect(html).not.toContain('Legg til periode')
+  })
+
+  it('viser oppholdene i Norge med datoene fra hver kilde', () => {
+    const html = render('standard')
+    expect(html).toContain('Opphold i Norge 1')
+    expect(html).toContain('Opphold i Norge 2')
+    expect(html).toContain('Fra og med: innreise fra Syria')
+    expect(html).toContain('Flyttedato oppgitt av bruker (bostedsadresse)')
+    expect(html).toContain('Anbefalt kilde')
+    expect(html).toContain('Kildene for innreisen spriker med 112 dager.')
+    expect(html).toContain('Søknaden oppgir opphold i Tyrkia')
+  })
+
+  it('markerer datoen som står i tabellen', () => {
+    const html = render('standard')
+    expect(html).toMatch(/value="1991-02-15"[^>]*checked|checked[^>]*value="1991-02-15"/)
+  })
+
+  it('viser at kildene stemmer for bruker som har bodd i Norge hele livet', () => {
+    const html = render('bosattHeleLivet')
+    expect(html).toContain('Kildene stemmer')
+    expect(html).toContain('Fra og med: fylte 16 år')
   })
 })
