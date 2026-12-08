@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { sorterRader } from '~/utils/sorter-rader'
 import { tilPensjonspoengRader } from './pensjonspoeng-rader'
-import { lagPensjonspoeng, stempel } from './test-data'
+import { lagPensjonspoeng } from './test-data'
 
 describe('tilPensjonspoengRader', () => {
   it('slår sammen inntekts- og omsorgspoeng til én rad per år', () => {
@@ -18,16 +18,14 @@ describe('tilPensjonspoengRader', () => {
           piMerke: null,
           inntektAr: 2010,
           belop: 450000,
-          changeStamp: stempel('2011-05-01'),
+          changeStamp: null,
           inntektType: null,
         },
-        changeStamp: stempel('2011-04-01'),
       }),
       lagPensjonspoeng({
         ar: 2010,
         pensjonspoengType: 'OBU6',
         poeng: 3.5,
-        changeStamp: stempel('2011-01-01', '2012-02-03'),
       }),
       lagPensjonspoeng({ ar: 2011, pensjonspoengType: 'OSFE', poeng: 3.0 }),
     ])
@@ -38,14 +36,12 @@ describe('tilPensjonspoengRader', () => {
         pensjonsgivendeInntekt: 450000,
         pensjonspoeng: 3.2,
         omsorgspoeng: 3.5,
-        sisteRegistrertDato: '2012-02-03',
       },
       {
         ar: 2011,
         pensjonsgivendeInntekt: null,
         pensjonspoeng: null,
         omsorgspoeng: 3.0,
-        sisteRegistrertDato: null,
       },
     ])
   })

@@ -84,4 +84,4 @@ const påbegyntKap19 = [
   }),
 ]
 
-export const påbegyntVurdering = vurdering(påbegyntKap19, tilKap20(kap19Perioder))
+export const påbegyntVurdering = vurdering(påbegyntKap19, tilKap20(påbegyntKap19))

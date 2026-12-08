@@ -2,7 +2,6 @@ import { BodyShort } from '@navikt/ds-react'
 import { DataGrid } from '@navikt/ds-react/PREVIEW'
 import { useMemo, useState } from 'react'
 import { formatCurrencyNok } from '~/utils/currency'
-import { formatDateToNorwegian } from '~/utils/date'
 import { sorterRader } from '~/utils/sorter-rader'
 import type { Pensjonspoeng } from '../types'
 import { type PensjonspoengRad, tilPensjonspoengRader } from './pensjonspoeng-rader'
@@ -41,11 +40,6 @@ const kolonner: DataGrid.Columns<OpptjeningRad> = [
     header: 'Omsorgspoeng',
     align: 'right',
     bodyCell: rad => formaterPoeng(rad.omsorgspoeng),
-  },
-  {
-    id: 'sisteRegistrertDato',
-    header: 'Siste registrert dato',
-    bodyCell: rad => formatDateToNorwegian(rad.sisteRegistrertDato) || tomVerdi,
   },
 ]
 

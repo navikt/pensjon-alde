@@ -48,7 +48,8 @@ function render(
 describe('registrere-trygdetid med mockscenarioene', () => {
   it.each(Object.keys(mocks) as (keyof typeof mocks)[])('%s rendres uten feil', scenario => {
     const html = render(scenario, { readOnly: scenario === 'ferdigVurdert' })
-    expect(html).toContain('Trygdetid i Norge, kapittel 19')
+    expect(html).toContain('Trygdetid i Norge')
+    expect(html).not.toContain('kapittel 19')
     expect(html).toContain('Inn- og utvandring')
     expect(html).toContain('Adressehistorikk')
     expect(html).toContain('Pensjonspoeng')
@@ -85,17 +86,26 @@ describe('registrere-trygdetid med mockscenarioene', () => {
     expect(html).toContain('POL')
   })
 
-  it('viser påbegynt vurdering med nye og fjernede perioder', () => {
+  it('viser påbegynt vurdering som én tabell uten fjernede perioder', () => {
     const html = render('påbegyntVurdering')
-    expect(html).toContain('Fjernet')
-    expect(html).toContain('Ny')
-    expect(html).toContain('Angre')
+    expect(html).toContain('value="20.01.2013"')
+    expect(html).not.toContain('Angre')
+    expect(html).not.toContain('Poeng i inn-år')
+    expect(html.match(/data-lagringsstatus="LAGRET"/g)).toHaveLength(3)
+  })
+
+  it('viser én rad per periode selv om begge kapitler gjelder', () => {
+    const html = render('mangeFlyttinger')
+    const { kapittel19, kapittel20 } = mocks.mangeFlyttinger.vurdering.vurdering ?? {}
+    expect(kapittel19?.perioder.length).toBe(kapittel20?.perioder.length)
+    expect(html.match(/data-lagringsstatus=/g)).toHaveLength(kapittel19?.perioder.length ?? -1)
   })
 
   it('skjuler knappene når aktiviteten er fullført', () => {
     const html = render('ferdigVurdert', { readOnly: true })
     expect(html).not.toContain('Fortsett behandling')
     expect(html).not.toContain('Legg til periode')
+    expect(html).not.toContain('data-lagringsstatus')
   })
 
   it('viser oppholdene i Norge med datoene fra hver kilde', () => {

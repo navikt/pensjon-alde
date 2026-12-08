@@ -1,4 +1,4 @@
-import { BodyShort, Button, Checkbox, Heading, HStack, InlineMessage, VStack } from '@navikt/ds-react'
+import { BodyShort, Button, Heading, HStack, InlineMessage, VStack } from '@navikt/ds-react'
 import { type FormEvent, useEffect, useMemo, useRef, useState } from 'react'
 import { data, Form, redirect, useFetcher, useOutletContext } from 'react-router'
 import { createAktivitetApi } from '~/api/aktivitet-api'
@@ -23,22 +23,18 @@ import { OppholdINorgeOversikt } from './opphold/OppholdINorgeOversikt'
 import { finnOppholdINorge, type OppholdINorge } from './opphold/opphold-i-norge'
 import { PeriodeTabell } from './PeriodeTabell'
 import {
-  angreFjernPeriode,
+  finnLagringsstatus,
   fjernPeriode,
   harFeil,
-  nyKap19Periode,
-  nyKap20Periode,
+  nyPeriode,
   oppdaterPeriode,
   parseVurdering,
+  signaturer,
+  type TrygdetidPeriode,
+  tilTrygdetidstabell,
   tilVurderingPayload,
 } from './trygdetid-perioder'
-import type {
-  Kap19Periode,
-  Kap20Periode,
-  RegistrerTrygdetidAktivitet,
-  RegistrerTrygdetidGrunnlag,
-  RegistrerTrygdetidVurdering,
-} from './types'
+import type { RegistrerTrygdetidAktivitet, RegistrerTrygdetidGrunnlag, RegistrerTrygdetidVurdering } from './types'
 
 export function meta() {
   return [{ title: 'Registrer trygdetid' }, { name: 'description', content: 'Registrer trygdetid' }]
@@ -148,10 +144,6 @@ type RegistrereTrygdetidProps = AktivitetComponentProps<RegistrerTrygdetidGrunnl
   medlKodeverk: MedlKodeverk
 }
 
-function tilMap<T extends Kap19Periode | Kap20Periode>(perioder: T[]) {
-  return new Map<string, T>(perioder.map(periode => [periode.uuid, periode]))
-}
-
 function RegistrereTrygdetid({
   grunnlag,
   vurdering,
@@ -165,50 +157,49 @@ function RegistrereTrygdetid({
   const isSubmitting = useIsSubmitting()
   const landnavn = useMemo(() => lagLandnavn(landkoder), [landkoder])
 
-  const vurderteKap19 = useMemo(() => vurdering?.kapittel19.perioder ?? [], [vurdering?.kapittel19.perioder])
-  const vurderteKap20 = useMemo(() => vurdering?.kapittel20.perioder ?? [], [vurdering?.kapittel20.perioder])
-  const originaleKap19 = useMemo(() => tilMap(vurderteKap19), [vurderteKap19])
-  const originaleKap20 = useMemo(() => tilMap(vurderteKap20), [vurderteKap20])
+  const kapitler = useMemo(() => gjeldendeKapitler(grunnlag.dato16år), [grunnlag.dato16år])
+  const tabell = useMemo(() => tilTrygdetidstabell(vurdering, kapitler), [vurdering, kapitler])
 
-  const [kap19Perioder, setKap19Perioder] = useState(vurderteKap19)
-  const [kap20Perioder, setKap20Perioder] = useState(vurderteKap20)
+  const [perioder, setPerioder] = useState<TrygdetidPeriode[]>(tabell.perioder)
   const [visValideringsfeil, setVisValideringsfeil] = useState(false)
   const [valgteOpptjeningsar, setValgteOpptjeningsar] = useState<string[]>([])
 
-  const harValideringsfeil = harFeil([...kap19Perioder, ...kap20Perioder])
+  const harValideringsfeil = harFeil(perioder)
 
   const opphold = useMemo(() => finnOppholdINorge(grunnlag), [grunnlag])
-  const kapitler = useMemo(() => gjeldendeKapitler(grunnlag.dato16år), [grunnlag.dato16år])
 
-  const valgtIOpphold = (o: OppholdINorge): Record<Side, string | null> => {
-    const perioder = kapitler.kapittel19 ? kap19Perioder : kap20Perioder
-    return { fom: registrertDato(perioder, o, 'fom'), tom: registrertDato(perioder, o, 'tom') }
-  }
+  const valgtIOpphold = (o: OppholdINorge): Record<Side, string | null> => ({
+    fom: registrertDato(perioder, o, 'fom'),
+    tom: registrertDato(perioder, o, 'tom'),
+  })
 
   const velgDato = (o: OppholdINorge, side: Side, dato: string) => {
-    if (kapitler.kapittel19) {
-      setKap19Perioder(perioder => brukDato(perioder, o, side, dato, () => nyKap19Periode(crypto.randomUUID())))
-    }
-    if (kapitler.kapittel20) {
-      setKap20Perioder(perioder => brukDato(perioder, o, side, dato, () => nyKap20Periode(crypto.randomUUID())))
-    }
+    setPerioder(perioder => brukDato(perioder, o, side, dato, () => nyPeriode(crypto.randomUUID())))
   }
 
   const payload = useMemo(
-    () => JSON.stringify(tilVurderingPayload(kap19Perioder, kap20Perioder)),
-    [kap19Perioder, kap20Perioder],
+    () => JSON.stringify(tilVurderingPayload(perioder, tabell.koblinger, kapitler, vurdering)),
+    [perioder, tabell.koblinger, kapitler, vurdering],
   )
+  const radSignaturer = useMemo(() => signaturer(perioder), [perioder])
 
   const foreløpigFetcher = useFetcher<typeof action>()
   const { submit: submitForeløpig } = foreløpigFetcher
   const sistLagretPayload = useRef(payload)
   const debounceTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
+  // Radene slik de var i siste lagring som gikk gjennom, og i lagringen som er sendt.
+  const [lagret, setLagret] = useState(() => signaturer(tabell.perioder))
+  const [sendt, setSendt] = useState<Map<string, string> | null>(null)
+  const sendtRef = useRef(sendt)
+
   useEffect(() => {
     if (readOnly || payload === sistLagretPayload.current) return
 
     debounceTimer.current = setTimeout(() => {
       sistLagretPayload.current = payload
+      sendtRef.current = radSignaturer
+      setSendt(radSignaturer)
       submitForeløpig(
         { intent: FORELØPIG_INTENT, vurdering: payload },
         { method: 'post', defaultShouldRevalidate: false },
@@ -218,12 +209,26 @@ function RegistrereTrygdetid({
     return () => {
       if (debounceTimer.current) clearTimeout(debounceTimer.current)
     }
-  }, [payload, readOnly, submitForeløpig])
+  }, [payload, radSignaturer, readOnly, submitForeløpig])
+
+  useEffect(() => {
+    if (foreløpigFetcher.data && 'lagret' in foreløpigFetcher.data && sendtRef.current) {
+      setLagret(sendtRef.current)
+    }
+  }, [foreløpigFetcher.data])
 
   const foreløpigFeil =
     foreløpigFetcher.state === 'idle' && foreløpigFetcher.data && 'feil' in foreløpigFetcher.data
       ? foreløpigFetcher.data.feil
       : undefined
+
+  const lagringsstatus = (periode: TrygdetidPeriode) =>
+    finnLagringsstatus(periode, {
+      lagret,
+      sendt,
+      lagrer: foreløpigFetcher.state !== 'idle',
+      feilet: !!foreløpigFeil,
+    })
 
   const onSubmit = (event: FormEvent<HTMLFormElement>) => {
     if (harValideringsfeil) {
@@ -305,61 +310,15 @@ function RegistrereTrygdetid({
         />
       </AktivitetVurderingLayout.Section>
       <AktivitetVurderingLayout.Section>
-        <PeriodeTabell<Kap19Periode>
-          tittel="Trygdetid i Norge, kapittel 19"
-          perioder={kap19Perioder}
-          originale={originaleKap19}
+        <PeriodeTabell
+          tittel="Trygdetid i Norge"
+          perioder={perioder}
           readOnly={readOnly}
           visValideringsfeil={visValideringsfeil}
-          onOppdater={(uuid, endring) => setKap19Perioder(perioder => oppdaterPeriode(perioder, uuid, endring))}
-          onFjern={uuid => setKap19Perioder(perioder => fjernPeriode(perioder, uuid))}
-          onAngreFjern={uuid => setKap19Perioder(perioder => angreFjernPeriode(perioder, uuid))}
-          onLeggTil={() => setKap19Perioder(perioder => [...perioder, nyKap19Periode(crypto.randomUUID())])}
-          ekstraKolonner={(oppdater, erLåst) => [
-            {
-              id: 'poengIInnAr',
-              header: 'Poeng i inn-år',
-              bodyCell: periode => (
-                <Checkbox
-                  hideLabel
-                  size="small"
-                  checked={periode.poengIInnAr}
-                  readOnly={erLåst(periode)}
-                  onChange={event => oppdater(periode.uuid, { poengIInnAr: event.target.checked })}
-                >
-                  Poeng i inn-år
-                </Checkbox>
-              ),
-            },
-            {
-              id: 'poengIUtAr',
-              header: 'Poeng i ut-år',
-              bodyCell: periode => (
-                <Checkbox
-                  hideLabel
-                  size="small"
-                  checked={periode.poengIUtAr}
-                  readOnly={erLåst(periode)}
-                  onChange={event => oppdater(periode.uuid, { poengIUtAr: event.target.checked })}
-                >
-                  Poeng i ut-år
-                </Checkbox>
-              ),
-            },
-          ]}
-        />
-      </AktivitetVurderingLayout.Section>
-      <AktivitetVurderingLayout.Section>
-        <PeriodeTabell<Kap20Periode>
-          tittel="Trygdetid i Norge, kapittel 20"
-          perioder={kap20Perioder}
-          originale={originaleKap20}
-          readOnly={readOnly}
-          visValideringsfeil={visValideringsfeil}
-          onOppdater={(uuid, endring) => setKap20Perioder(perioder => oppdaterPeriode(perioder, uuid, endring))}
-          onFjern={uuid => setKap20Perioder(perioder => fjernPeriode(perioder, uuid))}
-          onAngreFjern={uuid => setKap20Perioder(perioder => angreFjernPeriode(perioder, uuid))}
-          onLeggTil={() => setKap20Perioder(perioder => [...perioder, nyKap20Periode(crypto.randomUUID())])}
+          lagringsstatus={lagringsstatus}
+          onOppdater={(uuid, endring) => setPerioder(perioder => oppdaterPeriode(perioder, uuid, endring))}
+          onFjern={uuid => setPerioder(perioder => fjernPeriode(perioder, uuid))}
+          onLeggTil={() => setPerioder(perioder => [...perioder, nyPeriode(crypto.randomUUID())])}
         />
       </AktivitetVurderingLayout.Section>
       <AktivitetVurderingLayout.Section>

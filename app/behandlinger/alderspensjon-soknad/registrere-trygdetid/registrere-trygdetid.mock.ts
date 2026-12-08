@@ -71,8 +71,7 @@ export default {
     behandlingId: 1000010,
     aktivitetId: 9100001,
     behandling: behandling(modigReisende.person),
-    beskrivelse:
-      'MODIG REISENDE, påbegynt: siste periode i kap. 19 er fjernet og delt i to nye rundt oppholdet i Tyrkia 2016.',
+    beskrivelse: 'MODIG REISENDE, påbegynt: siste periode er fjernet og delt i to nye rundt oppholdet i Tyrkia 2016.',
     grunnlag: modigReisende.grunnlag,
     vurdering: modigReisende.påbegyntVurdering,
   },

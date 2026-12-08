@@ -1,4 +1,4 @@
-import type { OpptjeningChangeStamp, Pensjonspoeng } from '../types'
+import type { Pensjonspoeng } from '../types'
 
 const INNTEKT_TYPE = 'PPI'
 
@@ -7,16 +7,6 @@ export interface PensjonspoengRad {
   pensjonsgivendeInntekt: number | null
   pensjonspoeng: number | null
   omsorgspoeng: number | null
-  sisteRegistrertDato: string | null // yyyy-MM-dd
-}
-
-function sisteDato(...datoer: (string | null | undefined)[]): string | null {
-  // ISO-datoer (yyyy-MM-dd) kan sammenlignes leksikografisk
-  return datoer.reduce<string | null>((siste, dato) => (dato && (!siste || dato > siste) ? dato : siste), null)
-}
-
-function datoerFra(changeStamp: OpptjeningChangeStamp | null | undefined): (string | null)[] {
-  return changeStamp ? [changeStamp.createdDate, changeStamp.updatedDate] : []
 }
 
 function maks(a: number | null, b: number | null | undefined): number | null {
@@ -41,7 +31,6 @@ export function tilPensjonspoengRader(pensjonspoeng: Pensjonspoeng[]): Pensjonsp
       pensjonsgivendeInntekt: null,
       pensjonspoeng: null,
       omsorgspoeng: null,
-      sisteRegistrertDato: null,
     }
 
     if (poeng.pensjonspoengType === INNTEKT_TYPE) {
@@ -50,13 +39,6 @@ export function tilPensjonspoengRader(pensjonspoeng: Pensjonspoeng[]): Pensjonsp
     } else {
       rad.omsorgspoeng = maks(rad.omsorgspoeng, poeng.poeng)
     }
-
-    rad.sisteRegistrertDato = sisteDato(
-      rad.sisteRegistrertDato,
-      ...datoerFra(poeng.changeStamp),
-      ...datoerFra(poeng.inntekt?.changeStamp),
-      ...datoerFra(poeng.omsorg?.changeStamp),
-    )
 
     rader.set(ar, rad)
   }
