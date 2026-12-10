@@ -14,9 +14,9 @@ export default {
       },
       epsInformasjon: {
         fnr: '98765432100',
-        fornavn: 'Kari',
-        etternavn: 'Hansen',
-        forkortetNavn: 'Hansen Kari',
+        fornavn: 'GLAD',
+        etternavn: 'DAME',
+        forkortetNavn: 'DAME GLAD',
       },
       estimertInntektOver2gOgOppgittInntektUnder2g: true,
       oppgittInntektUnder2g: true,

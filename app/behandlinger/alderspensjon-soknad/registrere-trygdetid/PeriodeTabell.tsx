@@ -1,0 +1,199 @@
+import {
+  CheckmarkCircleIcon,
+  ClockDashedIcon,
+  ExclamationmarkTriangleIcon,
+  PlusIcon,
+  TrashIcon,
+} from '@navikt/aksel-icons'
+import { Box, Button, DatePicker, Heading, HStack, Loader, useDatepicker, VStack } from '@navikt/ds-react'
+import { DataGrid } from '@navikt/ds-react/PREVIEW/DataGrid'
+import { format } from 'date-fns'
+import { type ReactNode, useEffect, useRef } from 'react'
+import { parseDate } from '~/utils/date'
+import { type Lagringsstatus, type PeriodeFeil, type TrygdetidPeriode, validerPeriode } from './trygdetid-perioder'
+import type { ArMndDager } from './types'
+
+const IKON_STØRRELSE = '1.25rem'
+
+const LAGRINGSSTATUS: Record<Lagringsstatus, { tekst: string; ikon: (tekst: string) => ReactNode }> = {
+  LAGRET: {
+    tekst: 'Lagret',
+    ikon: tekst => (
+      <CheckmarkCircleIcon title={tekst} color="var(--ax-text-success-decoration)" fontSize={IKON_STØRRELSE} />
+    ),
+  },
+  LAGRER: {
+    tekst: 'Lagrer',
+    ikon: tekst => <Loader size="xsmall" title={tekst} />,
+  },
+  IKKE_LAGRET: {
+    tekst: 'Ikke lagret',
+    ikon: tekst => <ClockDashedIcon title={tekst} color="var(--ax-text-neutral-subtle)" fontSize={IKON_STØRRELSE} />,
+  },
+  FEILET: {
+    tekst: 'Lagring feilet',
+    ikon: tekst => (
+      <ExclamationmarkTriangleIcon title={tekst} color="var(--ax-text-danger-decoration)" fontSize={IKON_STØRRELSE} />
+    ),
+  },
+}
+
+function DatoCelle({
+  label,
+  value,
+  error,
+  readOnly,
+  onChange,
+}: {
+  label: string
+  value: string | null
+  error?: string
+  readOnly: boolean
+  onChange: (verdi: string | null) => void
+}) {
+  const sistSendt = useRef(value)
+  const { inputProps, datepickerProps, setSelected } = useDatepicker({
+    defaultSelected: parseDate(value) ?? undefined,
+    onDateChange: dato => {
+      const verdi = dato ? format(dato, 'yyyy-MM-dd') : null
+      sistSendt.current = verdi
+      onChange(verdi)
+    },
+  })
+
+  useEffect(() => {
+    if (value === sistSendt.current) return
+    sistSendt.current = value
+    setSelected(parseDate(value) ?? undefined)
+  }, [value, setSelected])
+
+  return (
+    <DatePicker dropdownCaption {...datepickerProps}>
+      <DatePicker.Input {...inputProps} label={label} hideLabel size="small" readOnly={readOnly} error={error} />
+    </DatePicker>
+  )
+}
+
+export function formatLengde({ ar, mnd, dager }: ArMndDager) {
+  return `${ar} år, ${mnd} mnd, ${dager} dager`
+}
+
+type PeriodeTabellProps = {
+  tittel: string
+  perioder: TrygdetidPeriode[]
+  readOnly: boolean
+  visValideringsfeil: boolean
+  lagringsstatus: (periode: TrygdetidPeriode) => Lagringsstatus
+  onOppdater: (uuid: string, endring: Partial<Pick<TrygdetidPeriode, 'fomDato' | 'tomDato'>>) => void
+  onFjern: (uuid: string) => void
+  onLeggTil: () => void
+}
+
+export function PeriodeTabell({
+  tittel,
+  perioder,
+  readOnly,
+  visValideringsfeil,
+  lagringsstatus,
+  onOppdater,
+  onFjern,
+  onLeggTil,
+}: PeriodeTabellProps) {
+  const feilFor = (periode: TrygdetidPeriode): PeriodeFeil => (visValideringsfeil ? validerPeriode(periode) : {})
+
+  const kolonner: DataGrid.Columns<TrygdetidPeriode> = []
+
+  if (!readOnly) {
+    kolonner.push({
+      id: 'lagret',
+      header: 'Lagret',
+      width: { value: '7ch' },
+      headerCell: <Box width="7ch">Lagret</Box>,
+      bodyCell: periode => {
+        const status = lagringsstatus(periode)
+        const { tekst, ikon } = LAGRINGSSTATUS[status]
+        return (
+          <HStack width="7ch" justify="center" data-lagringsstatus={status}>
+            {ikon(tekst)}
+          </HStack>
+        )
+      },
+    })
+  }
+
+  kolonner.push(
+    {
+      id: 'fomDato',
+      header: 'Fra og med',
+      isRowHeader: true,
+      bodyCell: periode => (
+        <DatoCelle
+          label="Fra og med"
+          value={periode.fomDato}
+          readOnly={readOnly}
+          error={feilFor(periode).fomDato}
+          onChange={fomDato => onOppdater(periode.uuid, { fomDato })}
+        />
+      ),
+    },
+    {
+      id: 'tomDato',
+      header: 'Til og med',
+      bodyCell: periode => (
+        <DatoCelle
+          label="Til og med"
+          value={periode.tomDato}
+          readOnly={readOnly}
+          error={feilFor(periode).tomDato}
+          onChange={tomDato => onOppdater(periode.uuid, { tomDato })}
+        />
+      ),
+    },
+    {
+      id: 'trygdetid',
+      header: 'Trygdetid',
+      bodyCell: periode => (periode.lengde ? formatLengde(periode.lengde) : '-'),
+    },
+    {
+      id: 'kilde',
+      header: 'Kilde',
+      bodyCell: periode => periode.grunnlagKildeCode ?? '-',
+    },
+  )
+
+  if (!readOnly) {
+    kolonner.push({
+      id: 'handlinger',
+      header: 'Handlinger',
+      bodyCell: periode => (
+        <Button
+          type="button"
+          size="xsmall"
+          variant="tertiary"
+          icon={<TrashIcon aria-hidden />}
+          onClick={() => onFjern(periode.uuid)}
+        >
+          Fjern
+        </Button>
+      ),
+    })
+  }
+
+  return (
+    <VStack gap="space-8">
+      <HStack justify="space-between" align="center">
+        <Heading size="xsmall" level="2">
+          {tittel}
+        </Heading>
+        {!readOnly && (
+          <Button type="button" size="small" variant="secondary" icon={<PlusIcon aria-hidden />} onClick={onLeggTil}>
+            Legg til periode
+          </Button>
+        )}
+      </HStack>
+      <DataGrid columns={kolonner} data={perioder} getRowId={periode => periode.uuid}>
+        <DataGrid.Table layout="auto" stickyHeader={false} emptyContent="Ingen perioder registrert" />
+      </DataGrid>
+    </VStack>
+  )
+}

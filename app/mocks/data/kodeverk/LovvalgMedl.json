@@ -1,0 +1,40 @@
+{
+  "betydninger": {
+    "ENDL": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "Endelig",
+            "tekst": "Endelig"
+          }
+        }
+      }
+    ],
+    "FORL": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "Foreløpig",
+            "tekst": "Foreløpig"
+          }
+        }
+      }
+    ],
+    "UAVK": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "Under avklaring",
+            "tekst": "Under avklaring"
+          }
+        }
+      }
+    ]
+  }
+}

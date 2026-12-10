@@ -1,0 +1,141 @@
+import { renderToStaticMarkup } from 'react-dom/server'
+import { createMemoryRouter, RouterProvider } from 'react-router'
+import { describe, expect, it } from 'vitest'
+import type { AktivitetDTO, BehandlingDTO } from '~/types/behandling'
+import type { MedlKodeverk } from './grunnlag/medl-kodeverk'
+import { Component as RegistrereTrygdetid } from './index'
+import mocks from './registrere-trygdetid.mock'
+
+const landkoder = {
+  TUR: 'TYRKIA',
+  NOR: 'NORGE',
+  SYR: 'SYRIA',
+  POL: 'POLEN',
+  USA: 'USA',
+  SWE: 'SVERIGE',
+  DEU: 'TYSKLAND',
+}
+
+const medlKodeverk: MedlKodeverk = {
+  GrunnlagMedl: { FO_883_2004_ART11_3A: 'Forordning 883/2004 art. 11.3 a' },
+  KildesystemMedl: { srvmelosys: 'Melosys' },
+}
+
+function render(
+  scenario: keyof typeof mocks,
+  valg: { readOnly?: boolean; landkoder?: typeof landkoder | null; medlKodeverk?: MedlKodeverk } = {},
+) {
+  const { grunnlag, vurdering } = mocks[scenario]
+  const router = createMemoryRouter([
+    {
+      path: '*',
+      element: (
+        <RegistrereTrygdetid
+          readOnly={valg.readOnly ?? false}
+          grunnlag={grunnlag}
+          vurdering={vurdering?.vurdering ?? null}
+          landkoder={valg.landkoder === undefined ? landkoder : valg.landkoder}
+          medlKodeverk={valg.medlKodeverk ?? medlKodeverk}
+          aktivitet={{ aktivitetId: mocks[scenario].aktivitetId, friendlyName: 'Registrer trygdetid' } as AktivitetDTO}
+          behandling={{} as BehandlingDTO}
+        />
+      ),
+    },
+  ])
+  return renderToStaticMarkup(<RouterProvider router={router} />)
+}
+
+describe('registrere-trygdetid med mockscenarioene', () => {
+  it.each(Object.keys(mocks) as (keyof typeof mocks)[])('%s rendres uten feil', scenario => {
+    const html = render(scenario, { readOnly: scenario === 'ferdigVurdert' })
+    expect(html).toContain('Trygdetid i Norge')
+    expect(html).not.toContain('kapittel 19')
+    expect(html).toContain('Inn- og utvandring')
+    expect(html).toContain('Adressehistorikk')
+    expect(html).toContain('Pensjonspoeng')
+    expect(html).toContain('Medlemskap i folketrygden (MEDL)')
+    expect(html).toContain('Barn')
+  })
+
+  it('viser barn med fødeland og markerer år der EPS har fått omsorgspoeng', () => {
+    const html = render('standard')
+    expect(html).toContain('12.09.1988')
+    expect(html).toContain('Syria')
+    expect(html).toContain('EPS omsorgspoeng')
+    expect(html).toContain('>Ja<')
+  })
+
+  it('viser perioder fra MEDL med termer fra kodeverkene', () => {
+    const html = render('eosArbeidstaker')
+    expect(html).toContain('Forordning 883/2004 art. 11.3 a')
+    expect(html).not.toContain('FO_883_2004_ART11_3A')
+    expect(html).toContain('Melosys')
+  })
+
+  it('viser kodene fra MEDL når kodeverkene ikke kunne hentes', () => {
+    const html = render('eosArbeidstaker', { medlKodeverk: { GrunnlagMedl: null, KildesystemMedl: null } })
+    expect(html).toContain('FO_883_2004_ART11_3A')
+    expect(html).toContain('srvmelosys')
+  })
+
+  it('viser tom MEDL-tabell når det ikke finnes perioder', () => {
+    expect(render('bosattHeleLivet')).toContain('Ingen perioder registrert i MEDL.')
+  })
+
+  it('viser landnavn fra kodeverket med riktige store og små bokstaver', () => {
+    const html = render('eosArbeidstaker')
+    expect(html).toContain('Polen')
+    expect(html).toContain('Tyskland')
+    expect(html).not.toContain('POLEN')
+  })
+
+  it('viser landkodene og en advarsel når kodeverket ikke kunne hentes', () => {
+    const html = render('eosArbeidstaker', { landkoder: null })
+    expect(html).toContain('Kunne ikke hente landnavn fra Felles kodeverk')
+    expect(html).toContain('POL')
+  })
+
+  it('viser påbegynt vurdering som én tabell uten fjernede perioder', () => {
+    const html = render('påbegyntVurdering')
+    expect(html).toContain('value="20.01.2013"')
+    expect(html).not.toContain('Angre')
+    expect(html).not.toContain('Poeng i inn-år')
+    expect(html.match(/data-lagringsstatus="LAGRET"/g)).toHaveLength(3)
+  })
+
+  it('viser én rad per periode selv om begge kapitler gjelder', () => {
+    const html = render('mangeFlyttinger')
+    const { kapittel19, kapittel20 } = mocks.mangeFlyttinger.vurdering.vurdering ?? {}
+    expect(kapittel19?.perioder.length).toBe(kapittel20?.perioder.length)
+    expect(html.match(/data-lagringsstatus=/g)).toHaveLength(kapittel19?.perioder.length ?? -1)
+  })
+
+  it('skjuler knappene når aktiviteten er fullført', () => {
+    const html = render('ferdigVurdert', { readOnly: true })
+    expect(html).not.toContain('Fortsett behandling')
+    expect(html).not.toContain('Legg til periode')
+    expect(html).not.toContain('data-lagringsstatus')
+  })
+
+  it('viser oppholdene i Norge med datoene fra hver kilde', () => {
+    const html = render('standard')
+    expect(html).toContain('Opphold i Norge 1')
+    expect(html).toContain('Opphold i Norge 2')
+    expect(html).toContain('Fra og med: innreise fra Syria')
+    expect(html).toContain('Flyttedato oppgitt av bruker (bostedsadresse)')
+    expect(html).toContain('Anbefalt kilde')
+    expect(html).toContain('Kildene for innreisen spriker med 112 dager.')
+    expect(html).toContain('Søknaden oppgir opphold i Tyrkia')
+  })
+
+  it('markerer datoen som står i tabellen', () => {
+    const html = render('standard')
+    expect(html).toMatch(/value="1991-02-15"[^>]*checked|checked[^>]*value="1991-02-15"/)
+  })
+
+  it('viser at kildene stemmer for bruker som har bodd i Norge hele livet', () => {
+    const html = render('bosattHeleLivet')
+    expect(html).toContain('Kildene stemmer')
+    expect(html).toContain('Fra og med: fylte 16 år')
+  })
+})

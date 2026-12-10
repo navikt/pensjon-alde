@@ -1,8 +1,8 @@
-import { ArrowDownIcon, ArrowUpIcon, ClockDashedIcon, InboxDownIcon } from '@navikt/aksel-icons'
-import { Box, Tabs } from '@navikt/ds-react'
+import { ArrowDownIcon, ArrowUpIcon, ClockDashedIcon, InboxDownIcon, TestFlaskIcon } from '@navikt/aksel-icons'
+import { BodyShort, Box, Detail, Link, Tabs, Tag, VStack } from '@navikt/ds-react'
 import clsx from 'clsx'
 import { useEffect, useState } from 'react'
-import { useFetcher } from 'react-router'
+import { Link as RouterLink, useFetcher } from 'react-router'
 import type { loader } from '~/routes/api/aktivitet-debug'
 import style from './aktivitet-debug.module.css'
 
@@ -16,6 +16,7 @@ export const AktivitetDebug: React.FC<IAktivitetDebugProps> = ({ behandlingId, a
   const fetcher = useFetcher<typeof loader>()
   const input = fetcher.data?.grunnlag
   const vurdering = fetcher.data?.vurdering
+  const scenarioer = fetcher.data?.scenarioer
 
   const toggle = () => {
     if (!isOpen) fetcher.load(`/api/behandling/${behandlingId}/aktivitet/${aktivitetId}/debug`)
@@ -69,6 +70,9 @@ export const AktivitetDebug: React.FC<IAktivitetDebugProps> = ({ behandlingId, a
               <Tabs.List>
                 <Tabs.Tab value="grunnlag" label="Aktivitet grunnlag" icon={<ClockDashedIcon aria-hidden />} />
                 <Tabs.Tab value="vurdering" label="Aktivitet vurdering" icon={<InboxDownIcon aria-hidden />} />
+                {scenarioer && (
+                  <Tabs.Tab value="scenarioer" label="Mock-scenarioer" icon={<TestFlaskIcon aria-hidden />} />
+                )}
               </Tabs.List>
               <Tabs.Panel value="grunnlag" className={style.tabPanel}>
                 <Box padding="space-16">
@@ -80,6 +84,34 @@ export const AktivitetDebug: React.FC<IAktivitetDebugProps> = ({ behandlingId, a
                   <pre>{formatData(vurdering)}</pre>
                 </Box>
               </Tabs.Panel>
+              {scenarioer && (
+                <Tabs.Panel value="scenarioer" className={style.tabPanel}>
+                  <Box padding="space-16">
+                    {scenarioer.length === 0 ? (
+                      <BodyShort>Ingen mock-scenarioer for denne aktiviteten.</BodyShort>
+                    ) : (
+                      <VStack gap="space-12" as="ul">
+                        {scenarioer.map(scenario => (
+                          <VStack as="li" key={scenario.scenario} gap="space-2">
+                            <BodyShort>
+                              <Link as={RouterLink} to={scenario.url} onClick={() => setIsOpen(false)}>
+                                {scenario.scenario}
+                              </Link>{' '}
+                              {String(scenario.aktivitetId) === String(aktivitetId) && (
+                                <Tag size="xsmall" variant="info">
+                                  Aktiv
+                                </Tag>
+                              )}
+                            </BodyShort>
+                            {scenario.beskrivelse && <Detail>{scenario.beskrivelse}</Detail>}
+                            <Detail textColor="subtle">{scenario.url}</Detail>
+                          </VStack>
+                        ))}
+                      </VStack>
+                    )}
+                  </Box>
+                </Tabs.Panel>
+              )}
             </Tabs>
           </Box>
         )}

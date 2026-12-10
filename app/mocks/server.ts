@@ -4,15 +4,18 @@ import path from 'node:path'
 import type { JsonBodyType } from 'msw'
 import { HttpResponse, http } from 'msw/http'
 import { setupServer } from 'msw/node'
-import { type AktivitetMocks, indekserAktivitetMocks } from './aktivitet-mock'
+import { type AktivitetMocks, indekserAktivitetMocks, mockBehandlingFraScenario } from './aktivitet-mock'
 
 const aktivitetMockModuler = import.meta.glob<AktivitetMocks>('../behandlinger/*/*/*.mock.ts', { import: 'default' })
 
-async function finnAktivitetMock(aktivitetId: string) {
-  const moduler = Object.fromEntries(
+async function lastAktivitetMocks() {
+  return Object.fromEntries(
     await Promise.all(Object.entries(aktivitetMockModuler).map(async ([fil, last]) => [fil, await last()] as const)),
   )
-  const { etterAktivitetId, duplikater } = indekserAktivitetMocks(moduler)
+}
+
+async function finnAktivitetMock(aktivitetId: string) {
+  const { etterAktivitetId, duplikater } = indekserAktivitetMocks(await lastAktivitetMocks())
   for (const duplikat of duplikater) console.warn(`⚠️  Duplikat aktivitetsmock: ${duplikat}`)
   return etterAktivitetId.get(Number(aktivitetId))?.mock ?? null
 }
@@ -31,10 +34,36 @@ function loadMockData(filename: string) {
   }
 }
 
+/** `behandling-<id>.json` hvis den finnes, ellers en behandling med én aktivitet laget fra aktivitetsmocken. */
+async function hentBehandling(id: string) {
+  return loadMockData(`behandling-${id}.json`) ?? mockBehandlingFraScenario(await lastAktivitetMocks(), Number(id))
+}
+
+function mockKodeverkBetydninger(kodeverksnavn: string): Record<string, unknown[]> {
+  return loadMockData(`kodeverk/${kodeverksnavn}.json`)?.betydninger ?? {}
+}
+
 const behandlingOverrides = new Map<string, Record<string, unknown>>()
 
 // Define handlers for API endpoints
 const handlers = [
+  http.get('*/api/v1/kodeverk', ({ request }) => {
+    console.log(`🎯 MSW intercepted request to: ${request.url}`)
+    const mappe = path.join(process.cwd(), 'app', 'mocks', 'data', 'kodeverk')
+    const filer = fs.existsSync(mappe) ? fs.readdirSync(mappe).map(f => f.replace(/\.json$/, '')) : []
+    return HttpResponse.json({ kodeverksnavn: filer })
+  }),
+
+  http.get('*/api/v1/kodeverk/:kodeverksnavn/koder', ({ params, request }) => {
+    console.log(`🎯 MSW intercepted request to: ${request.url}`)
+    return HttpResponse.json({ koder: Object.keys(mockKodeverkBetydninger(String(params.kodeverksnavn))) })
+  }),
+
+  http.get('*/api/v1/kodeverk/:kodeverksnavn/koder/betydninger', ({ params, request }) => {
+    console.log(`🎯 MSW intercepted request to: ${request.url}`)
+    return HttpResponse.json({ betydninger: mockKodeverkBetydninger(String(params.kodeverksnavn)) })
+  }),
+
   // GET /api/saksbehandling/alde/me - mock user
   http.get('*/api/saksbehandling/alde/me', ({ request }) => {
     console.log(`🎯 MSW intercepted request to: ${request.url}`)
@@ -47,11 +76,11 @@ const handlers = [
   }),
 
   // GET /api/behandling/:id - match any host
-  http.get('*/api/saksbehandling/alde/behandling/:id', ({ params, request }) => {
+  http.get('*/api/saksbehandling/alde/behandling/:id', async ({ params, request }) => {
     const { id } = params
     console.log(`🎯 MSW intercepted request to: ${request.url}`)
 
-    const mockData = loadMockData(`behandling-${id}.json`)
+    const mockData = await hentBehandling(String(id))
 
     if (mockData) {
       console.log(`📄 Returning specific mock data for ID: ${id}`)
@@ -76,11 +105,11 @@ const handlers = [
   }),
 
   // GET /api/saksbehandling/alde/behandling/:id/toppbarinfo
-  http.get('*/api/saksbehandling/alde/behandling/:id/toppbarinfo', ({ params, request }) => {
+  http.get('*/api/saksbehandling/alde/behandling/:id/toppbarinfo', async ({ params, request }) => {
     const { id } = params
     console.log(`🎯 MSW intercepted toppbarinfo request to: ${request.url}`)
 
-    const behandling = loadMockData(`behandling-${id}.json`) ?? loadMockData('behandling-default.json')
+    const behandling = (await hentBehandling(String(id))) ?? loadMockData('behandling-default.json')
 
     if (!behandling) {
       return HttpResponse.text('Behandling not found', { status: 404 })
@@ -101,7 +130,7 @@ const handlers = [
 
   // Dynamic mock: loads behandling by ID and builds attestering data from its actual aktiviteter
   // GET /api/saksbehandling/alde/behandling/:id/attesteringsdata
-  http.get('*/api/saksbehandling/alde/behandling/:id/attesteringsdata', ({ params, request }) => {
+  http.get('*/api/saksbehandling/alde/behandling/:id/attesteringsdata', async ({ params, request }) => {
     const { id } = params
     console.log(`🎯 MSW intercepted attestering request to: ${request.url}`)
 
@@ -122,7 +151,7 @@ const handlers = [
     }
 
     // Load behandling and find relevant aktiviteter by handlerName
-    const behandling = loadMockData(`behandling-${id}.json`)
+    const behandling = await hentBehandling(String(id))
     const aktiviteter = behandling?.aktiviteter ?? []
 
     const epsAktivitet = aktiviteter.find(
@@ -140,7 +169,7 @@ const handlers = [
                 aktivitetId: epsAktivitet.aktivitetId,
                 vurdertTidspunkt: '2025-01-15T16:50:00.000000',
                 vurdertAvBrukerId: 'A123456',
-                vurdertAvBrukerNavn: 'Siri Saksbehandler',
+                vurdertAvBrukerNavn: 'NØYAKTIG SAKSBEHANDLER',
                 grunnlag: JSON.stringify({
                   oppgittInntekt: '450000',
                   grunnbelop: '118620',
@@ -150,9 +179,9 @@ const handlers = [
                   },
                   epsInformasjon: {
                     fnr: '98765432100',
-                    fornavn: 'Kari',
-                    etternavn: 'Nordmann',
-                    forkortetNavn: 'Nordmann, Kari',
+                    fornavn: 'GLAD',
+                    etternavn: 'DAME',
+                    forkortetNavn: 'DAME, GLAD',
                   },
                   estimertInntektOver2gOgOppgittInntektUnder2g: true,
                   oppgittInntektUnder2g: true,
@@ -172,7 +201,7 @@ const handlers = [
                 aktivitetId: samboerAktivitet.aktivitetId,
                 vurdertTidspunkt: '2025-01-15T16:51:00.000000',
                 vurdertAvBrukerId: 'A123456',
-                vurdertAvBrukerNavn: 'Siri Saksbehandler',
+                vurdertAvBrukerNavn: 'NØYAKTIG SAKSBEHANDLER',
                 grunnlag: JSON.stringify({
                   sokersBostedsadresser: [],
                   samboer: {
@@ -243,12 +272,24 @@ const handlers = [
       const mockData = loadMockData(`aktivitet/${aktivitetId}-vurdering.json`)
       if (mockData) {
         console.log(`📄 Returning vurdering for aktivitet ${aktivitetId}`)
-        return HttpResponse.json(mockData)
+        const { begrunnelse = null, ...vurdering } = mockData
+        return HttpResponse.json({
+          vurdering,
+          vurdertTidspunkt: null,
+          vurdertAvBrukerId: null,
+          vurdertAvBrukerNavn: null,
+          begrunnelse,
+        })
       }
 
-      // Return null for no existing vurdering (not 404, as the API returns null)
-      console.log(`📄 No vurdering for aktivitet ${aktivitetId}, returning null`)
-      return HttpResponse.json(null)
+      console.log(`📄 No vurdering for aktivitet ${aktivitetId}, returning empty vurdering`)
+      return HttpResponse.json({
+        vurdering: null,
+        vurdertTidspunkt: null,
+        vurdertAvBrukerId: null,
+        vurdertAvBrukerNavn: null,
+        begrunnelse: null,
+      })
     },
   ),
 

@@ -14,6 +14,11 @@ pen:
   scope: 'api://dev-fss.pensjon-q2.pensjon-pen-q2/.default'
   url: 'https://pensjon-pen-q2.dev-fss-pub.nais.io'
 
+kodeverk:
+  host: 'kodeverk-api.intern.dev.nav.no'
+  url: 'https://kodeverk-api.intern.dev.nav.no'
+  scope: 'api://dev-gcp.team-rocket.kodeverk-api/.default'
+
 psak:
   sak_url_template: 'https://pensjon-penny-q2.{subdomain}.dev.nav.no/pensjonsoversikt?sakId={sakId}'
   oversikt_url_template: 'https://pensjon-penny-q2.{subdomain}.dev.nav.no/pensjonsoversikt/person/{pid}'
