@@ -87,9 +87,8 @@ export function toOmsorgTilSletting(l: OmsorgLinjeState): OmsorgTilSlettingDTO {
   }
 }
 
-export function byggOmsorgPayload(linjer: OmsorgLinjeState[], fnr: string): OppdaterOpptjeningVurdering {
+export function byggOmsorgPayload(linjer: OmsorgLinjeState[]): OppdaterOpptjeningVurdering {
   return {
-    fnr,
     omsorgTilSletting: linjer.filter(l => l._status === 'deleted').map(toOmsorgTilSletting),
   }
 }

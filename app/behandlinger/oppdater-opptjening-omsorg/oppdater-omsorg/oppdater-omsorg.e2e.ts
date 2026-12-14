@@ -1,5 +1,5 @@
 import { expect, type Page, test } from '@playwright/test'
-import { aktivitetUrl, goto } from '~/test/playwright'
+import { aktivitetUrl, goto, sendInn } from '~/test/playwright'
 
 const OMSORG = 'oppdater-opptjening-omsorg/oppdater-omsorg'
 
@@ -59,20 +59,26 @@ test.describe('oppdater opptjening – omsorg', () => {
     await expect(page.getByText('Ingen endringer', { exact: true })).toBeVisible()
   })
 
-  test('viser feilmeldingen for manglende sak på feltet og i feiloppsummeringen', async ({ page }) => {
+  test('lagrer en sletting uten å velge sak', async ({ page }) => {
     await goto(page, SKJEMA.omsorg)
 
-    const rad = page.getByRole('row').filter({ hasText: 'Omsorg for barn' }).first()
-    await rad.getByRole('button', { name: 'Slett' }).click()
-    await page.getByRole('button', { name: 'Lagre og gå videre' }).click()
+    const main = page.getByRole('main')
+    await expect(main.getByRole('combobox', { name: 'Sak', exact: true })).toHaveCount(0)
 
-    const sakFelt = page.getByRole('combobox', { name: 'Sak' })
-    await expect(sakFelt).toHaveAccessibleDescription('Du må velge en sak før du kan lagre')
-    await expect(page.getByRole('link', { name: 'Du må velge en sak før du kan lagre' })).toHaveAttribute(
-      'href',
-      `#${await sakFelt.getAttribute('id')}`,
-    )
-    await expect(page.getByText('Du må velge en sak før du kan lagre')).toHaveCount(2)
+    const lagre = main.getByRole('button', { name: 'Lagre og gå videre' })
+    await lagre.click()
+    await expect(main.getByText('Ingen endringer er registrert. Gjør minst én endring før du lagrer.')).toBeVisible()
+
+    const rad = main.getByRole('table', { name: 'Omsorg for 01011012345' }).getByRole('row').filter({ hasText: '2010' })
+    await rad.getByRole('button', { name: 'Slett' }).click()
+
+    const { felter, status } = await sendInn(page, lagre)
+
+    expect(status).toBeLessThan(400)
+    expect(felter.has('sakId')).toBe(false)
+    expect(JSON.parse(felter.get('payload') ?? '{}')).toEqual({
+      omsorgTilSletting: [{ ar: 2010, omsorgType: 'OBU6' }],
+    })
   })
 })
 
@@ -96,10 +102,13 @@ test.describe('oppdater opptjening – attestering', () => {
     ).toBeVisible()
   })
 
-  test('viser valgt sak fra vurderingen', async ({ page }) => {
+  test('lenker til behandlingens sak fra toppbaren uten saksvalg i vurderingen', async ({ page }) => {
     await goto(page, ATTESTERING.omsorg)
 
-    await expect(page.getByRole('main').getByRole('combobox', { name: /Sak/ })).toHaveValue('23077283')
+    const behandlingId = Number(new URL(page.url()).pathname.split('/')[2])
+    const sakId = 20000000 + (behandlingId % 1000000)
+    await expect(page.getByRole('link', { name: 'Pensjonsoversikt' })).toHaveAttribute('href', new RegExp(`/${sakId}$`))
+    await expect(page.getByRole('main').getByRole('combobox', { name: 'Sak', exact: true })).toHaveCount(0)
   })
 
   test('krever begrunnelse når attestanten ikke godkjenner', async ({ page }) => {
