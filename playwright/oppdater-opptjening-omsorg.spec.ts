@@ -64,20 +64,27 @@ test.describe('oppdater opptjening – omsorg', () => {
     await expect(page.getByText('Ingen endringer', { exact: true })).toBeVisible()
   })
 
-  test('viser feilmeldingen for manglende sak på feltet og i feiloppsummeringen', async ({ page }) => {
+  test('lagrer en sletting uten å velge sak', async ({ page }) => {
     await goto(page, SKJEMA.omsorg)
 
-    const rad = page.getByRole('row').filter({ hasText: 'Omsorg for barn' }).first()
-    await rad.getByRole('button', { name: 'Slett' }).click()
-    await page.getByRole('button', { name: 'Lagre og gå videre' }).click()
+    const main = page.getByRole('main')
+    await expect(main.getByRole('combobox', { name: 'Sak', exact: true })).toHaveCount(0)
 
-    const sakFelt = page.getByRole('combobox', { name: 'Sak' })
-    await expect(sakFelt).toHaveAccessibleDescription('Du må velge en sak før du kan lagre')
-    await expect(page.getByRole('link', { name: 'Du må velge en sak før du kan lagre' })).toHaveAttribute(
-      'href',
-      `#${await sakFelt.getAttribute('id')}`,
-    )
-    await expect(page.getByText('Du må velge en sak før du kan lagre')).toHaveCount(2)
+    const lagre = main.getByRole('button', { name: 'Lagre og gå videre' })
+    await lagre.click()
+    await expect(main.getByText('Ingen endringer er registrert. Gjør minst én endring før du lagrer.')).toBeVisible()
+
+    const rad = main.getByRole('table', { name: 'Omsorg for 01011012345' }).getByRole('row').filter({ hasText: '2010' })
+    await rad.getByRole('button', { name: 'Slett' }).click()
+
+    const innsending = page.waitForRequest(request => request.method() === 'POST')
+    await lagre.click()
+    const skjema = new URLSearchParams((await innsending).postData() ?? '')
+
+    expect(skjema.has('sakId')).toBe(false)
+    expect(JSON.parse(skjema.get('payload') ?? '{}')).toEqual({
+      omsorgTilSletting: [{ ar: 2010, omsorgType: 'OBU6' }],
+    })
   })
 })
 
@@ -99,10 +106,11 @@ test.describe('oppdater opptjening – attestering', () => {
     await expect(page.getByText('Omsorg for barn under 6 år - eget vedtak (2010) – omsorg for 01011012345')).toBeVisible()
   })
 
-  test('viser valgt sak fra vurderingen', async ({ page }) => {
+  test('lenker til behandlingens sak fra toppbaren uten saksvalg i vurderingen', async ({ page }) => {
     await goto(page, ATTESTERING.omsorg)
 
-    await expect(page.getByRole('main').getByRole('combobox', { name: /Sak/ })).toHaveValue('23077283')
+    await expect(page.getByRole('link', { name: 'Pensjonsoversikt' })).toHaveAttribute('href', /23077283/)
+    await expect(page.getByRole('main').getByRole('combobox', { name: 'Sak', exact: true })).toHaveCount(0)
   })
 
   test('krever begrunnelse når attestanten ikke godkjenner', async ({ page }) => {

@@ -45,7 +45,6 @@ export async function lagreOpptjeningVurdering({ request, behandlingId, aktivite
   const api = createAktivitetApi({ request, behandlingId, aktivitetId })
 
   const formData = await request.formData()
-  const sakIdRaw = formData.get('sakId')
   const payloadRaw = formData.get('payload')
   const begrunnelse = formData.get('begrunnelse')?.toString().trim()
 
@@ -61,26 +60,15 @@ export async function lagreOpptjeningVurdering({ request, behandlingId, aktivite
     return data({ errors: { _form: 'Ugyldig skjemadata' } as ActionErrors }, { status: 400 })
   }
 
-  if (typeof sakIdRaw !== 'string' || sakIdRaw.trim() === '') {
-    return data({ errors: { _form: 'Mangler sakId' } as ActionErrors }, { status: 400 })
-  }
-
-  const sakId = Number(sakIdRaw)
-  if (!Number.isInteger(sakId)) {
-    return data({ errors: { _form: 'Ugyldig sakId' } as ActionErrors }, { status: 400 })
-  }
-
   if (!erVurderingMedSletting(payload)) {
     return data({ errors: { _form: 'Ingen endringer er registrert' } as ActionErrors }, { status: 400 })
   }
 
-  const vurdering: OppdaterOpptjeningVurdering = {
-    ...payload,
-    sakId,
-  }
-
   try {
-    return await api.lagreVurderingOgFortsett({ ...vurdering, ...(begrunnelse ? { begrunnelse } : {}) })
+    return await api.lagreVurderingOgFortsett({
+      omsorgTilSletting: payload.omsorgTilSletting,
+      ...(begrunnelse ? { begrunnelse } : {}),
+    })
   } catch (error) {
     if (isApiError(error)) {
       if (error.data.status === 400) {

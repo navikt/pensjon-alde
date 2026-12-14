@@ -6,7 +6,6 @@ import { OppdaterOmsorg } from './OppdaterOmsorg'
 import type { OppdaterOpptjeningGrunnlag, OppdaterOpptjeningVurdering } from './Opptjening/opptjening.types'
 
 const grunnlag: OppdaterOpptjeningGrunnlag = {
-  saker: [{ sakId: 23077283, sakType: 'ALDER', sakStatus: 'LOPENDE' }],
   opptjeningsGrunnlagDto: {
     fnr: '12345678901',
     omsorgListe: [
@@ -17,8 +16,6 @@ const grunnlag: OppdaterOpptjeningGrunnlag = {
 }
 
 const vurdering: OppdaterOpptjeningVurdering = {
-  sakId: 23077283,
-  fnr: '12345678901',
   omsorgTilSletting: [{ ar: 2010, omsorgType: 'OBU6' }],
 }
 
@@ -43,14 +40,13 @@ function renderReadOnly(grunnlagTilVisning: OppdaterOpptjeningGrunnlag) {
 }
 
 describe('OppdaterOmsorg (attestering og oppsummering)', () => {
-  it('viser skjemaet read-only med slettede linjer, sak og begrunnelse', () => {
+  it('viser skjemaet read-only med slettede linjer og begrunnelse', () => {
     const html = renderReadOnly(grunnlag)
 
     expect(html).toContain('Oppdater omsorg')
     expect(html).toContain('Slettede linjer (1)')
     expect(html).toContain('OBU6 (2010) – omsorg for 01011012345')
     expect(html).toContain('Slettet')
-    expect(html).toContain('23077283 – ALDER (LOPENDE)')
     expect(html).toContain('Registrert på feil forelder')
     expect(html).not.toContain('Lagre og gå videre')
     expect(html).not.toContain('Mangler rolletilgang')

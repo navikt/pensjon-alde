@@ -22,14 +22,7 @@ export type OpptjeningstyperResponse = {
   omsorg: OpptjeningstyperKategori
 }
 
-export type OppdaterPgiSakValg = {
-  sakId: number
-  sakType?: string | null
-  sakStatus?: string | null
-}
-
 export type OppdaterOpptjeningGrunnlag = {
-  saker?: OppdaterPgiSakValg[]
   opptjeningsGrunnlagDto?: {
     fnr: string | null
     omsorgListe?: OmsorgGrunnlagDTO[]
@@ -38,9 +31,7 @@ export type OppdaterOpptjeningGrunnlag = {
 }
 
 export type OppdaterOpptjeningVurdering = {
-  sakId?: number
-  fnr?: string
-  omsorgTilSletting?: OmsorgTilSlettingDTO[]
+  omsorgTilSletting: OmsorgTilSlettingDTO[]
 }
 
 export type VurderingResponse = {
