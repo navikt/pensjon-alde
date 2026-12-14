@@ -1,98 +1,60 @@
 import { InformationSquareIcon } from '@navikt/aksel-icons'
-import { Button, Heading, HStack, InfoCard, InlineMessage, LocalAlert, Page, Select, VStack } from '@navikt/ds-react'
+import { Button, Heading, HStack, InfoCard, InlineMessage, List, LocalAlert, Page, VStack } from '@navikt/ds-react'
 import type { ReactNode } from 'react'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Form } from 'react-router'
 import styles from '~/common.module.css'
 import BegrunnelseField from '~/components/shared/BegrunnelseField'
 import { useIsSubmitting } from '~/hooks/use-is-submitting'
 import { EndringsOppsummering } from './EndringsOppsummering'
-import type {
-  ActionErrors,
-  OppdaterOpptjeningGrunnlag,
-  OppdaterPgiSakValg,
-  OpptjeningstyperResponse,
-} from './opptjening.types'
+import type { ActionErrors, OpptjeningstyperResponse, OpptjeningTypeKode } from './opptjening.types'
 import { type EndringSummary, harEndringer as harEndringerISummary, oversettKoderIMelding } from './opptjening.utils'
 
 interface OpptjeningSkjemaProps {
   tittel: string
-  grunnlag: OppdaterOpptjeningGrunnlag
-  opptjeningstyper: OpptjeningstyperResponse
+  opptjeningstyper: OpptjeningstyperResponse | OpptjeningTypeKode[]
   readOnly: boolean
   errors?: ActionErrors
   endringSummary: EndringSummary
   payload: string
-  sakId?: number
   begrunnelse?: string | null
   avbrytAktivitet?: () => void
-  harKlientFeil?: boolean
   visNotat?: boolean
   children: ReactNode
 }
 
 export function OpptjeningSkjema({
   tittel,
-  grunnlag,
   opptjeningstyper,
   readOnly,
   errors,
   endringSummary,
   payload,
-  sakId,
   begrunnelse,
   avbrytAktivitet,
-  harKlientFeil = false,
   visNotat = false,
   children,
 }: OpptjeningSkjemaProps) {
   const isSubmitting = useIsSubmitting()
 
-  const [selectedSakId, setSelectedSakId] = useState(sakId != null ? String(sakId) : '')
   const [hasAttemptedSubmit, setHasAttemptedSubmit] = useState(false)
+  const [avvisteForsok, setAvvisteForsok] = useState(0)
+  const skjemaFeilRef = useRef<HTMLDivElement>(null)
 
-  const saker: OppdaterPgiSakValg[] =
-    sakId != null && !(grunnlag.saker ?? []).some(sak => sak.sakId === sakId)
-      ? [...(grunnlag.saker ?? []), { sakId }]
-      : (grunnlag.saker ?? [])
+  useEffect(() => {
+    if (avvisteForsok === 0) return
+    skjemaFeilRef.current?.focus()
+  }, [avvisteForsok])
 
-  const manglerSak = !selectedSakId
-  const sakIdFeil =
-    hasAttemptedSubmit && manglerSak
-      ? saker.length > 0
-        ? 'Du må velge en sak før du kan lagre'
-        : 'Ingen saker er tilgjengelige for lagring'
-      : undefined
   const harEndringer = harEndringerISummary(endringSummary)
 
-  const visSakvalg = readOnly ? !manglerSak : saker.length > 0
   const visOppsummering = !readOnly || harEndringer
   const visBegrunnelse = visNotat && (!readOnly || !!begrunnelse)
 
+  const visIngenEndringer = hasAttemptedSubmit && !harEndringer
+
   const innhold = (
     <VStack gap="space-24">
-      {visSakvalg && (
-        <Select
-          label="Sak"
-          name="sakId"
-          size="small"
-          value={selectedSakId}
-          onChange={e => setSelectedSakId(e.target.value)}
-          readOnly={readOnly}
-          error={sakIdFeil}
-          style={{ maxWidth: '20rem' }}
-        >
-          <option value="">Velg sak</option>
-          {saker.map(sak => (
-            <option key={sak.sakId} value={sak.sakId}>
-              {sak.sakId}
-              {sak.sakType ? ` – ${sak.sakType}` : ''}
-              {sak.sakStatus ? ` (${sak.sakStatus})` : ''}
-            </option>
-          ))}
-        </Select>
-      )}
-
       {children}
 
       {visOppsummering && (
@@ -112,33 +74,31 @@ export function OpptjeningSkjema({
         <>
           <input type="hidden" name="payload" value={payload} />
 
-          {hasAttemptedSubmit && !harEndringer && (
-            <InlineMessage status="error">
-              Ingen endringer er registrert. Gjør minst én endring før du lagrer.
-            </InlineMessage>
-          )}
-
           {errors?._server && errors._server.length > 0 && (
             <LocalAlert status="error">
               <LocalAlert.Header>
-                <LocalAlert.Title>Vennligst sjekk følgende feil</LocalAlert.Title>
+                <LocalAlert.Title>Sjekk følgende feil</LocalAlert.Title>
               </LocalAlert.Header>
               <LocalAlert.Content>
-                <VStack gap="space-4">
-                  <ul>
-                    {Array.from(new Set(errors._server)).map(melding => (
-                      <li key={melding}>{oversettKoderIMelding(melding, opptjeningstyper)}</li>
-                    ))}
-                  </ul>
-                </VStack>
+                <List size="small">
+                  {Array.from(new Set(errors._server)).map(melding => (
+                    <List.Item key={melding}>{oversettKoderIMelding(melding, opptjeningstyper)}</List.Item>
+                  ))}
+                </List>
               </LocalAlert.Content>
             </LocalAlert>
           )}
 
-          {sakIdFeil && !visSakvalg && <InlineMessage status="error">{sakIdFeil}</InlineMessage>}
+          {visIngenEndringer && (
+            <VStack ref={skjemaFeilRef} tabIndex={-1}>
+              <InlineMessage status="error">
+                Ingen endringer er registrert. Gjør minst én endring før du lagrer.
+              </InlineMessage>
+            </VStack>
+          )}
 
           <HStack gap="space-8">
-            <Button type="submit" variant="primary" size="small" loading={isSubmitting} disabled={harKlientFeil}>
+            <Button type="submit" variant="primary" size="small" loading={isSubmitting}>
               Lagre og gå videre
             </Button>
             <Button type="button" variant="tertiary" size="small" onClick={avbrytAktivitet} disabled={isSubmitting}>
@@ -173,7 +133,10 @@ export function OpptjeningSkjema({
             method="post"
             onSubmit={e => {
               setHasAttemptedSubmit(true)
-              if (manglerSak || !harEndringer) e.preventDefault()
+              if (!harEndringer) {
+                e.preventDefault()
+                setAvvisteForsok(forsok => forsok + 1)
+              }
             }}
           >
             {innhold}

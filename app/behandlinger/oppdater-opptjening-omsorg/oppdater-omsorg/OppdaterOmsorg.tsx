@@ -43,22 +43,17 @@ export function OppdaterOmsorg({
 
   const endringSummary = useMemo(() => byggOmsorgEndringSummary(linjer, opptjeningstyper), [linjer, opptjeningstyper])
 
-  const payload = useMemo(
-    () => JSON.stringify(byggOmsorgPayload(linjer, grunnlagDto?.fnr ?? '')),
-    [linjer, grunnlagDto],
-  )
+  const payload = useMemo(() => JSON.stringify(byggOmsorgPayload(linjer)), [linjer])
 
   return (
     <OpptjeningSkjema
       tittel="Oppdater omsorg"
-      grunnlag={grunnlag ?? {}}
       opptjeningstyper={opptjeningstyper}
       readOnly={readOnly}
       errors={errors}
       visNotat={visNotat}
       endringSummary={endringSummary}
       payload={payload}
-      sakId={vurdering?.vurdering.sakId}
       begrunnelse={vurdering?.begrunnelse}
       avbrytAktivitet={avbrytAktivitet}
     >

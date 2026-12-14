@@ -78,8 +78,7 @@ describe('byggOmsorgPayload', () => {
     }
     const uendret = tilLinjeState({ ar: 2021, omsorgType: 'OMS_BARN', fnrOmsorgFor: '10987654321' })
 
-    expect(byggOmsorgPayload([slettet, uendret], '12345678901')).toEqual({
-      fnr: '12345678901',
+    expect(byggOmsorgPayload([slettet, uendret])).toEqual({
       omsorgTilSletting: [{ ar: 2020, omsorgType: 'OMS_BARN' }],
     })
   })
