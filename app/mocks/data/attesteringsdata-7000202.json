@@ -8,13 +8,6 @@
       "vurdertAvBrukerNavn": "Siri Saksbehandler",
       "begrunnelse": "Omsorgsopptjeningen er registrert på feil forelder.",
       "grunnlag": {
-        "saker": [
-          {
-            "sakId": 23077283,
-            "sakType": "ALDER",
-            "sakStatus": "LOPENDE"
-          }
-        ],
         "opptjeningsGrunnlagDto": {
           "fnr": "12345678901",
           "omsorgListe": [
@@ -72,8 +65,6 @@
         ]
       },
       "vurdering": {
-        "sakId": 23077283,
-        "fnr": "12345678901",
         "omsorgTilSletting": [
           {
             "ar": 2010,
