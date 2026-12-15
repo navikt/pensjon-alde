@@ -10,6 +10,7 @@ import { Authenticator } from 'remix-auth'
 import { OAuth2Strategy } from 'remix-auth-oauth2'
 import { exchange } from '~/auth/obo.server'
 import { env, isLocalEnv } from '~/utils/env.server'
+import { normalizeRequestUrl } from '~/utils/normalize-request-url'
 
 type User = {
   accessToken: string
@@ -86,16 +87,17 @@ if (isLocalEnv) {
  * Applikasjonen benytter On-Behalf-Of (OBO)-flow for å utveksle brukerens access token
  * med et nytt token til bruk mot underliggende API-er.
  */
-export async function requireAccessToken(request: Request) {
+export async function requireAccessToken(request: Request, scope: string = env.penScope) {
   function redirectUrl(request: Request) {
-    const searchParams = new URLSearchParams([['returnTo', new URL(request.url).pathname]])
+    // request.url kan være en single fetch-request (`.data`) ved klientnavigasjon
+    const searchParams = new URLSearchParams([['returnTo', normalizeRequestUrl(request.url).pathname]])
     return `/auth/microsoft?${searchParams}`
   }
 
   const authorization = request.headers.get('authorization')
 
   if (authorization?.toLowerCase().startsWith('bearer')) {
-    const tokenResponse = await exchange(authorization?.substring('bearer '.length), env.penScope)
+    const tokenResponse = await exchange(authorization?.substring('bearer '.length), scope)
     return tokenResponse.access_token
   } else if (isLocalEnv) {
     // biome-ignore lint/style/noNonNullAssertion: Skal være satt før man kommer hit
@@ -110,7 +112,7 @@ export async function requireAccessToken(request: Request) {
         throw redirect(redirectUrl(request))
       }
 
-      const tokenResponse = await exchange(user.accessToken, env.penScope)
+      const tokenResponse = await exchange(user.accessToken, scope)
       return tokenResponse.access_token
     }
   } else {

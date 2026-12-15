@@ -1,0 +1,40 @@
+{
+  "betydninger": {
+    "GYLD": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "Gyldig",
+            "tekst": "Gyldig"
+          }
+        }
+      }
+    ],
+    "UAVK": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "Uavklart",
+            "tekst": "Uavklart"
+          }
+        }
+      }
+    ],
+    "AVST": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "Avvist",
+            "tekst": "Avvist"
+          }
+        }
+      }
+    ]
+  }
+}

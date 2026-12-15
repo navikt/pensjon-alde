@@ -9,7 +9,7 @@ test.describe('alderspensjon-soknad › vurder-samboer', () => {
     const main = page.getByRole('main')
 
     await expect(main.getByRole('heading', { level: 1, name: 'Vurder samboer' })).toBeVisible()
-    await expect(main).toContainText('HANSEN, Kari')
+    await expect(main).toContainText('DAME, GLAD')
     await expect(main.getByRole('heading', { name: 'Samboers bostedsadresser' })).toBeVisible()
     await expect(main.getByRole('radiogroup', { name: 'Vurder samboerskap' })).toBeVisible()
   })

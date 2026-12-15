@@ -1,0 +1,3172 @@
+{
+  "betydninger": {
+    "ABW": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "ARUBA",
+            "tekst": "ARUBA"
+          }
+        }
+      }
+    ],
+    "AFG": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "AFGHANISTAN",
+            "tekst": "AFGHANISTAN"
+          }
+        }
+      }
+    ],
+    "AGO": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "ANGOLA",
+            "tekst": "ANGOLA"
+          }
+        }
+      }
+    ],
+    "AIA": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "ANGUILLA",
+            "tekst": "ANGUILLA"
+          }
+        }
+      }
+    ],
+    "ALA": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "ÅLAND",
+            "tekst": "ÅLAND"
+          }
+        }
+      }
+    ],
+    "ALB": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "ALBANIA",
+            "tekst": "ALBANIA"
+          }
+        }
+      }
+    ],
+    "AND": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "ANDORRA",
+            "tekst": "ANDORRA"
+          }
+        }
+      }
+    ],
+    "ANT": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "DE NEDERLANDSKE ANTILLENE",
+            "tekst": "DE NEDERLANDSKE ANTILLENE"
+          }
+        }
+      }
+    ],
+    "ARE": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "DE FORENTE ARABISKE EMIRATER",
+            "tekst": "DE FORENTE ARABISKE EMIRATER"
+          }
+        }
+      }
+    ],
+    "ARG": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "ARGENTINA",
+            "tekst": "ARGENTINA"
+          }
+        }
+      }
+    ],
+    "ARM": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "ARMENIA",
+            "tekst": "ARMENIA"
+          }
+        }
+      }
+    ],
+    "ASM": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "AM. SAMOA",
+            "tekst": "AM. SAMOA"
+          }
+        }
+      }
+    ],
+    "ATA": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "ANTARKTIS",
+            "tekst": "ANTARKTIS"
+          }
+        }
+      }
+    ],
+    "ATF": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "DE FRANSKE TERRITORIENE I SØR",
+            "tekst": "DE FRANSKE TERRITORIENE I SØR"
+          }
+        }
+      }
+    ],
+    "ATG": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "ANTIGUA OG BARBUDA",
+            "tekst": "ANTIGUA OG BARBUDA"
+          }
+        }
+      }
+    ],
+    "AUS": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "AUSTRALIA",
+            "tekst": "AUSTRALIA"
+          }
+        }
+      }
+    ],
+    "AUT": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "ØSTERRIKE",
+            "tekst": "ØSTERRIKE"
+          }
+        }
+      }
+    ],
+    "AZE": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "ASERBAJDSJAN",
+            "tekst": "ASERBAJDSJAN"
+          }
+        }
+      }
+    ],
+    "BDI": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "BURUNDI",
+            "tekst": "BURUNDI"
+          }
+        }
+      }
+    ],
+    "BEL": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "BELGIA",
+            "tekst": "BELGIA"
+          }
+        }
+      }
+    ],
+    "BEN": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "BENIN",
+            "tekst": "BENIN"
+          }
+        }
+      }
+    ],
+    "BES": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "BONAIRE, SINT EUSTATIUS OG SABA",
+            "tekst": "BONAIRE, SINT EUSTATIUS OG SABA"
+          }
+        }
+      }
+    ],
+    "BFA": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "BURKINA FASO",
+            "tekst": "BURKINA FASO"
+          }
+        }
+      }
+    ],
+    "BGD": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "BANGLADESH",
+            "tekst": "BANGLADESH"
+          }
+        }
+      }
+    ],
+    "BGR": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "BULGARIA",
+            "tekst": "BULGARIA"
+          }
+        }
+      }
+    ],
+    "BHR": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "BAHRAIN",
+            "tekst": "BAHRAIN"
+          }
+        }
+      }
+    ],
+    "BHS": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "BAHAMAS",
+            "tekst": "BAHAMAS"
+          }
+        }
+      }
+    ],
+    "BIH": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "BOSNIA-HERCEGOVINA",
+            "tekst": "BOSNIA-HERCEGOVINA"
+          }
+        }
+      }
+    ],
+    "BLM": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "SAINT BARTHELEMY",
+            "tekst": "SAINT BARTHELEMY"
+          }
+        }
+      }
+    ],
+    "BLR": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "BELARUS",
+            "tekst": "BELARUS"
+          }
+        }
+      }
+    ],
+    "BLZ": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "BELIZE",
+            "tekst": "BELIZE"
+          }
+        }
+      }
+    ],
+    "BMU": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "BERMUDA",
+            "tekst": "BERMUDA"
+          }
+        }
+      }
+    ],
+    "BOL": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "BOLIVIA",
+            "tekst": "BOLIVIA"
+          }
+        }
+      }
+    ],
+    "BRA": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "BRASIL",
+            "tekst": "BRASIL"
+          }
+        }
+      }
+    ],
+    "BRB": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "BARBADOS",
+            "tekst": "BARBADOS"
+          }
+        }
+      }
+    ],
+    "BRN": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "BRUNEI",
+            "tekst": "BRUNEI"
+          }
+        }
+      }
+    ],
+    "BTN": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "BHUTAN",
+            "tekst": "BHUTAN"
+          }
+        }
+      }
+    ],
+    "BVT": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "BOUVETØYA",
+            "tekst": "BOUVETØYA"
+          }
+        }
+      }
+    ],
+    "BWA": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "BOTSWANA",
+            "tekst": "BOTSWANA"
+          }
+        }
+      }
+    ],
+    "CAF": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "DEN SENTRALAFRIKANSKE REPUBLIKK",
+            "tekst": "DEN SENTRALAFRIKANSKE REPUBLIKK"
+          }
+        }
+      }
+    ],
+    "CAN": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "CANADA",
+            "tekst": "CANADA"
+          }
+        }
+      }
+    ],
+    "CCK": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "KOKOSØYENE (KEELINGØYENE)",
+            "tekst": "KOKOSØYENE (KEELINGØYENE)"
+          }
+        }
+      }
+    ],
+    "CHE": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "SVEITS",
+            "tekst": "SVEITS"
+          }
+        }
+      }
+    ],
+    "CHL": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "CHILE",
+            "tekst": "CHILE"
+          }
+        }
+      }
+    ],
+    "CHN": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "KINA",
+            "tekst": "KINA"
+          }
+        }
+      }
+    ],
+    "CIV": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "ELFENBENSKYSTEN",
+            "tekst": "ELFENBENSKYSTEN"
+          }
+        }
+      }
+    ],
+    "CMR": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "KAMERUN",
+            "tekst": "KAMERUN"
+          }
+        }
+      }
+    ],
+    "COD": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "KONGO",
+            "tekst": "KONGO"
+          }
+        }
+      }
+    ],
+    "COG": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "KONGO-BRAZZAVILLE",
+            "tekst": "KONGO-BRAZZAVILLE"
+          }
+        }
+      }
+    ],
+    "COK": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "COOKØYENE",
+            "tekst": "COOKØYENE"
+          }
+        }
+      }
+    ],
+    "COL": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "COLOMBIA",
+            "tekst": "COLOMBIA"
+          }
+        }
+      }
+    ],
+    "COM": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "KOMORENE",
+            "tekst": "KOMORENE"
+          }
+        }
+      }
+    ],
+    "CPV": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "KAPP VERDE",
+            "tekst": "KAPP VERDE"
+          }
+        }
+      }
+    ],
+    "CRI": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "COSTA RICA",
+            "tekst": "COSTA RICA"
+          }
+        }
+      }
+    ],
+    "CSK": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "TSJEKKOSLOVAKIA",
+            "tekst": "TSJEKKOSLOVAKIA"
+          }
+        }
+      }
+    ],
+    "CUB": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "CUBA",
+            "tekst": "CUBA"
+          }
+        }
+      }
+    ],
+    "CUW": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "CURACAO",
+            "tekst": "CURACAO"
+          }
+        }
+      }
+    ],
+    "CXR": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "CHRISTMASØYA",
+            "tekst": "CHRISTMASØYA"
+          }
+        }
+      }
+    ],
+    "CYM": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "CAYMANØYENE",
+            "tekst": "CAYMANØYENE"
+          }
+        }
+      }
+    ],
+    "CYP": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "KYPROS",
+            "tekst": "KYPROS"
+          }
+        }
+      }
+    ],
+    "CZE": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "TSJEKKIA",
+            "tekst": "TSJEKKIA"
+          }
+        }
+      }
+    ],
+    "DDR": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "TYSKLAND (ØST)",
+            "tekst": "TYSKLAND (ØST)"
+          }
+        }
+      }
+    ],
+    "DEU": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "TYSKLAND",
+            "tekst": "TYSKLAND"
+          }
+        }
+      }
+    ],
+    "DJI": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "DJIBOUTI",
+            "tekst": "DJIBOUTI"
+          }
+        }
+      }
+    ],
+    "DMA": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "DOMINICA",
+            "tekst": "DOMINICA"
+          }
+        }
+      }
+    ],
+    "DNK": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "DANMARK",
+            "tekst": "DANMARK"
+          }
+        }
+      }
+    ],
+    "DOM": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "DEN DOMINIKANSKE REPUBLIKK",
+            "tekst": "DEN DOMINIKANSKE REPUBLIKK"
+          }
+        }
+      }
+    ],
+    "DZA": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "ALGERIE",
+            "tekst": "ALGERIE"
+          }
+        }
+      }
+    ],
+    "ECU": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "ECUADOR",
+            "tekst": "ECUADOR"
+          }
+        }
+      }
+    ],
+    "EGY": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "EGYPT",
+            "tekst": "EGYPT"
+          }
+        }
+      }
+    ],
+    "ERI": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "ERITREA",
+            "tekst": "ERITREA"
+          }
+        }
+      }
+    ],
+    "ESH": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "VEST-SAHARA",
+            "tekst": "VEST-SAHARA"
+          }
+        }
+      }
+    ],
+    "ESP": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "SPANIA",
+            "tekst": "SPANIA"
+          }
+        }
+      }
+    ],
+    "EST": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "ESTLAND",
+            "tekst": "ESTLAND"
+          }
+        }
+      }
+    ],
+    "ETH": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "ETIOPIA",
+            "tekst": "ETIOPIA"
+          }
+        }
+      }
+    ],
+    "FIN": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "FINLAND",
+            "tekst": "FINLAND"
+          }
+        }
+      }
+    ],
+    "FJI": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "FIJI",
+            "tekst": "FIJI"
+          }
+        }
+      }
+    ],
+    "FLK": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "FALKLANDSØYENE",
+            "tekst": "FALKLANDSØYENE"
+          }
+        }
+      }
+    ],
+    "FRA": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "FRANKRIKE",
+            "tekst": "FRANKRIKE"
+          }
+        }
+      }
+    ],
+    "FRO": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "FÆRØYENE",
+            "tekst": "FÆRØYENE"
+          }
+        }
+      }
+    ],
+    "FSM": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "MIKRONESIAFØDERASJONEN",
+            "tekst": "MIKRONESIAFØDERASJONEN"
+          }
+        }
+      }
+    ],
+    "GAB": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "GABON",
+            "tekst": "GABON"
+          }
+        }
+      }
+    ],
+    "GBR": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "STORBRITANNIA",
+            "tekst": "STORBRITANNIA"
+          }
+        }
+      }
+    ],
+    "GEO": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "GEORGIA",
+            "tekst": "GEORGIA"
+          }
+        }
+      }
+    ],
+    "GGY": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "GUERNSEY",
+            "tekst": "GUERNSEY"
+          }
+        }
+      }
+    ],
+    "GHA": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "GHANA",
+            "tekst": "GHANA"
+          }
+        }
+      }
+    ],
+    "GIB": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "GIBRALTAR",
+            "tekst": "GIBRALTAR"
+          }
+        }
+      }
+    ],
+    "GIN": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "GUINEA",
+            "tekst": "GUINEA"
+          }
+        }
+      }
+    ],
+    "GLP": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "GUADELOUPE",
+            "tekst": "GUADELOUPE"
+          }
+        }
+      }
+    ],
+    "GMB": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "GAMBIA",
+            "tekst": "GAMBIA"
+          }
+        }
+      }
+    ],
+    "GNB": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "GUINEA-BISSAU",
+            "tekst": "GUINEA-BISSAU"
+          }
+        }
+      }
+    ],
+    "GNQ": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "EKVATORIAL-GUINEA",
+            "tekst": "EKVATORIAL-GUINEA"
+          }
+        }
+      }
+    ],
+    "GRC": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "HELLAS",
+            "tekst": "HELLAS"
+          }
+        }
+      }
+    ],
+    "GRD": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "GRENADA",
+            "tekst": "GRENADA"
+          }
+        }
+      }
+    ],
+    "GRL": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "GRØNLAND",
+            "tekst": "GRØNLAND"
+          }
+        }
+      }
+    ],
+    "GTM": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "GUATEMALA",
+            "tekst": "GUATEMALA"
+          }
+        }
+      }
+    ],
+    "GUF": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "FRANSK GUYANA",
+            "tekst": "FRANSK GUYANA"
+          }
+        }
+      }
+    ],
+    "GUM": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "GUAM",
+            "tekst": "GUAM"
+          }
+        }
+      }
+    ],
+    "GUY": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "GUYANA",
+            "tekst": "GUYANA"
+          }
+        }
+      }
+    ],
+    "HKG": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "HONGKONG",
+            "tekst": "HONGKONG"
+          }
+        }
+      }
+    ],
+    "HMD": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "HEARD- OG MCDONALDØYENE",
+            "tekst": "HEARD- OG MCDONALDØYENE"
+          }
+        }
+      }
+    ],
+    "HND": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "HONDURAS",
+            "tekst": "HONDURAS"
+          }
+        }
+      }
+    ],
+    "HRV": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "KROATIA",
+            "tekst": "KROATIA"
+          }
+        }
+      }
+    ],
+    "HTI": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "HAITI",
+            "tekst": "HAITI"
+          }
+        }
+      }
+    ],
+    "HUN": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "UNGARN",
+            "tekst": "UNGARN"
+          }
+        }
+      }
+    ],
+    "IDN": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "INDONESIA",
+            "tekst": "INDONESIA"
+          }
+        }
+      }
+    ],
+    "IMN": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "ISLE OF MAN",
+            "tekst": "ISLE OF MAN"
+          }
+        }
+      }
+    ],
+    "IND": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "INDIA",
+            "tekst": "INDIA"
+          }
+        }
+      }
+    ],
+    "IOT": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "DET BRITISKE TERRITORIET I INDIAHAVET",
+            "tekst": "DET BRITISKE TERRITORIET I INDIAHAVET"
+          }
+        }
+      }
+    ],
+    "IRL": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "IRLAND",
+            "tekst": "IRLAND"
+          }
+        }
+      }
+    ],
+    "IRN": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "IRAN",
+            "tekst": "IRAN"
+          }
+        }
+      }
+    ],
+    "IRQ": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "IRAK",
+            "tekst": "IRAK"
+          }
+        }
+      }
+    ],
+    "ISL": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "ISLAND",
+            "tekst": "ISLAND"
+          }
+        }
+      }
+    ],
+    "ISR": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "ISRAEL",
+            "tekst": "ISRAEL"
+          }
+        }
+      }
+    ],
+    "ITA": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "ITALIA",
+            "tekst": "ITALIA"
+          }
+        }
+      }
+    ],
+    "JAM": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "JAMAICA",
+            "tekst": "JAMAICA"
+          }
+        }
+      }
+    ],
+    "JEY": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "JERSEY",
+            "tekst": "JERSEY"
+          }
+        }
+      }
+    ],
+    "JOR": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "JORDAN",
+            "tekst": "JORDAN"
+          }
+        }
+      }
+    ],
+    "JPN": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "JAPAN",
+            "tekst": "JAPAN"
+          }
+        }
+      }
+    ],
+    "KAZ": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "KASAKHSTAN",
+            "tekst": "KASAKHSTAN"
+          }
+        }
+      }
+    ],
+    "KEN": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "KENYA",
+            "tekst": "KENYA"
+          }
+        }
+      }
+    ],
+    "KGZ": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "KIRGISISTAN",
+            "tekst": "KIRGISISTAN"
+          }
+        }
+      }
+    ],
+    "KHM": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "KAMBODSJA",
+            "tekst": "KAMBODSJA"
+          }
+        }
+      }
+    ],
+    "KIR": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "KIRIBATI",
+            "tekst": "KIRIBATI"
+          }
+        }
+      }
+    ],
+    "KNA": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "SAINT KITTS OG NEVIS",
+            "tekst": "SAINT KITTS OG NEVIS"
+          }
+        }
+      }
+    ],
+    "KOR": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "SØR-KOREA",
+            "tekst": "SØR-KOREA"
+          }
+        }
+      }
+    ],
+    "KWT": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "KUWAIT",
+            "tekst": "KUWAIT"
+          }
+        }
+      }
+    ],
+    "LAO": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "LAOS",
+            "tekst": "LAOS"
+          }
+        }
+      }
+    ],
+    "LBN": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "LIBANON",
+            "tekst": "LIBANON"
+          }
+        }
+      }
+    ],
+    "LBR": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "LIBERIA",
+            "tekst": "LIBERIA"
+          }
+        }
+      }
+    ],
+    "LBY": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "LIBYA",
+            "tekst": "LIBYA"
+          }
+        }
+      }
+    ],
+    "LCA": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "SAINT LUCIA",
+            "tekst": "SAINT LUCIA"
+          }
+        }
+      }
+    ],
+    "LIE": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "LIECHTENSTEIN",
+            "tekst": "LIECHTENSTEIN"
+          }
+        }
+      }
+    ],
+    "LKA": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "SRI LANKA",
+            "tekst": "SRI LANKA"
+          }
+        }
+      }
+    ],
+    "LSO": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "LESOTHO",
+            "tekst": "LESOTHO"
+          }
+        }
+      }
+    ],
+    "LTU": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "LITAUEN",
+            "tekst": "LITAUEN"
+          }
+        }
+      }
+    ],
+    "LUX": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "LUXEMBOURG",
+            "tekst": "LUXEMBOURG"
+          }
+        }
+      }
+    ],
+    "LVA": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "LATVIA",
+            "tekst": "LATVIA"
+          }
+        }
+      }
+    ],
+    "MAC": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "MACAO",
+            "tekst": "MACAO"
+          }
+        }
+      }
+    ],
+    "MAF": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "SAINT MARTIN",
+            "tekst": "SAINT MARTIN"
+          }
+        }
+      }
+    ],
+    "MAR": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "MAROKKO",
+            "tekst": "MAROKKO"
+          }
+        }
+      }
+    ],
+    "MCO": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "MONACO",
+            "tekst": "MONACO"
+          }
+        }
+      }
+    ],
+    "MDA": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "MOLDOVA",
+            "tekst": "MOLDOVA"
+          }
+        }
+      }
+    ],
+    "MDG": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "MADAGASKAR",
+            "tekst": "MADAGASKAR"
+          }
+        }
+      }
+    ],
+    "MDV": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "MALDIVENE",
+            "tekst": "MALDIVENE"
+          }
+        }
+      }
+    ],
+    "MEX": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "MEXICO",
+            "tekst": "MEXICO"
+          }
+        }
+      }
+    ],
+    "MHL": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "MARSHALLØYENE",
+            "tekst": "MARSHALLØYENE"
+          }
+        }
+      }
+    ],
+    "MKD": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "NORD-MAKEDONIA",
+            "tekst": "NORD-MAKEDONIA"
+          }
+        }
+      }
+    ],
+    "MLI": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "MALI",
+            "tekst": "MALI"
+          }
+        }
+      }
+    ],
+    "MLT": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "MALTA",
+            "tekst": "MALTA"
+          }
+        }
+      }
+    ],
+    "MMR": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "MYANMAR (BURMA)",
+            "tekst": "MYANMAR (BURMA)"
+          }
+        }
+      }
+    ],
+    "MNE": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "MONTENEGRO",
+            "tekst": "MONTENEGRO"
+          }
+        }
+      }
+    ],
+    "MNG": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "MONGOLIA",
+            "tekst": "MONGOLIA"
+          }
+        }
+      }
+    ],
+    "MNP": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "NORD-MARIANENE",
+            "tekst": "NORD-MARIANENE"
+          }
+        }
+      }
+    ],
+    "MOZ": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "MOSAMBIK",
+            "tekst": "MOSAMBIK"
+          }
+        }
+      }
+    ],
+    "MRT": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "MAURITANIA",
+            "tekst": "MAURITANIA"
+          }
+        }
+      }
+    ],
+    "MSR": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "MONTSERRAT",
+            "tekst": "MONTSERRAT"
+          }
+        }
+      }
+    ],
+    "MTQ": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "MARTINIQUE",
+            "tekst": "MARTINIQUE"
+          }
+        }
+      }
+    ],
+    "MUS": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "MAURITIUS",
+            "tekst": "MAURITIUS"
+          }
+        }
+      }
+    ],
+    "MWI": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "MALAWI",
+            "tekst": "MALAWI"
+          }
+        }
+      }
+    ],
+    "MYS": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "MALAYSIA",
+            "tekst": "MALAYSIA"
+          }
+        }
+      }
+    ],
+    "MYT": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "MAYOTTE",
+            "tekst": "MAYOTTE"
+          }
+        }
+      }
+    ],
+    "NAM": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "NAMIBIA",
+            "tekst": "NAMIBIA"
+          }
+        }
+      }
+    ],
+    "NCL": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "NY-CALEDONIA",
+            "tekst": "NY-CALEDONIA"
+          }
+        }
+      }
+    ],
+    "NER": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "NIGER",
+            "tekst": "NIGER"
+          }
+        }
+      }
+    ],
+    "NFK": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "NORFOLKØYA",
+            "tekst": "NORFOLKØYA"
+          }
+        }
+      }
+    ],
+    "NGA": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "NIGERIA",
+            "tekst": "NIGERIA"
+          }
+        }
+      }
+    ],
+    "NIC": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "NICARAGUA",
+            "tekst": "NICARAGUA"
+          }
+        }
+      }
+    ],
+    "NIU": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "NIUE",
+            "tekst": "NIUE"
+          }
+        }
+      }
+    ],
+    "NLD": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "NEDERLAND",
+            "tekst": "NEDERLAND"
+          }
+        }
+      }
+    ],
+    "NOR": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "NORGE",
+            "tekst": "NORGE"
+          }
+        }
+      }
+    ],
+    "NPL": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "NEPAL",
+            "tekst": "NEPAL"
+          }
+        }
+      }
+    ],
+    "NRU": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "NAURU",
+            "tekst": "NAURU"
+          }
+        }
+      }
+    ],
+    "NZL": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "NEW ZEALAND",
+            "tekst": "NEW ZEALAND"
+          }
+        }
+      }
+    ],
+    "OMN": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "OMAN",
+            "tekst": "OMAN"
+          }
+        }
+      }
+    ],
+    "PAK": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "PAKISTAN",
+            "tekst": "PAKISTAN"
+          }
+        }
+      }
+    ],
+    "PAN": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "PANAMA",
+            "tekst": "PANAMA"
+          }
+        }
+      }
+    ],
+    "PCN": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "PITCAIRN",
+            "tekst": "PITCAIRN"
+          }
+        }
+      }
+    ],
+    "PER": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "PERU",
+            "tekst": "PERU"
+          }
+        }
+      }
+    ],
+    "PHL": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "FILIPPINENE",
+            "tekst": "FILIPPINENE"
+          }
+        }
+      }
+    ],
+    "PLW": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "PALAU",
+            "tekst": "PALAU"
+          }
+        }
+      }
+    ],
+    "PNG": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "PAPUA NY-GUINEA",
+            "tekst": "PAPUA NY-GUINEA"
+          }
+        }
+      }
+    ],
+    "POL": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "POLEN",
+            "tekst": "POLEN"
+          }
+        }
+      }
+    ],
+    "PRI": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "PUERTO RICO",
+            "tekst": "PUERTO RICO"
+          }
+        }
+      }
+    ],
+    "PRK": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "NORD-KOREA",
+            "tekst": "NORD-KOREA"
+          }
+        }
+      }
+    ],
+    "PRT": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "PORTUGAL",
+            "tekst": "PORTUGAL"
+          }
+        }
+      }
+    ],
+    "PRY": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "PARAGUAY",
+            "tekst": "PARAGUAY"
+          }
+        }
+      }
+    ],
+    "PSE": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "PALESTINA",
+            "tekst": "PALESTINA"
+          }
+        }
+      }
+    ],
+    "PYF": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "FRANSK POLYNESIA",
+            "tekst": "FRANSK POLYNESIA"
+          }
+        }
+      }
+    ],
+    "P_349": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "SPANSKE OMR. AFRIKA",
+            "tekst": "SPANSKE OMR. AFRIKA"
+          }
+        }
+      }
+    ],
+    "P_546": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "SIKKIM",
+            "tekst": "SIKKIM"
+          }
+        }
+      }
+    ],
+    "P_556": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "YEMEN",
+            "tekst": "YEMEN"
+          }
+        }
+      }
+    ],
+    "P_669": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "PANAMAKANALSONEN",
+            "tekst": "PANAMAKANALSONEN"
+          }
+        }
+      }
+    ],
+    "QAT": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "QATAR",
+            "tekst": "QATAR"
+          }
+        }
+      }
+    ],
+    "QEB": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "QUEBEC",
+            "tekst": "QUEBEC"
+          }
+        }
+      }
+    ],
+    "REU": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "REUNION",
+            "tekst": "REUNION"
+          }
+        }
+      }
+    ],
+    "ROU": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "ROMANIA",
+            "tekst": "ROMANIA"
+          }
+        }
+      }
+    ],
+    "RUS": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "RUSSLAND",
+            "tekst": "RUSSLAND"
+          }
+        }
+      }
+    ],
+    "RWA": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "RWANDA",
+            "tekst": "RWANDA"
+          }
+        }
+      }
+    ],
+    "SAU": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "SAUDI-ARABIA",
+            "tekst": "SAUDI-ARABIA"
+          }
+        }
+      }
+    ],
+    "SCG": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "SERBIA OG MONTENEGRO",
+            "tekst": "SERBIA OG MONTENEGRO"
+          }
+        }
+      }
+    ],
+    "SDN": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "SUDAN",
+            "tekst": "SUDAN"
+          }
+        }
+      }
+    ],
+    "SEN": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "SENEGAL",
+            "tekst": "SENEGAL"
+          }
+        }
+      }
+    ],
+    "SGP": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "SINGAPORE",
+            "tekst": "SINGAPORE"
+          }
+        }
+      }
+    ],
+    "SGS": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "SØR-GEORGIA OG SØR-SANDWICHØYENE",
+            "tekst": "SØR-GEORGIA OG SØR-SANDWICHØYENE"
+          }
+        }
+      }
+    ],
+    "SHN": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "SANKT HELENA, ASCENSION OG TRISTAN DA CUNHA",
+            "tekst": "SANKT HELENA, ASCENSION OG TRISTAN DA CUNHA"
+          }
+        }
+      }
+    ],
+    "SJM": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "SVALBARD OG JAN MAYEN",
+            "tekst": "SVALBARD OG JAN MAYEN"
+          }
+        }
+      }
+    ],
+    "SLB": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "SALOMONØYENE",
+            "tekst": "SALOMONØYENE"
+          }
+        }
+      }
+    ],
+    "SLE": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "SIERRA LEONE",
+            "tekst": "SIERRA LEONE"
+          }
+        }
+      }
+    ],
+    "SLV": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "EL SALVADOR",
+            "tekst": "EL SALVADOR"
+          }
+        }
+      }
+    ],
+    "SMR": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "SAN MARINO",
+            "tekst": "SAN MARINO"
+          }
+        }
+      }
+    ],
+    "SOM": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "SOMALIA",
+            "tekst": "SOMALIA"
+          }
+        }
+      }
+    ],
+    "SPM": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "SAINT-PIERRE OG MIQUELON",
+            "tekst": "SAINT-PIERRE OG MIQUELON"
+          }
+        }
+      }
+    ],
+    "SRB": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "SERBIA",
+            "tekst": "SERBIA"
+          }
+        }
+      }
+    ],
+    "SSD": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "SØR-SUDAN",
+            "tekst": "SØR-SUDAN"
+          }
+        }
+      }
+    ],
+    "STP": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "SAO TOME OG PRINCIPE",
+            "tekst": "SAO TOME OG PRINCIPE"
+          }
+        }
+      }
+    ],
+    "SUN": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "SOVJETUNIONEN",
+            "tekst": "SOVJETUNIONEN"
+          }
+        }
+      }
+    ],
+    "SUR": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "SURINAME",
+            "tekst": "SURINAME"
+          }
+        }
+      }
+    ],
+    "SVK": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "SLOVAKIA",
+            "tekst": "SLOVAKIA"
+          }
+        }
+      }
+    ],
+    "SVN": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "SLOVENIA",
+            "tekst": "SLOVENIA"
+          }
+        }
+      }
+    ],
+    "SWE": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "SVERIGE",
+            "tekst": "SVERIGE"
+          }
+        }
+      }
+    ],
+    "SWZ": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "ESWATINI",
+            "tekst": "ESWATINI"
+          }
+        }
+      }
+    ],
+    "SXM": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "SINT MAARTEN",
+            "tekst": "SINT MAARTEN"
+          }
+        }
+      }
+    ],
+    "SYC": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "SEYCHELLENE",
+            "tekst": "SEYCHELLENE"
+          }
+        }
+      }
+    ],
+    "SYR": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "SYRIA",
+            "tekst": "SYRIA"
+          }
+        }
+      }
+    ],
+    "TCA": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "TURKS- OG CAICOSØYENE",
+            "tekst": "TURKS- OG CAICOSØYENE"
+          }
+        }
+      }
+    ],
+    "TCD": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "TCHAD",
+            "tekst": "TCHAD"
+          }
+        }
+      }
+    ],
+    "TGO": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "TOGO",
+            "tekst": "TOGO"
+          }
+        }
+      }
+    ],
+    "THA": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "THAILAND",
+            "tekst": "THAILAND"
+          }
+        }
+      }
+    ],
+    "TJK": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "TADSJIKISTAN",
+            "tekst": "TADSJIKISTAN"
+          }
+        }
+      }
+    ],
+    "TKL": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "TOKELAU",
+            "tekst": "TOKELAU"
+          }
+        }
+      }
+    ],
+    "TKM": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "TURKMENISTAN",
+            "tekst": "TURKMENISTAN"
+          }
+        }
+      }
+    ],
+    "TLS": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "ØST-TIMOR",
+            "tekst": "ØST-TIMOR"
+          }
+        }
+      }
+    ],
+    "TON": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "TONGA",
+            "tekst": "TONGA"
+          }
+        }
+      }
+    ],
+    "TTO": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "TRINIDAD OG TOBAGO",
+            "tekst": "TRINIDAD OG TOBAGO"
+          }
+        }
+      }
+    ],
+    "TUN": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "TUNISIA",
+            "tekst": "TUNISIA"
+          }
+        }
+      }
+    ],
+    "TUR": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "TYRKIA",
+            "tekst": "TYRKIA"
+          }
+        }
+      }
+    ],
+    "TUV": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "TUVALU",
+            "tekst": "TUVALU"
+          }
+        }
+      }
+    ],
+    "TWN": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "TAIWAN",
+            "tekst": "TAIWAN"
+          }
+        }
+      }
+    ],
+    "TZA": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "TANZANIA",
+            "tekst": "TANZANIA"
+          }
+        }
+      }
+    ],
+    "UGA": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "UGANDA",
+            "tekst": "UGANDA"
+          }
+        }
+      }
+    ],
+    "UKR": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "UKRAINA",
+            "tekst": "UKRAINA"
+          }
+        }
+      }
+    ],
+    "UMI": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "USAS YTRE SMÅØYER",
+            "tekst": "USAS YTRE SMÅØYER"
+          }
+        }
+      }
+    ],
+    "URY": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "URUGUAY",
+            "tekst": "URUGUAY"
+          }
+        }
+      }
+    ],
+    "USA": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "USA",
+            "tekst": "USA"
+          }
+        }
+      }
+    ],
+    "UZB": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "USBEKISTAN",
+            "tekst": "USBEKISTAN"
+          }
+        }
+      }
+    ],
+    "VAT": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "VATIKANSTATEN",
+            "tekst": "VATIKANSTATEN"
+          }
+        }
+      }
+    ],
+    "VCT": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "SAINT VINCENT OG GRENADINENE",
+            "tekst": "SAINT VINCENT OG GRENADINENE"
+          }
+        }
+      }
+    ],
+    "VEN": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "VENEZUELA",
+            "tekst": "VENEZUELA"
+          }
+        }
+      }
+    ],
+    "VGB": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "DE BRITISKE JOMFRUØYER",
+            "tekst": "DE BRITISKE JOMFRUØYER"
+          }
+        }
+      }
+    ],
+    "VIR": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "DE AMERIKANSKE JOMFRUØYER",
+            "tekst": "DE AMERIKANSKE JOMFRUØYER"
+          }
+        }
+      }
+    ],
+    "VNM": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "VIETNAM",
+            "tekst": "VIETNAM"
+          }
+        }
+      }
+    ],
+    "VUT": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "VANUATU",
+            "tekst": "VANUATU"
+          }
+        }
+      }
+    ],
+    "WAK": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "WAKØYA",
+            "tekst": "WAKØYA"
+          }
+        }
+      }
+    ],
+    "WLF": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "WALLIS OG FUTUNA",
+            "tekst": "WALLIS OG FUTUNA"
+          }
+        }
+      }
+    ],
+    "WSM": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "SAMOA",
+            "tekst": "SAMOA"
+          }
+        }
+      }
+    ],
+    "XUK": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "UOPPGITT/UKJENT",
+            "tekst": "UOPPGITT/UKJENT"
+          }
+        }
+      }
+    ],
+    "XXK": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "KOSOVO",
+            "tekst": "KOSOVO"
+          }
+        }
+      }
+    ],
+    "XXX": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "STATLØS",
+            "tekst": "STATLØS"
+          }
+        }
+      }
+    ],
+    "YEM": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "YEMEN",
+            "tekst": "YEMEN"
+          }
+        }
+      }
+    ],
+    "YUG": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "JUGOSLAVIA",
+            "tekst": "JUGOSLAVIA"
+          }
+        }
+      }
+    ],
+    "ZAF": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "SØR-AFRIKA",
+            "tekst": "SØR-AFRIKA"
+          }
+        }
+      }
+    ],
+    "ZMB": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "ZAMBIA",
+            "tekst": "ZAMBIA"
+          }
+        }
+      }
+    ],
+    "ZWE": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "ZIMBABWE",
+            "tekst": "ZIMBABWE"
+          }
+        }
+      }
+    ]
+  }
+}

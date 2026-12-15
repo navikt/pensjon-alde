@@ -2,6 +2,8 @@
 
 # ALDE
 
+> Vil du prøve appen eller endre den med AI, uten å installere noe? Se [docs/CODESPACES.md](docs/CODESPACES.md).
+
 ## Kom i gang
 
 ### Installasjon

@@ -4,14 +4,23 @@ Start the mock server with `pnpm dev:mock`.
 
 ## Aktiviteter
 
-| Route                                                                                                                                                                                                                         | Behandling | Status          |
-| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- | --------------- |
-| [/behandling/1000001/aktivitet/6020943/alderspensjon-soknad/vurder-samboer](http://localhost:3001/behandling/1000001/aktivitet/6020943/alderspensjon-soknad/vurder-samboer)                                                   | 1000001    | Aktiv aktivitet |
-| [/behandling/1000002/aktivitet/7020942/alderspensjon-soknad/kontroller-inntektsopplysninger-for-eps](http://localhost:3001/behandling/1000002/aktivitet/7020942/alderspensjon-soknad/kontroller-inntektsopplysninger-for-eps) | 1000002    | Aktiv aktivitet |
-| [/behandling/3000001/aktivitet/8010003/alderspensjon-soknad/send-til-attestering](http://localhost:3001/behandling/3000001/aktivitet/8010003/alderspensjon-soknad/send-til-attestering)                                       | 3000001    | Aktiv aktivitet |
-| [/behandling/3000002/aktivitet/8020002/alderspensjon-soknad/livsvarig-afp-offentlig](http://localhost:3001/behandling/3000002/aktivitet/8020002/alderspensjon-soknad/livsvarig-afp-offentlig)                                 | 3000002    | Aktiv aktivitet |
-| [/behandling/1000003/aktivitet/9030001/alderspensjon-soknad/varig-adskilt](http://localhost:3001/behandling/1000003/aktivitet/9030001/alderspensjon-soknad/varig-adskilt)                                                     | 1000003    | Aktiv aktivitet |
-| [/behandling/7000201/aktivitet/7010201/oppdater-opptjening-omsorg/oppdater-omsorg](http://localhost:3001/behandling/7000201/aktivitet/7010201/oppdater-opptjening-omsorg/oppdater-omsorg)                                     | 7000201    | Aktiv aktivitet |
+| Route                                                                                                                                                                                                                         | Behandling | Status                                                     |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- | ---------------------------------------------------------- |
+| [/behandling/1000001/aktivitet/6020943/alderspensjon-soknad/vurder-samboer](http://localhost:3001/behandling/1000001/aktivitet/6020943/alderspensjon-soknad/vurder-samboer)                                                   | 1000001    | Aktiv aktivitet                                            |
+| [/behandling/1000002/aktivitet/7020942/alderspensjon-soknad/kontroller-inntektsopplysninger-for-eps](http://localhost:3001/behandling/1000002/aktivitet/7020942/alderspensjon-soknad/kontroller-inntektsopplysninger-for-eps) | 1000002    | Aktiv aktivitet                                            |
+| [/behandling/3000001/aktivitet/8010003/alderspensjon-soknad/send-til-attestering](http://localhost:3001/behandling/3000001/aktivitet/8010003/alderspensjon-soknad/send-til-attestering)                                       | 3000001    | Aktiv aktivitet                                            |
+| [/behandling/3000002/aktivitet/8020002/alderspensjon-soknad/livsvarig-afp-offentlig](http://localhost:3001/behandling/3000002/aktivitet/8020002/alderspensjon-soknad/livsvarig-afp-offentlig)                                 | 3000002    | Aktiv aktivitet                                            |
+| [/behandling/1000003/aktivitet/9030001/alderspensjon-soknad/varig-adskilt](http://localhost:3001/behandling/1000003/aktivitet/9030001/alderspensjon-soknad/varig-adskilt)                                                     | 1000003    | Aktiv aktivitet                                            |
+| [/behandling/1000004/aktivitet/9040001/alderspensjon-soknad/registrere-trygdetid](http://localhost:3001/behandling/1000004/aktivitet/9040001/alderspensjon-soknad/registrere-trygdetid)                                       | 1000004    | Trygdetid: MODIG REISENDE, innvandret fra Syria (standard) |
+| [/behandling/1000005/aktivitet/9050001/alderspensjon-soknad/registrere-trygdetid](http://localhost:3001/behandling/1000005/aktivitet/9050001/alderspensjon-soknad/registrere-trygdetid)                                       | 1000005    | Trygdetid: MODIG REISENDE uten adressehistorikk            |
+| [/behandling/1000006/aktivitet/9060001/alderspensjon-soknad/registrere-trygdetid](http://localhost:3001/behandling/1000006/aktivitet/9060001/alderspensjon-soknad/registrere-trygdetid)                                       | 1000006    | Trygdetid: ROLIG BONDE, bodd i Norge hele livet            |
+| [/behandling/1000007/aktivitet/9070001/alderspensjon-soknad/registrere-trygdetid](http://localhost:3001/behandling/1000007/aktivitet/9070001/alderspensjon-soknad/registrere-trygdetid)                                       | 1000007    | Trygdetid: FLITTIG SNEKKER, EØS-arbeidstaker, kun kap. 20  |
+| [/behandling/1000008/aktivitet/9080001/alderspensjon-soknad/registrere-trygdetid](http://localhost:3001/behandling/1000008/aktivitet/9080001/alderspensjon-soknad/registrere-trygdetid)                                       | 1000008    | Trygdetid: STOLT INGENIØR, USA og Sverige, kun kap. 19     |
+| [/behandling/1000009/aktivitet/9090001/alderspensjon-soknad/registrere-trygdetid](http://localhost:3001/behandling/1000009/aktivitet/9090001/alderspensjon-soknad/registrere-trygdetid)                                       | 1000009    | Trygdetid: RUFSETE ARKIV, kanttilfeller og manglende data  |
+| [/behandling/1000010/aktivitet/9100001/alderspensjon-soknad/registrere-trygdetid](http://localhost:3001/behandling/1000010/aktivitet/9100001/alderspensjon-soknad/registrere-trygdetid)                                       | 1000010    | Trygdetid: MODIG REISENDE, påbegynt vurdering              |
+| [/behandling/1000011/aktivitet/9110001/alderspensjon-soknad/registrere-trygdetid](http://localhost:3001/behandling/1000011/aktivitet/9110001/alderspensjon-soknad/registrere-trygdetid)                                       | 1000011    | Trygdetid: ROLIG BONDE, fullført (skrivebeskyttet)         |
+| [/behandling/1000012/aktivitet/9120001/alderspensjon-soknad/registrere-trygdetid](http://localhost:3001/behandling/1000012/aktivitet/9120001/alderspensjon-soknad/registrere-trygdetid)                                       | 1000012    | Trygdetid: STORMFULL SJØMANN, sjømann med mange flyttinger |
+| [/behandling/7000201/aktivitet/7010201/oppdater-opptjening-omsorg/oppdater-omsorg](http://localhost:3001/behandling/7000201/aktivitet/7010201/oppdater-opptjening-omsorg/oppdater-omsorg)                                     | 7000201    | Aktiv aktivitet                                            |
 
 ## Attestering
 
@@ -34,11 +43,12 @@ Start the mock server with `pnpm dev:mock`.
 
 ## Mock Data Files
 
+Behandlinger for aktivitetsmocker (`*.mock.ts`) uten egen fil lages av mock-serveren. Se `/` i mock-modus for alle scenarioer.
+
 | Fil                       | Behandling | `aldeBehandlingStatus`               |
 | ------------------------- | ---------- | ------------------------------------ |
 | `behandling-1000001.json` | 1000001    | UNDER_BEHANDLING                     |
 | `behandling-1000002.json` | 1000002    | UNDER_BEHANDLING                     |
-| `behandling-1000003.json` | 1000003    | UNDER_BEHANDLING (varig adskilt)     |
 | `behandling-2000001.json` | 2000001    | VENTER_ATTESTERING                   |
 | `behandling-2000002.json` | 2000002    | AUTOMATISK_TIL_MANUELL               |
 | `behandling-2000003.json` | 2000003    | AVBRUTT_AV_BRUKER                    |

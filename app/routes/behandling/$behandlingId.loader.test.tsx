@@ -29,7 +29,7 @@ const mockBehandling: BehandlingDTO = {
 
 function createContext() {
   const values = new Map<unknown, unknown>([
-    [userContext, { navident: 'Z999999', fornavn: 'Ola', etternavn: 'Nordmann', enhet: '1234' }],
+    [userContext, { navident: 'Z999999', fornavn: 'SNILL', etternavn: 'MANN', enhet: '1234' }],
     [settingsContext, { showStepper: true, kladdemodus: false }],
   ])
   return { get: (key: unknown) => values.get(key) } as never

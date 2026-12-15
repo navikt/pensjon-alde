@@ -229,8 +229,8 @@ pnpm capture-docs-screenshots    # Ta kun docs-skjermbilder og kopier til pensjo
 ### Legge til nye skjermbilder
 
 1. **Opprett mock-data** i `app/mocks/data/`:
-   - `behandling-{id}.json` — BehandlingDTO med aktiviteter
    - Grunnlag/vurdering for aktiviteten i `app/behandlinger/<behandling>/<aktivitet>/<aktivitet>.mock.ts`, som `{ standard: { behandlingId, aktivitetId, grunnlag } } satisfies AktivitetMocks<MinAktivitet>` (se `app/mocks/aktivitet-mock.ts`). Eldre aktiviteter bruker fortsatt `aktivitet/{aktivitetId}-grunnlagsdata.json`
+   - `behandling-{id}.json` — kun for behandlinger med flere aktiviteter eller uten aktivitetsmock (statussider, attestering). Ellers lager mock-serveren behandlingen fra aktivitetsmocken
    - Legg til MSW-handler i `app/mocks/server.ts` om nødvendig
 
 2. **Legg til side i `scripts/capture-screenshots.ts`** i `pages`-arrayet med mock-behandlingens ID
@@ -258,7 +258,7 @@ Hver aktivitet tester seg selv i `app/behandlinger/<behandling>/<aktivitet>/<akt
 
 1. **Typer:** Definer `type MinAktivitet = AktivitetTyper<Grunnlag, Vurdering>` (`~/types/aktivitet-typer`) og bruk den i loaderen: `createAktivitetApi<MinAktivitet>(...)` gir typet `hentGrunnlagsdata()`/`hentVurdering()`.
 2. **Mock:** `<aktivitet>.mock.ts` med navngitte scenarioer, `satisfies AktivitetMocks<MinAktivitet>`. Mock-serveren finner filen selv.
-3. **Behandling:** `app/mocks/data/behandling-<behandlingId>.json` må inneholde aktiviteten med `handlerName` lik mappenavnene. `app/mocks/aktivitet-mock.test.ts` (vitest) sjekker dette og at aktivitetId er unik.
+3. **Behandling:** lages automatisk med bare denne aktiviteten. Sett person, status og navn med `behandling: { person, aktivitetStatus, aktivitetNavn, aktivitetType }` i scenarioet. Trengs en behandling med flere aktiviteter, legg den i `app/mocks/data/behandling-<behandlingId>.json`; filen brukes da i stedet. `app/mocks/aktivitet-mock.test.ts` (vitest) sjekker at behandlingen inneholder aktiviteten, at aktivitetId er unik og at genererte behandlinger har hver sin behandlingId.
 4. **Test:** `const URL = aktivitetUrl(mocks.standard)` og hjelpere fra `~/test/playwright` (`gaTil`, `sendInn`, `testAvbrytDelAuto`).
 
 Kjøring: `pnpm e2e` starter `pnpm dev:mock` på port 3101 (`E2E_PORT` for annen port). En kjørende server gjenbrukes kun med `E2E_REUSE_SERVER=true`, f.eks. sammen med `pnpm dev:mock --port 3101`.
