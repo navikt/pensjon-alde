@@ -93,8 +93,10 @@ export function tilTekster(vurdering: RegistrerTrygdetidVurdering | null): Tekst
 
 /**
  * Skriver radene i tabellen tilbake til periodene fra PEN. Endrede datoer settes på perioden med samme uuid. Perioder fra
- * PEN som er fjernet fra tabellen markeres som FJERNET, mens perioder lagt til i tabellen fjernes helt. Tekstene som
- * ikke er oppgitt beholdes fra den opprinnelige vurderingen.
+ * PEN som er fjernet fra tabellen markeres som FJERNET, mens perioder lagt til i tabellen fjernes helt. Begrunnelsen
+ * beholdes fra den opprinnelige vurderingen når den ikke er oppgitt.
+ *
+ * `tekstIBrev` sendes ikke ennå: PEN kjenner ikke feltet og avviser vurderingen hvis det er med.
  */
 export function tilVurderingPayload(
   rader: TrygdetidPeriode[],
@@ -118,8 +120,7 @@ export function tilVurderingPayload(
 
   return {
     perioder: { perioder: [...eksisterende, ...nye] },
-    ...tilTekster(opprinnelig),
-    ...tekster,
+    begrunnelse: tekster.begrunnelse !== undefined ? tekster.begrunnelse : tilTekster(opprinnelig).begrunnelse,
   }
 }
 
@@ -131,13 +132,9 @@ const tekstEllerNull = (verdi: unknown) => (typeof verdi === 'string' ? verdi : 
 
 function tilVurdering(verdi: unknown): RegistrerTrygdetidVurdering | null {
   if (!verdi || typeof verdi !== 'object') return null
-  const { perioder, begrunnelse, tekstIBrev } = verdi as Partial<RegistrerTrygdetidVurdering>
+  const { perioder, begrunnelse } = verdi as Partial<RegistrerTrygdetidVurdering>
   if (!erPeriodeData(perioder)) return null
-  return {
-    perioder: { perioder: perioder.perioder },
-    begrunnelse: tekstEllerNull(begrunnelse),
-    tekstIBrev: tekstEllerNull(tekstIBrev),
-  }
+  return { perioder: { perioder: perioder.perioder }, begrunnelse: tekstEllerNull(begrunnelse) }
 }
 
 function parseJson(verdi: string): unknown {

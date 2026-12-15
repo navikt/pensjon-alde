@@ -55,7 +55,7 @@ export interface RegistrerTrygdetidGrunnlag {
 /** Speiler PEN: `RegistrerTrygdetidVurdering`. `begrunnelse` sendes ved siden av, se aktivitet-api. */
 export interface RegistrerTrygdetidVurdering extends VurderingBase {
   perioder: PeriodeData<TrygdetidPeriodeDto>
-  /** Fritekst som tas med i vedtaksbrevet. Utelates av PEN når den er null. */
+  /** Fritekst som tas med i vedtaksbrevet. Vises i skjermbildet, men sendes ikke til PEN ennå (PEN mangler feltet). */
   tekstIBrev?: string | null
 }
 

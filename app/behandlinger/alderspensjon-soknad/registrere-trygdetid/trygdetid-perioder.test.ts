@@ -58,7 +58,7 @@ describe('tilVurderingPayload', () => {
 
   it('sender bare feltene PEN kjenner', () => {
     const payload = tilVurderingPayload(rader, opprinnelig)
-    expect(Object.keys(payload).sort()).toEqual(['begrunnelse', 'perioder', 'tekstIBrev'])
+    expect(Object.keys(payload).sort()).toEqual(['begrunnelse', 'perioder'])
     expect(Object.keys(payload.perioder)).toEqual(['perioder'])
     expect(Object.keys(payload.perioder.perioder[0]).sort()).toEqual(Object.keys(eksisterende).sort())
   })
@@ -98,15 +98,18 @@ describe('tilVurderingPayload', () => {
     expect(parseVurdering(null)).toBeNull()
   })
 
-  it('tar med tekstene, og beholder de opprinnelige når de ikke er endret', () => {
+  it('tar med begrunnelsen, og beholder den opprinnelige når den ikke er endret', () => {
     const medTekster = { ...opprinnelig, begrunnelse: 'Gammel begrunnelse', tekstIBrev: 'Gammel brevtekst' }
-    expect(tilVurderingPayload(rader, medTekster)).toMatchObject({
-      begrunnelse: 'Gammel begrunnelse',
-      tekstIBrev: 'Gammel brevtekst',
-    })
-    const payload = tilVurderingPayload(rader, medTekster, { tekstIBrev: '' })
-    expect(payload).toMatchObject({ begrunnelse: 'Gammel begrunnelse', tekstIBrev: '' })
+    expect(tilVurderingPayload(rader, medTekster).begrunnelse).toBe('Gammel begrunnelse')
+    const payload = tilVurderingPayload(rader, medTekster, { begrunnelse: '' })
+    expect(payload.begrunnelse).toBe('')
     expect(parseVurdering(JSON.stringify(payload))).toEqual(payload)
+  })
+
+  it('sender ikke tekst i brev, siden PEN ikke kjenner feltet ennå', () => {
+    const payload = tilVurderingPayload(rader, opprinnelig, { tekstIBrev: 'Ny brevtekst' })
+    expect(payload).not.toHaveProperty('tekstIBrev')
+    expect(parseVurdering(JSON.stringify({ ...payload, tekstIBrev: 'x' }))).not.toHaveProperty('tekstIBrev')
   })
 })
 

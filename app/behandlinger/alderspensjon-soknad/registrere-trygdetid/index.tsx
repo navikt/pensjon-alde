@@ -110,7 +110,8 @@ export async function action({ params, request }: Route.ActionArgs) {
     try {
       await api.lagreForeløpigVurdering(vurdering)
       return { lagret: true }
-    } catch {
+    } catch (e) {
+      console.log(e)
       return data({ feil: 'Det oppstod en feil ved mellomlagring av vurderingen' }, { status: 500 })
     }
   }
