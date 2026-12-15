@@ -1,145 +1,119 @@
 import { describe, expect, it } from 'vitest'
+import { beregnLengde } from './lengde'
 import {
   finnLagringsstatus,
   fjernPeriode,
   harFeil,
-  nyKap19Periode,
-  nyKap20Periode,
   nyPeriode,
+  nyPeriodeDto,
   oppdaterPeriode,
   parseVurdering,
   signaturer,
   tilTrygdetidstabell,
   tilVurderingPayload,
-  totalLengde,
   validerPeriode,
 } from './trygdetid-perioder'
-import type { Kap19Periode, Kap20Periode, RegistrerTrygdetidVurdering } from './types'
+import type { RegistrerTrygdetidVurdering, TrygdetidPeriodeDto } from './types'
 
-const eksisterende: Kap20Periode = {
+const eksisterende: TrygdetidPeriodeDto = {
   uuid: 'a',
   trygdetidsgrunnlagId: 1,
   state: 'UENDRET',
   land: 'NOR',
   fomDato: '2000-01-01',
   tomDato: '2010-12-31',
+  poengIInnAr: true,
+  poengIUtAr: false,
+  ikkeProRata: false,
   endretAv: 'Z999999',
   grunnlagKildeCode: 'PEN',
   versjon: 1,
-  lengde: { ar: 11, mnd: 0, dager: 0 },
 }
 
-const eksisterende19: Kap19Periode = {
-  ...eksisterende,
-  uuid: 'a19',
-  trygdetidsgrunnlagId: 19,
-  poengIInnAr: true,
-  poengIUtAr: false,
+function vurdering(perioder: TrygdetidPeriodeDto[]): RegistrerTrygdetidVurdering {
+  return { perioder: { perioder } }
 }
-
-const lengde = { ar: 11, mnd: 0, dager: 0 }
-
-function vurdering(kap19: Kap19Periode[], kap20: Kap20Periode[]): RegistrerTrygdetidVurdering {
-  return {
-    kapittel19: { perioder: kap19, lengde: totalLengde(kap19) },
-    kapittel20: { perioder: kap20, lengde: totalLengde(kap20) },
-    lengde: null,
-  }
-}
-
-const begge = { kapittel19: true, kapittel20: true }
 
 describe('tilTrygdetidstabell', () => {
-  it('slår sammen like perioder i kapittel 19 og 20 til én rad', () => {
-    const { perioder, koblinger } = tilTrygdetidstabell(vurdering([eksisterende19], [eksisterende]), begge)
-    expect(perioder).toEqual([
-      { uuid: 'a19', fomDato: '2000-01-01', tomDato: '2010-12-31', grunnlagKildeCode: 'PEN', lengde },
+  it('lager én rad per periode fra PEN', () => {
+    expect(tilTrygdetidstabell(vurdering([eksisterende]).perioder)).toEqual([
+      { uuid: 'a', fomDato: '2000-01-01', tomDato: '2010-12-31', grunnlagKildeCode: 'PEN' },
     ])
-    expect(koblinger.get('a19')).toEqual({ kapittel19: eksisterende19, kapittel20: eksisterende })
   })
 
-  it('kobler nye perioder på uuid og viser ikke fjernede perioder', () => {
-    const ny19 = { ...nyKap19Periode('ny'), fomDato: '2020-01-01' }
-    const ny20 = { ...nyKap20Periode('ny'), fomDato: '2021-01-01' }
-    const { perioder } = tilTrygdetidstabell(
-      vurdering([{ ...eksisterende19, state: 'FJERNET' }, ny19], [{ ...eksisterende, state: 'FJERNET' }, ny20]),
-      begge,
-    )
-    expect(perioder.map(p => p.uuid)).toEqual(['ny'])
-  })
-
-  it('tar bare med kapitlene som gjelder', () => {
-    const { perioder } = tilTrygdetidstabell(vurdering([eksisterende19], [eksisterende]), {
-      kapittel19: false,
-      kapittel20: true,
-    })
-    expect(perioder.map(p => p.uuid)).toEqual(['a'])
+  it('viser ikke fjernede perioder', () => {
+    const ny = { ...nyPeriodeDto('ny'), fomDato: '2020-01-01' }
+    const rader = tilTrygdetidstabell(vurdering([{ ...eksisterende, state: 'FJERNET' }, ny]).perioder)
+    expect(rader.map(p => p.uuid)).toEqual(['ny'])
   })
 })
 
 describe('tilVurderingPayload', () => {
-  const opprinnelig = vurdering([eksisterende19], [eksisterende])
-  const { perioder, koblinger } = tilTrygdetidstabell(opprinnelig, begge)
+  const opprinnelig = vurdering([eksisterende])
+  const rader = tilTrygdetidstabell(opprinnelig.perioder)
 
-  it('gir samme vurdering tilbake når ingenting er endret', () => {
-    const payload = tilVurderingPayload(perioder, koblinger, begge, opprinnelig)
-    expect(payload.kapittel19.perioder).toEqual([eksisterende19])
-    expect(payload.kapittel20.perioder).toEqual([eksisterende])
-    expect(payload.lengde).toEqual({ ar: 22, mnd: 0, dager: 0 })
+  it('gir samme perioder tilbake når ingenting er endret', () => {
+    expect(tilVurderingPayload(rader, opprinnelig).perioder.perioder).toEqual([eksisterende])
   })
 
-  it('skriver endrede datoer til begge kapitler og nullstiller lengden', () => {
-    const endret = oppdaterPeriode(perioder, 'a19', { tomDato: '2011-12-31' })
-    const payload = tilVurderingPayload(endret, koblinger, begge, opprinnelig)
-    expect(payload.kapittel19.perioder[0]).toEqual({ ...eksisterende19, tomDato: '2011-12-31', lengde: null })
-    expect(payload.kapittel20.perioder[0]).toEqual({ ...eksisterende, tomDato: '2011-12-31', lengde: null })
-    expect(payload.lengde).toBeNull()
+  it('sender bare feltene PEN kjenner', () => {
+    const payload = tilVurderingPayload(rader, opprinnelig)
+    expect(Object.keys(payload).sort()).toEqual(['begrunnelse', 'perioder', 'tekstIBrev'])
+    expect(Object.keys(payload.perioder)).toEqual(['perioder'])
+    expect(Object.keys(payload.perioder.perioder[0]).sort()).toEqual(Object.keys(eksisterende).sort())
   })
 
-  it('legger nye rader til i begge kapitler med samme uuid', () => {
-    const medNy = [...perioder, { ...nyPeriode('ny'), fomDato: '2020-01-01', tomDato: '2020-12-31' }]
-    const payload = tilVurderingPayload(medNy, koblinger, begge, opprinnelig)
-    expect(payload.kapittel19.perioder[1]).toMatchObject({ uuid: 'ny', state: 'LAGT_TIL', poengIInnAr: false })
-    expect(payload.kapittel20.perioder[1]).toMatchObject({ uuid: 'ny', state: 'LAGT_TIL', fomDato: '2020-01-01' })
+  it('skriver endrede datoer til perioden med samme uuid og beholder resten', () => {
+    const endret = oppdaterPeriode(rader, 'a', { tomDato: '2011-12-31' })
+    expect(tilVurderingPayload(endret, opprinnelig).perioder.perioder).toEqual([
+      { ...eksisterende, tomDato: '2011-12-31' },
+    ])
+  })
+
+  it('legger til nye rader med verdiene PEN krever', () => {
+    const medNy = [...rader, { ...nyPeriode('ny'), fomDato: '2020-01-01', tomDato: '2020-12-31' }]
+    expect(tilVurderingPayload(medNy, opprinnelig).perioder.perioder[1]).toEqual({
+      ...nyPeriodeDto('ny'),
+      fomDato: '2020-01-01',
+      tomDato: '2020-12-31',
+    })
   })
 
   it('markerer fjernede perioder fra PEN som FJERNET og dropper fjernede nye perioder', () => {
-    const ny19 = { ...nyKap19Periode('ny'), fomDato: '2020-01-01', tomDato: '2020-12-31' }
-    const ny20 = { ...nyKap20Periode('ny'), fomDato: '2020-01-01', tomDato: '2020-12-31' }
-    const medNy = vurdering([eksisterende19, ny19], [eksisterende, ny20])
-    const tabell = tilTrygdetidstabell(medNy, begge)
-    const fjernet = fjernPeriode(fjernPeriode(tabell.perioder, 'ny'), 'a19')
-    const payload = tilVurderingPayload(fjernet, tabell.koblinger, begge, medNy)
-    expect(payload.kapittel19.perioder).toEqual([{ ...eksisterende19, state: 'FJERNET' }])
-    expect(payload.kapittel20.perioder).toEqual([{ ...eksisterende, state: 'FJERNET' }])
+    const medNy = vurdering([eksisterende, { ...nyPeriodeDto('ny'), fomDato: '2020-01-01', tomDato: '2020-12-31' }])
+    const fjernet = fjernPeriode(fjernPeriode(tilTrygdetidstabell(medNy.perioder), 'ny'), 'a')
+    expect(tilVurderingPayload(fjernet, medNy).perioder.perioder).toEqual([{ ...eksisterende, state: 'FJERNET' }])
   })
 
-  it('sender kapitler som ikke gjelder uendret', () => {
-    const kun20 = { kapittel19: false, kapittel20: true }
-    const tabell = tilTrygdetidstabell(opprinnelig, kun20)
-    const payload = tilVurderingPayload(fjernPeriode(tabell.perioder, 'a'), tabell.koblinger, kun20, opprinnelig)
-    expect(payload.kapittel19).toEqual(opprinnelig.kapittel19)
-    expect(payload.kapittel20.perioder[0].state).toBe('FJERNET')
+  it('beholder perioder som allerede er fjernet', () => {
+    const medFjernet = vurdering([{ ...eksisterende, state: 'FJERNET' }])
+    expect(tilVurderingPayload([], medFjernet).perioder.perioder).toEqual([{ ...eksisterende, state: 'FJERNET' }])
   })
 
   it('parser payload tilbake', () => {
-    const payload = tilVurderingPayload(perioder, koblinger, begge, opprinnelig)
+    const payload = tilVurderingPayload(rader, opprinnelig)
     expect(parseVurdering(JSON.stringify(payload))).toEqual(payload)
+    expect(parseVurdering(JSON.stringify({ kapittel19: { perioder: [] } }))).toBeNull()
     expect(parseVurdering('ugyldig')).toBeNull()
     expect(parseVurdering(null)).toBeNull()
+  })
+
+  it('tar med tekstene, og beholder de opprinnelige når de ikke er endret', () => {
+    const medTekster = { ...opprinnelig, begrunnelse: 'Gammel begrunnelse', tekstIBrev: 'Gammel brevtekst' }
+    expect(tilVurderingPayload(rader, medTekster)).toMatchObject({
+      begrunnelse: 'Gammel begrunnelse',
+      tekstIBrev: 'Gammel brevtekst',
+    })
+    const payload = tilVurderingPayload(rader, medTekster, { tekstIBrev: '' })
+    expect(payload).toMatchObject({ begrunnelse: 'Gammel begrunnelse', tekstIBrev: '' })
+    expect(parseVurdering(JSON.stringify(payload))).toEqual(payload)
   })
 })
 
 describe('trygdetid-perioder', () => {
-  it('nye perioder er lagt til av saksbehandler og mangler lengde', () => {
-    expect(nyPeriode('ny-1')).toEqual({
-      uuid: 'ny-1',
-      fomDato: null,
-      tomDato: null,
-      grunnlagKildeCode: 'SAKSB',
-      lengde: null,
-    })
-    expect(nyKap20Periode('ny-2')).not.toHaveProperty('poengIInnAr')
+  it('nye perioder er lagt til av saksbehandler', () => {
+    expect(nyPeriode('ny-1')).toEqual({ uuid: 'ny-1', fomDato: null, tomDato: null, grunnlagKildeCode: 'SAKSB' })
+    expect(nyPeriodeDto('ny-2')).toMatchObject({ state: 'LAGT_TIL', land: 'NOR', ikkeProRata: false })
   })
 
   it('validerer påkrevde felter og datorekkefølge', () => {
@@ -150,15 +124,21 @@ describe('trygdetid-perioder', () => {
     expect(validerPeriode({ ...eksisterende, fomDato: '2011-01-01' })).toEqual({
       tomDato: 'Til og med kan ikke være før fra og med',
     })
-    expect(validerPeriode({ ...nyKap20Periode('ny-1'), state: 'FJERNET' })).toEqual({})
+    expect(validerPeriode({ ...nyPeriodeDto('ny-1'), state: 'FJERNET' })).toEqual({})
     expect(harFeil([eksisterende])).toBe(false)
   })
+})
 
-  it('summerer lengde og hopper over fjernede perioder', () => {
-    const fjernet: Kap20Periode = { ...eksisterende, uuid: 'b', state: 'FJERNET', lengde: null }
-    const annen: Kap20Periode = { ...eksisterende, uuid: 'c', lengde: { ar: 1, mnd: 2, dager: 3 } }
-    expect(totalLengde([eksisterende, fjernet, annen])).toEqual({ ar: 12, mnd: 2, dager: 3 })
-    expect(totalLengde([eksisterende, nyKap20Periode('ny-1')])).toBeNull()
+describe('beregnLengde', () => {
+  it('regner lengden fra datoene, slik PEN gjør', () => {
+    expect(beregnLengde('2000-01-01', '2010-12-31')).toEqual({ ar: 11, mnd: 0, dager: 0 })
+    expect(beregnLengde('2000-01-15', '2000-03-14')).toEqual({ ar: 0, mnd: 2, dager: 0 })
+  })
+
+  it('gir null når en dato mangler eller er ugyldig', () => {
+    expect(beregnLengde(null, '2010-12-31')).toBeNull()
+    expect(beregnLengde('2011-01-01', '2010-12-31')).toBeNull()
+    expect(beregnLengde('2000-01', '2010-12-31')).toBeNull()
   })
 })
 

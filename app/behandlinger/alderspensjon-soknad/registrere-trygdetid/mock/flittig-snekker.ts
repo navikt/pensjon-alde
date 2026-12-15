@@ -1,11 +1,11 @@
 import type { MockPerson } from '~/mocks/aktivitet-mock'
 import {
   innflytting,
-  kap20,
   lagGrunnlag,
   lagPensjonspoengListe,
   medlemskapsunntak,
   norskAdresse,
+  periode,
   sluttdato,
   utenlandskAdresse,
   utenlandsopphold,
@@ -39,8 +39,7 @@ export const grunnlag = lagGrunnlag({
   fodselsdato: FODSELSDATO,
   dato66årsutgang: sluttdato(FODSELSDATO),
   pensjonspoeng: lagPensjonspoengListe(2004, FNR, 71000, inntektIG),
-  kapittel19: [],
-  kapittel20: [kap20(940001, '2004-05-01', '2009-03-14'), kap20(940002, '2011-09-01', sluttdato(FODSELSDATO))],
+  perioder: [periode(940001, '2004-05-01', '2009-03-14'), periode(940002, '2011-09-01', sluttdato(FODSELSDATO))],
   innflyttingsHistorikk: [innflytting('POL', '2004-05-12'), innflytting('DEU', '2011-09-05')],
   utflyttingsHistorikk: [utflytting('DEU', null, '2009-03-25')],
   adressehistorikk: {

@@ -1,15 +1,14 @@
 import type { MockPerson } from '~/mocks/aktivitet-mock'
-import type { HistoriskAdresse, Innflytting, Kap19Periode, Utenlandsopphold, Utflytting } from '../types'
+import type { HistoriskAdresse, Innflytting, TrygdetidPeriodeDto, Utenlandsopphold, Utflytting } from '../types'
 import {
   barn,
   innflytting,
-  kap19,
   lagGrunnlag,
   lagPensjonspoengListe,
   medlemskapsunntak,
   norskAdresse,
+  periode,
   sluttdato,
-  tilKap20,
   utenlandsopphold,
   utflytting,
   år,
@@ -66,8 +65,8 @@ function inntektIG(ar: number): number {
 const hjemmeFra = ['1974-07-11', ...MELDTE.map(([, , inn]) => inn)]
 const hjemmeTil = [...MELDTE.map(([, ut]) => dagenFør(ut)), sluttdato(FODSELSDATO)]
 
-const kap19Perioder: Kap19Periode[] = hjemmeFra.map((fom, i) =>
-  kap19(970001 + i, fom, hjemmeTil[i], { poengIInnAr: i > 0, poengIUtAr: i < hjemmeFra.length - 1 }),
+const kap19Perioder: TrygdetidPeriodeDto[] = hjemmeFra.map((fom, i) =>
+  periode(970001 + i, fom, hjemmeTil[i], { poengIInnAr: i > 0, poengIUtAr: i < hjemmeFra.length - 1 }),
 )
 
 const innflyttinger: Innflytting[] = MELDTE.map(([land, , inn], i) => innflytting(land, leggTilDager(inn, 3 + i * 4)))
@@ -97,8 +96,7 @@ export const grunnlag = lagGrunnlag({
   // Ektefellen var hjemme med barna og fikk omsorgspoeng mens søker var til sjøs. Ett barn døde som spedbarn.
   barn: [barn('1983-02-14'), barn('1986-10-01', 'NOR', '1987-01-20'), barn('1990-06-30', 'GBR')],
   andreForeldresOmsorgspoengAar: år(1983, 1997),
-  kapittel19: kap19Perioder,
-  kapittel20: tilKap20(kap19Perioder),
+  perioder: kap19Perioder,
   innflyttingsHistorikk: innflyttinger,
   utflyttingsHistorikk: utflyttinger,
   adressehistorikk: {

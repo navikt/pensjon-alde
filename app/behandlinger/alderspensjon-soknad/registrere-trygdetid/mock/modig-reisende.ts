@@ -2,12 +2,11 @@ import type { MockPerson } from '~/mocks/aktivitet-mock'
 import {
   barn,
   innflytting,
-  kap19,
   lagGrunnlag,
   lagPensjonspoengListe,
   norskAdresse,
+  periode,
   sluttdato,
-  tilKap20,
   utenlandskAdresseIFrittFormat,
   utenlandsopphold,
   utflytting,
@@ -42,8 +41,8 @@ function inntektIG(ar: number): number {
 }
 
 const kap19Perioder = [
-  kap19(920001, '1991-02-15', '2008-05-31', { poengIUtAr: true }),
-  kap19(920002, '2013-01-20', sluttdato(FODSELSDATO)),
+  periode(920001, '1991-02-15', '2008-05-31', { poengIUtAr: true }),
+  periode(920002, '2013-01-20', sluttdato(FODSELSDATO)),
 ]
 
 export const grunnlag = lagGrunnlag({
@@ -53,8 +52,7 @@ export const grunnlag = lagGrunnlag({
   // Eldste barn født i Syria før flukten. Ektefellen har fått omsorgspoeng mens søker var i arbeid i Norge.
   barn: [barn('1988-09-12', 'SYR'), barn('1993-04-02'), barn('1997-11-23')],
   andreForeldresOmsorgspoengAar: [...år(1991, 2007), ...år(2013, 2015)],
-  kapittel19: kap19Perioder,
-  kapittel20: tilKap20(kap19Perioder),
+  perioder: kap19Perioder,
   // Som i PDL: gyldighetstidspunktet på inn- og utflytting er registreringstidspunktet, ikke flyttedatoen.
   // Utflyttingen i 2008 er meldt på forhånd og mangler utflyttingsdato.
   innflyttingsHistorikk: [innflytting('SYR', '1991-03-06'), innflytting('SYR', '2013-01-22')],
@@ -80,8 +78,13 @@ export const grunnlag = lagGrunnlag({
 const påbegyntKap19 = [
   kap19Perioder[0],
   { ...kap19Perioder[1], state: 'FJERNET' as const },
-  kap19(920901, '2013-01-20', '2016-01-31', { state: 'LAGT_TIL', kilde: 'SAKSB', endretAv: 'Z990000', versjon: null }),
-  kap19(920902, '2016-08-16', sluttdato(FODSELSDATO), {
+  periode(920901, '2013-01-20', '2016-01-31', {
+    state: 'LAGT_TIL',
+    kilde: 'SAKSB',
+    endretAv: 'Z990000',
+    versjon: null,
+  }),
+  periode(920902, '2016-08-16', sluttdato(FODSELSDATO), {
     state: 'LAGT_TIL',
     kilde: 'SAKSB',
     endretAv: 'Z990000',
@@ -89,4 +92,4 @@ const påbegyntKap19 = [
   }),
 ]
 
-export const påbegyntVurdering = vurdering(påbegyntKap19, tilKap20(påbegyntKap19))
+export const påbegyntVurdering = vurdering(påbegyntKap19)

@@ -2,11 +2,10 @@ import type { MockPerson } from '~/mocks/aktivitet-mock'
 import type { HistoriskAdresse } from '../types'
 import {
   innflytting,
-  kap19,
-  kap20,
   lagGrunnlag,
   medlemskapsunntak,
   norskAdresse,
+  periode,
   postadresseIFrittFormat,
   sluttdato,
   ukjentBosted,
@@ -45,12 +44,11 @@ export const grunnlag = lagGrunnlag({
   fodselsdato: FODSELSDATO,
   dato66årsutgang: sluttdato(FODSELSDATO),
   pensjonspoeng: [],
-  kapittel19: [
-    kap19(960001, '1979-06-01', '1995-12-31'),
-    kap19(960002, '1996-01-01', null, { poengIInnAr: true }),
-    kap19(960003, null, '2027-12-31', { kilde: 'SAKSB', endretAv: 'Z990000' }),
+  perioder: [
+    periode(960001, '1979-06-01', '1995-12-31'),
+    periode(960002, '1996-01-01', null, { poengIInnAr: true }),
+    periode(960003, null, '2027-12-31', { kilde: 'SAKSB', endretAv: 'Z990000' }),
   ],
-  kapittel20: [kap20(960101, '1979-06-01', null)],
   innflyttingsHistorikk: [
     innflytting('YUG', '2017-09-28'),
     innflytting(null, null, null),

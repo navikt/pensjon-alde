@@ -1,11 +1,11 @@
 import type { MockPerson } from '~/mocks/aktivitet-mock'
 import {
   innflytting,
-  kap19,
   lagGrunnlag,
   lagPensjonspoengListe,
   medlemskapsunntak,
   norskAdresse,
+  periode,
   sluttdato,
   utenlandsopphold,
   utflytting,
@@ -40,12 +40,11 @@ export const grunnlag = lagGrunnlag({
   fodselsdato: FODSELSDATO,
   dato66årsutgang: sluttdato(FODSELSDATO),
   pensjonspoeng: lagPensjonspoengListe(1976, FNR, 81000, inntektIG),
-  kapittel19: [
-    kap19(950001, '1968-11-02', '1978-08-31', { poengIUtAr: true }),
-    kap19(950002, '1994-06-01', '2001-03-31', { poengIInnAr: true, poengIUtAr: true }),
-    kap19(950003, '2003-09-01', sluttdato(FODSELSDATO), { poengIInnAr: true }),
+  perioder: [
+    periode(950001, '1968-11-02', '1978-08-31', { poengIUtAr: true }),
+    periode(950002, '1994-06-01', '2001-03-31', { poengIInnAr: true, poengIUtAr: true }),
+    periode(950003, '2003-09-01', sluttdato(FODSELSDATO), { poengIInnAr: true }),
   ],
-  kapittel20: [],
   // Utvandringen i 1978 er migrert fra det gamle Folkeregisteret: ingen utflyttingsdato, og registreringsdatoen er
   // satt ved migreringen. Ingen av utflyttingene har utflyttingsdato.
   innflyttingsHistorikk: [innflytting('USA', '1994-06-08'), innflytting('SWE', '2003-09-03')],

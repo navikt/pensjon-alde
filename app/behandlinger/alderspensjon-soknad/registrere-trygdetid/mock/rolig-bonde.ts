@@ -1,15 +1,14 @@
 import type { MockPerson } from '~/mocks/aktivitet-mock'
 import {
   barn,
-  kap19,
   lagGrunnlag,
   lagPensjonspoengListe,
   matrikkeladresse,
   norskAdresse,
   omsorgspoeng,
+  periode,
   postboksadresse,
   sluttdato,
-  tilKap20,
   vurdering,
 } from './felles'
 
@@ -34,7 +33,7 @@ function inntektIG(ar: number): number {
   return Math.min(3.2 + (ar - 1994) * 0.05, 4.5)
 }
 
-const kap19Perioder = [kap19(930001, '1976-03-15', sluttdato(FODSELSDATO))]
+const kap19Perioder = [periode(930001, '1976-03-15', sluttdato(FODSELSDATO))]
 
 export const grunnlag = lagGrunnlag({
   fodselsdato: FODSELSDATO,
@@ -44,8 +43,7 @@ export const grunnlag = lagGrunnlag({
     ...[1986, 1987, 1988, 1989, 1990, 1991, 1992, 1993].map((ar, i) => omsorgspoeng(61900 + i, FNR, ar)),
   ],
   barn: [barn('1986-04-18'), barn('1988-12-03'), barn('1991-07-27')],
-  kapittel19: kap19Perioder,
-  kapittel20: tilKap20(kap19Perioder),
+  perioder: kap19Perioder,
   innflyttingsHistorikk: [],
   utflyttingsHistorikk: [],
   adressehistorikk: {
@@ -60,8 +58,17 @@ export const grunnlag = lagGrunnlag({
   utenlandsopphold: [],
 })
 
-export const ferdigVurdering = vurdering(kap19Perioder, tilKap20(kap19Perioder), {
+const vurdert = vurdering(kap19Perioder, {
   tidspunkt: '2026-11-03T10:15:00',
   ident: 'Z990000',
   navn: 'Test Testesen',
 })
+
+export const ferdigVurdering = {
+  ...vurdert,
+  begrunnelse: 'Bodd i Norge hele livet. Ingen avvik mellom kildene.',
+  vurdering: vurdert.vurdering && {
+    ...vurdert.vurdering,
+    tekstIBrev: 'Du har bodd i Norge sammenhengende siden du fylte 16 år, og har full trygdetid.',
+  },
+}

@@ -23,7 +23,12 @@ const medlKodeverk: MedlKodeverk = {
 
 function render(
   scenario: keyof typeof mocks,
-  valg: { readOnly?: boolean; landkoder?: typeof landkoder | null; medlKodeverk?: MedlKodeverk } = {},
+  valg: {
+    readOnly?: boolean
+    visNotat?: boolean
+    landkoder?: typeof landkoder | null
+    medlKodeverk?: MedlKodeverk
+  } = {},
 ) {
   const { grunnlag, vurdering } = mocks[scenario]
   const router = createMemoryRouter([
@@ -32,8 +37,10 @@ function render(
       element: (
         <RegistrereTrygdetid
           readOnly={valg.readOnly ?? false}
+          visNotat={valg.visNotat ?? false}
           grunnlag={grunnlag}
-          vurdering={vurdering?.vurdering ?? null}
+          // Som aktivitet-api: begrunnelse ligger på responsen og flettes inn i vurderingen
+          vurdering={vurdering?.vurdering ? { ...vurdering.vurdering, begrunnelse: vurdering.begrunnelse } : null}
           landkoder={valg.landkoder === undefined ? landkoder : valg.landkoder}
           medlKodeverk={valg.medlKodeverk ?? medlKodeverk}
           aktivitet={{ aktivitetId: mocks[scenario].aktivitetId, friendlyName: 'Registrer trygdetid' } as AktivitetDTO}
@@ -103,11 +110,11 @@ describe('registrere-trygdetid med mockscenarioene', () => {
     expect(html.match(/data-lagringsstatus="LAGRET"/g)).toHaveLength(3)
   })
 
-  it('viser én rad per periode selv om begge kapitler gjelder', () => {
+  it('viser én rad per periode fra PEN', () => {
     const html = render('mangeFlyttinger')
-    const { kapittel19, kapittel20 } = mocks.mangeFlyttinger.vurdering.vurdering ?? {}
-    expect(kapittel19?.perioder.length).toBe(kapittel20?.perioder.length)
-    expect(html.match(/data-lagringsstatus=/g)).toHaveLength(kapittel19?.perioder.length ?? -1)
+    const perioder = mocks.mangeFlyttinger.vurdering.vurdering?.perioder.perioder ?? []
+    expect(perioder.length).toBeGreaterThan(1)
+    expect(html.match(/data-lagringsstatus=/g)).toHaveLength(perioder.length)
   })
 
   it('skjuler knappene når aktiviteten er fullført', () => {
@@ -115,17 +122,6 @@ describe('registrere-trygdetid med mockscenarioene', () => {
     expect(html).not.toContain('Fortsett behandling')
     expect(html).not.toContain('Legg til periode')
     expect(html).not.toContain('data-lagringsstatus')
-  })
-
-  it('viser oppholdene i Norge med datoene fra hver kilde', () => {
-    const html = render('standard')
-    expect(html).toContain('Opphold i Norge 1')
-    expect(html).toContain('Opphold i Norge 2')
-    expect(html).toContain('Fra og med: innreise fra Syria')
-    expect(html).toContain('Flyttedato oppgitt av bruker (bostedsadresse)')
-    expect(html).toContain('Anbefalt kilde')
-    expect(html).toContain('Kildene for innreisen spriker med 112 dager.')
-    expect(html).toContain('Søknaden oppgir opphold i Tyrkia')
   })
 
   it('viser lagringsstatus og avvik eller OK i samme kolonne, og åpner grunnlaget for perioden', () => {
@@ -143,14 +139,29 @@ describe('registrere-trygdetid med mockscenarioene', () => {
     expect(html).not.toContain('>Fjern<')
   })
 
-  it('markerer datoen som står i tabellen', () => {
+  it('viser tekst i brev rett under Trygdetid i Norge', () => {
     const html = render('standard')
-    expect(html).toMatch(/value="1991-02-15"[^>]*checked|checked[^>]*value="1991-02-15"/)
+    const tabell = html.indexOf('Trygdetid i Norge')
+    const tekstIBrev = html.indexOf('Tekst i brev')
+    expect(tabell).toBeGreaterThan(-1)
+    expect(tekstIBrev).toBeGreaterThan(tabell)
+    expect(tekstIBrev).toBeLessThan(html.indexOf('Opphold utenfor Norge i søknaden'))
+    expect(html).toContain('Teksten tas med i vedtaksbrevet.')
   })
 
-  it('viser at kildene stemmer for bruker som har bodd i Norge hele livet', () => {
-    const html = render('bosattHeleLivet')
-    expect(html).toContain('Kildene stemmer')
-    expect(html).toContain('Fra og med: fylte 16 år')
+  it('viser begrunnelse i sidepanelet bare når notat-togglen er på', () => {
+    expect(render('standard')).not.toContain('Begrunnelse</label>')
+    const html = render('standard', { visNotat: true })
+    const begrunnelse = html.indexOf('Begrunnelse</label>')
+    expect(begrunnelse).toBeGreaterThan(html.indexOf('Registrer trygdetid</h2>'))
+    expect(begrunnelse).toBeLessThan(html.indexOf('Fortsett behandling'))
+  })
+
+  it('viser lagret tekst i brev og begrunnelse skrivebeskyttet når aktiviteten er fullført', () => {
+    const html = render('ferdigVurdert', { readOnly: true, visNotat: true })
+    expect(html).toContain('Du har bodd i Norge sammenhengende siden du fylte 16 år')
+    expect(html).toContain('Bodd i Norge hele livet. Ingen avvik mellom kildene.')
+    expect(html).not.toContain('Teksten tas med i vedtaksbrevet.')
+    expect(html).toMatch(/<textarea[^>]*readonly/i)
   })
 })

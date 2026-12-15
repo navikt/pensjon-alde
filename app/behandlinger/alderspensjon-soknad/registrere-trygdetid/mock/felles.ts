@@ -3,18 +3,15 @@ import { lagPensjonspoeng } from '../grunnlag/test-data'
 import type {
   AdressehistorikkTilleggsdata,
   Adresseopplysninger,
-  ArMndDager,
   Barn,
   HistoriskAdresse,
   Innflytting,
-  Kap19Periode,
-  Kap20Periode,
   Medlemskapsunntak,
   Pensjonspoeng,
-  PeriodeData,
   PeriodeState,
   RegistrerTrygdetidGrunnlag,
   RegistrerTrygdetidVurdering,
+  TrygdetidPeriodeDto,
   Utenlandsopphold,
   Utflytting,
 } from '../types'
@@ -79,65 +76,6 @@ export function pensjonspoengFor(inntekt: number, g: number): number {
   return Math.round(((overG + over6G) / g) * 100) / 100
 }
 
-/* ---------- Lengde, slik PEN regner den (FPSAKPeriodeUtil.kt) ---------- */
-
-const DAG_MS = 24 * 60 * 60 * 1000
-
-function epokedag(dato: string) {
-  return Math.round(Date.parse(`${dato}T00:00:00Z`) / DAG_MS)
-}
-
-function fraEpokedag(dag: number) {
-  return new Date(dag * DAG_MS).toISOString().slice(0, 10)
-}
-
-function leggTilMåneder(dato: string, måneder: number) {
-  const [år, mnd, dag] = dato.split('-').map(Number)
-  const total = år * 12 + (mnd - 1) + måneder
-  const nyttÅr = Math.floor(total / 12)
-  const nyMnd = (total % 12) + 1
-  const sisteDag = new Date(Date.UTC(nyttÅr, nyMnd, 0)).getUTCDate()
-  return `${nyttÅr}-${String(nyMnd).padStart(2, '0')}-${String(Math.min(dag, sisteDag)).padStart(2, '0')}`
-}
-
-/** `java.time.Period.between(fom, tom + 1 dag)` */
-function periodeMellom(fom: string, tom: string): ArMndDager {
-  const slutt = fraEpokedag(epokedag(tom) + 1)
-  const [fÅr, fMnd, fDag] = fom.split('-').map(Number)
-  const [sÅr, sMnd, sDag] = slutt.split('-').map(Number)
-  let måneder = sÅr * 12 + sMnd - (fÅr * 12 + fMnd)
-  let dager = sDag - fDag
-  if (måneder > 0 && dager < 0) {
-    måneder--
-    dager = epokedag(slutt) - epokedag(leggTilMåneder(fom, måneder))
-  }
-  return { ar: Math.floor(måneder / 12), mnd: måneder % 12, dager }
-}
-
-/** Slår sammen overlappende perioder og summerer, med 30 dager = 1 måned og 12 måneder = 1 år. */
-export function summerPerioder(perioder: { fom: string; tom: string }[]): ArMndDager {
-  const sammenslått: { fom: string; tom: string }[] = []
-  for (const periode of [...perioder].sort((a, b) => a.fom.localeCompare(b.fom))) {
-    const forrige = sammenslått.at(-1)
-    if (forrige && periode.fom <= forrige.tom) {
-      if (periode.tom > forrige.tom) forrige.tom = periode.tom
-    } else {
-      sammenslått.push({ ...periode })
-    }
-  }
-
-  const sum = sammenslått
-    .map(({ fom, tom }) => periodeMellom(fom, tom))
-    .reduce((a, b) => ({ ar: a.ar + b.ar, mnd: a.mnd + b.mnd, dager: a.dager + b.dager }), { ar: 0, mnd: 0, dager: 0 })
-
-  const mnd = sum.mnd + Math.floor(sum.dager / 30)
-  return { ar: sum.ar + Math.floor(mnd / 12), mnd: mnd % 12, dager: sum.dager % 30 }
-}
-
-function lengde(fom: string | null, tom: string | null): ArMndDager | null {
-  return fom && tom ? summerPerioder([{ fom, tom }]) : null
-}
-
 /* ---------- Trygdetidsperioder ---------- */
 
 export function uuid(n: number) {
@@ -150,10 +88,28 @@ interface PeriodeValg {
   endretAv?: string | null
   versjon?: number | null
   trygdetidsgrunnlagId?: number | null
+  poengIInnAr?: boolean
+  poengIUtAr?: boolean
+  ikkeProRata?: boolean
 }
 
-function periode(id: number, fom: string | null, tom: string | null, valg: PeriodeValg = {}): Kap20Periode {
-  const { state = 'UENDRET', kilde = 'PEN', endretAv = 'PEN', versjon = 1, trygdetidsgrunnlagId = id } = valg
+/** En trygdetidsperiode slik PEN sender den. */
+export function periode(
+  id: number,
+  fom: string | null,
+  tom: string | null,
+  valg: PeriodeValg = {},
+): TrygdetidPeriodeDto {
+  const {
+    state = 'UENDRET',
+    kilde = 'PEN',
+    endretAv = 'PEN',
+    versjon = 1,
+    trygdetidsgrunnlagId = id,
+    poengIInnAr = false,
+    poengIUtAr = false,
+    ikkeProRata = false,
+  } = valg
   return {
     uuid: uuid(id),
     trygdetidsgrunnlagId,
@@ -161,50 +117,13 @@ function periode(id: number, fom: string | null, tom: string | null, valg: Perio
     land: 'NOR',
     fomDato: fom,
     tomDato: tom,
+    poengIInnAr,
+    poengIUtAr,
+    ikkeProRata,
     endretAv,
     grunnlagKildeCode: kilde,
     versjon,
-    lengde: state === 'LAGT_TIL' ? null : lengde(fom, tom),
   }
-}
-
-export function kap19(
-  id: number,
-  fom: string | null,
-  tom: string | null,
-  valg: PeriodeValg & { poengIInnAr?: boolean; poengIUtAr?: boolean } = {},
-): Kap19Periode {
-  const { poengIInnAr = false, poengIUtAr = false, ...rest } = valg
-  return { ...periode(id, fom, tom, rest), poengIInnAr, poengIUtAr }
-}
-
-export function kap20(id: number, fom: string | null, tom: string | null, valg: PeriodeValg = {}): Kap20Periode {
-  return periode(id, fom, tom, valg)
-}
-
-export function tilKap20(perioder: Kap19Periode[], idForskyvning = 100): Kap20Periode[] {
-  return perioder.map(({ poengIInnAr: _inn, poengIUtAr: _ut, ...p }, i) => ({
-    ...p,
-    uuid: uuid(Number(p.trygdetidsgrunnlagId ?? i) + idForskyvning),
-    trygdetidsgrunnlagId: p.trygdetidsgrunnlagId === null ? null : p.trygdetidsgrunnlagId + idForskyvning,
-  }))
-}
-
-/** Lengden PEN sender for et kapittel: `null` når en periode mangler fom eller tom. */
-export function periodeData<T extends Kap20Periode>(perioder: T[]): PeriodeData<T> {
-  const harDatoer = perioder.every(p => p.fomDato && p.tomDato)
-  return {
-    perioder,
-    lengde: harDatoer
-      ? summerPerioder(
-          perioder.filter(p => p.state !== 'FJERNET').map(p => ({ fom: p.fomDato ?? '', tom: p.tomDato ?? '' })),
-        )
-      : null,
-  }
-}
-
-function leggSammen(a: ArMndDager | null, b: ArMndDager | null): ArMndDager | null {
-  return a && b ? { ar: a.ar + b.ar, mnd: a.mnd + b.mnd, dager: a.dager + b.dager } : null
 }
 
 /* ---------- Inn- og utflytting ---------- */
@@ -506,37 +425,31 @@ export function omsorgspoeng(
 interface GrunnlagInput
   extends Omit<
     RegistrerTrygdetidGrunnlag,
-    'dato16år' | 'kapittel19' | 'kapittel20' | 'lengde' | 'medlemskapsunntak' | 'barn' | 'andreForeldresOmsorgspoengAar'
+    'dato16år' | 'perioder' | 'medlemskapsunntak' | 'barn' | 'andreForeldresOmsorgspoengAar'
   > {
   fodselsdato: string
   medlemskapsunntak?: Medlemskapsunntak[]
   barn?: Barn[]
   andreForeldresOmsorgspoengAar?: number[]
-  kapittel19: Kap19Periode[]
-  kapittel20: Kap20Periode[]
+  perioder: TrygdetidPeriodeDto[]
 }
 
 export function lagGrunnlag({
   fodselsdato,
-  kapittel19,
-  kapittel20,
+  perioder,
   medlemskapsunntak = [],
   barn = [],
   andreForeldresOmsorgspoengAar = [],
   ...rest
 }: GrunnlagInput): RegistrerTrygdetidGrunnlag {
   const [år, mnd, dag] = fodselsdato.split('-')
-  const kap19 = periodeData(kapittel19)
-  const kap20 = periodeData(kapittel20)
   return {
     ...rest,
     medlemskapsunntak,
     barn,
     andreForeldresOmsorgspoengAar,
     dato16år: `${Number(år) + 16}-${mnd}-${dag}`,
-    kapittel19: kap19,
-    kapittel20: kap20,
-    lengde: leggSammen(kap19.lengde, kap20.lengde),
+    perioder: { perioder },
   }
 }
 
@@ -544,12 +457,12 @@ export function sluttdato(fodselsdato: string) {
   return `${Number(fodselsdato.slice(0, 4)) + 66}-12-31`
 }
 
+/** Vurderingen PEN lagrer når aktiviteten går til manuell behandling: periodene fra grunnlaget. */
 export function foreløpigVurdering(
   grunnlag: RegistrerTrygdetidGrunnlag,
 ): VurderingRespons<RegistrerTrygdetidVurdering> {
-  const { kapittel19, kapittel20, lengde } = grunnlag
   return {
-    vurdering: { kapittel19, kapittel20, lengde },
+    vurdering: { perioder: grunnlag.perioder },
     vurdertTidspunkt: null,
     vurdertAvBrukerId: null,
     vurdertAvBrukerNavn: null,
@@ -558,14 +471,11 @@ export function foreløpigVurdering(
 }
 
 export function vurdering(
-  kapittel19: Kap19Periode[],
-  kapittel20: Kap20Periode[],
+  perioder: TrygdetidPeriodeDto[],
   vurdertAv: { tidspunkt: string; ident: string; navn: string } | null = null,
 ): VurderingRespons<RegistrerTrygdetidVurdering> {
-  const kap19 = periodeData(kapittel19)
-  const kap20 = periodeData(kapittel20)
   return {
-    vurdering: { kapittel19: kap19, kapittel20: kap20, lengde: leggSammen(kap19.lengde, kap20.lengde) },
+    vurdering: { perioder: { perioder } },
     vurdertTidspunkt: vurdertAv?.tidspunkt ?? null,
     vurdertAvBrukerId: vurdertAv?.ident ?? null,
     vurdertAvBrukerNavn: vurdertAv?.navn ?? null,

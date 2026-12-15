@@ -11,42 +11,38 @@ export interface ArMndDager {
   dager: number
 }
 
-interface TrygdetidPeriodeBase {
+/**
+ * En trygdetidsperiode. PEN skriver samme periode til både kapittel 19 og 20.
+ * Speiler PEN: `TrygdetidPeriode` i registrer_trygdetid/A200_RegistrerTrygdetid.kt
+ */
+export interface TrygdetidPeriodeDto {
   uuid: string
   trygdetidsgrunnlagId: number | null
   state: PeriodeState
   land: string // LandKode
-  fomDato: string | null
-  tomDato: string | null
+  fomDato: string | null // LocalDate
+  tomDato: string | null // LocalDate
+  poengIInnAr: boolean
+  poengIUtAr: boolean
+  ikkeProRata: boolean
   endretAv: string | null
   grunnlagKildeCode: string | null // GrunnlagKildeCode
   versjon: number | null
-  lengde: ArMndDager | null
 }
-
-export interface Kap19Periode extends TrygdetidPeriodeBase {
-  poengIInnAr: boolean
-  poengIUtAr: boolean
-}
-
-export type Kap20Periode = TrygdetidPeriodeBase
 
 export interface PeriodeData<T> {
   perioder: T[]
-  lengde: ArMndDager | null
 }
 
 export interface RegistrerTrygdetidGrunnlag {
   dato16år: string
   dato66årsutgang: string
   pensjonspoeng: Pensjonspoeng[]
+  perioder: PeriodeData<TrygdetidPeriodeDto>
   /** Barn fra PDL */
   barn: Barn[]
   /** År der en annen forelder til et felles barn har fått omsorgspoeng (barnets fødselsår til og med 18 år etter) */
   andreForeldresOmsorgspoengAar: number[]
-  kapittel19: PeriodeData<Kap19Periode>
-  kapittel20: PeriodeData<Kap20Periode>
-  lengde: ArMndDager | null
   innflyttingsHistorikk: Innflytting[]
   utflyttingsHistorikk: Utflytting[]
   /** Utelates av PEN når den er null */
@@ -56,10 +52,11 @@ export interface RegistrerTrygdetidGrunnlag {
   medlemskapsunntak: Medlemskapsunntak[]
 }
 
+/** Speiler PEN: `RegistrerTrygdetidVurdering`. `begrunnelse` sendes ved siden av, se aktivitet-api. */
 export interface RegistrerTrygdetidVurdering extends VurderingBase {
-  kapittel19: PeriodeData<Kap19Periode>
-  kapittel20: PeriodeData<Kap20Periode>
-  lengde: ArMndDager | null
+  perioder: PeriodeData<TrygdetidPeriodeDto>
+  /** Fritekst som tas med i vedtaksbrevet. Utelates av PEN når den er null. */
+  tekstIBrev?: string | null
 }
 
 /** Barn fra PDL. Speiler PEN: registrer_trygdetid/A200_RegistrerTrygdetid.kt */

@@ -1,7 +1,5 @@
 import type {
   HistoriskAdresse,
-  Kap19Periode,
-  Kap20Periode,
   Medlemskapsunntak,
   RegistrerTrygdetidGrunnlag,
   Utenlandsopphold,
@@ -337,7 +335,7 @@ function lagOpphold(
 }
 
 function fraRegistrertePerioder(grunnlag: RegistrerTrygdetidGrunnlag): OppholdINorge[] {
-  const perioder: (Kap19Periode | Kap20Periode)[] = [...grunnlag.kapittel19.perioder, ...grunnlag.kapittel20.perioder]
+  const perioder = grunnlag.perioder.perioder
   const intervaller = perioder
     .filter(p => p.state !== 'FJERNET' && p.fomDato)
     .map(p => ({ fra: p.fomDato ?? '', til: p.tomDato }))

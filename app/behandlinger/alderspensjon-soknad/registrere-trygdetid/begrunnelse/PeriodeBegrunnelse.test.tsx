@@ -9,7 +9,7 @@ describe('PeriodeBegrunnelseModal', () => {
   it('viser datoene, adressene, MEDL, søknaden og opptjeningen for perioden', () => {
     const { grunnlag } = mocks.mangeFlyttinger
     const begrunnelse = lagPeriodeBegrunnelse(
-      { uuid: 'x', fomDato: '1974-07-11', tomDato: '1981-04-30', grunnlagKildeCode: 'PEN', lengde: null },
+      { uuid: 'x', fomDato: '1974-07-11', tomDato: '1981-04-30', grunnlagKildeCode: 'PEN' },
       grunnlag,
       finnOppholdINorge(grunnlag),
       kode => (kode === 'NLD' ? 'Nederland' : (kode ?? null)),

@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest'
-import { gjeldendeKapitler } from '../opphold/bruk-dato'
 import { finnOppholdINorge } from '../opphold/opphold-i-norge'
 import mocks from '../registrere-trygdetid.mock'
 import { type TrygdetidPeriode, tilTrygdetidstabell } from '../trygdetid-perioder'
@@ -11,7 +10,7 @@ const landnavn = (kode: string | null | undefined) => kode ?? null
 function begrunnelser(scenario: keyof typeof mocks) {
   const { grunnlag, vurdering } = mocks[scenario]
   const opphold = finnOppholdINorge(grunnlag)
-  const { perioder } = tilTrygdetidstabell(vurdering?.vurdering ?? null, gjeldendeKapitler(grunnlag.dato16år))
+  const perioder = tilTrygdetidstabell(vurdering?.vurdering?.perioder ?? grunnlag.perioder)
   return perioder.map(p => lagPeriodeBegrunnelse(p, grunnlag, opphold, landnavn, I_DAG))
 }
 
@@ -20,7 +19,6 @@ const periode = (fomDato: string | null, tomDato: string | null): TrygdetidPerio
   fomDato,
   tomDato,
   grunnlagKildeCode: 'SAKSB',
-  lengde: null,
 })
 
 describe('lagPeriodeBegrunnelse', () => {

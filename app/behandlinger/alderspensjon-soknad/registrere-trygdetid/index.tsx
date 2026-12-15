@@ -1,15 +1,19 @@
-import { BodyShort, Button, Heading, HStack, InlineMessage, VStack } from '@navikt/ds-react'
+import { BodyShort, Button, Heading, HStack, InlineMessage, Textarea, VStack } from '@navikt/ds-react'
 import { type FormEvent, useEffect, useMemo, useRef, useState } from 'react'
 import { data, Form, redirect, useFetcher, useOutletContext } from 'react-router'
 import { createAktivitetApi } from '~/api/aktivitet-api'
 import { createKodeverkApi, tilTermer } from '~/api/kodeverk-api'
 import type { Kodetermer } from '~/api/kodeverk-api/kodeverk'
 import AktivitetVurderingLayout from '~/components/shared/AktivitetVurderingLayout'
+import BegrunnelseField from '~/components/shared/BegrunnelseField'
 import { PopoutSeksjon } from '~/components/shared/popout/PopoutSeksjon'
+import { userContext } from '~/context/user-context'
+import { Features } from '~/features'
 import { useIsSubmitting } from '~/hooks/use-is-submitting'
 import type { AktivitetComponentProps } from '~/types/aktivitet-component'
 import type { AktivitetOutletContext } from '~/types/aktivitetOutletContext'
 import { formatDateToNorwegian } from '~/utils/date'
+import { isFeatureEnabled } from '~/utils/unleash.server'
 import type { Route } from './+types'
 import { lagPeriodeBegrunnelse } from './begrunnelse/periode-begrunnelse'
 import { AdresseTabell } from './grunnlag/AdresseTabell'
@@ -20,9 +24,7 @@ import { MedlemskapTabell } from './grunnlag/MedlemskapTabell'
 import { MEDL_KODEVERK, type MedlKodeverk } from './grunnlag/medl-kodeverk'
 import PensjonspoengTabell from './grunnlag/PensjonspoengTabell'
 import UtenlandsoppholdTabell from './grunnlag/UtenlandsoppholdTabell'
-import { brukDato, gjeldendeKapitler, registrertDato, type Side } from './opphold/bruk-dato'
-import { OppholdINorgeOversikt } from './opphold/OppholdINorgeOversikt'
-import { finnOppholdINorge, type OppholdINorge } from './opphold/opphold-i-norge'
+import { finnOppholdINorge } from './opphold/opphold-i-norge'
 import { PeriodeTabell } from './PeriodeTabell'
 import {
   finnLagringsstatus,
@@ -33,6 +35,7 @@ import {
   parseVurdering,
   signaturer,
   type TrygdetidPeriode,
+  tilTekster,
   tilTrygdetidstabell,
   tilVurderingPayload,
 } from './trygdetid-perioder'
@@ -44,7 +47,7 @@ export function meta() {
 
 const LANDKODER = 'Landkoder'
 
-export async function loader({ params, request }: Route.LoaderArgs) {
+export async function loader({ params, request, context }: Route.LoaderArgs) {
   const { behandlingId, aktivitetId } = params
 
   const api = createAktivitetApi<RegistrerTrygdetidAktivitet>({
@@ -76,11 +79,14 @@ export async function loader({ params, request }: Route.LoaderArgs) {
     hentMedlKodeverk(),
   ])
 
+  const { enhet } = context.get(userContext)
+
   return {
     grunnlag,
     vurdering,
     landkoder,
     medlKodeverk,
+    visNotat: isFeatureEnabled(Features.NOTAT, { enhet }),
   }
 }
 
@@ -109,7 +115,7 @@ export async function action({ params, request }: Route.ActionArgs) {
     }
   }
 
-  if (!vurdering || harFeil([...vurdering.kapittel19.perioder, ...vurdering.kapittel20.perioder])) {
+  if (!vurdering || harFeil(vurdering.perioder.perioder)) {
     return data({ feil: 'Trygdetidsperiodene er ikke gyldige' }, { status: 400 })
   }
 
@@ -122,7 +128,7 @@ export async function action({ params, request }: Route.ActionArgs) {
 }
 
 export default function RegistrereTrygdetidRoute({ loaderData, actionData }: Route.ComponentProps) {
-  const { grunnlag, vurdering, landkoder, medlKodeverk } = loaderData
+  const { grunnlag, vurdering, landkoder, medlKodeverk, visNotat } = loaderData
   const { aktivitet, behandling, avbrytAktivitet, readOnly } = useOutletContext<AktivitetOutletContext>()
 
   return (
@@ -132,6 +138,7 @@ export default function RegistrereTrygdetidRoute({ loaderData, actionData }: Rou
       vurdering={vurdering}
       landkoder={landkoder}
       medlKodeverk={medlKodeverk}
+      visNotat={visNotat}
       aktivitet={aktivitet}
       behandling={behandling}
       avbrytAktivitet={avbrytAktivitet}
@@ -155,14 +162,17 @@ function RegistrereTrygdetid({
   serverFeil,
   landkoder,
   medlKodeverk,
+  visNotat,
 }: RegistrereTrygdetidProps) {
   const isSubmitting = useIsSubmitting()
   const landnavn = useMemo(() => lagLandnavn(landkoder), [landkoder])
 
-  const kapitler = useMemo(() => gjeldendeKapitler(grunnlag.dato16år), [grunnlag.dato16år])
-  const tabell = useMemo(() => tilTrygdetidstabell(vurdering, kapitler), [vurdering, kapitler])
+  // Uten foreløpig vurdering fra PEN starter vi fra periodene i grunnlaget
+  const opprinnelig = useMemo(() => vurdering ?? { perioder: grunnlag.perioder }, [vurdering, grunnlag.perioder])
+  const tabell = useMemo(() => tilTrygdetidstabell(opprinnelig.perioder), [opprinnelig])
 
-  const [perioder, setPerioder] = useState<TrygdetidPeriode[]>(tabell.perioder)
+  const [perioder, setPerioder] = useState<TrygdetidPeriode[]>(tabell)
+  const [tekster, setTekster] = useState(() => tilTekster(vurdering))
   const [visValideringsfeil, setVisValideringsfeil] = useState(false)
   const [valgteOpptjeningsar, setValgteOpptjeningsar] = useState<string[]>([])
 
@@ -174,18 +184,9 @@ function RegistrereTrygdetid({
     [perioder, grunnlag, opphold, landnavn],
   )
 
-  const valgtIOpphold = (o: OppholdINorge): Record<Side, string | null> => ({
-    fom: registrertDato(perioder, o, 'fom'),
-    tom: registrertDato(perioder, o, 'tom'),
-  })
-
-  const velgDato = (o: OppholdINorge, side: Side, dato: string) => {
-    setPerioder(perioder => brukDato(perioder, o, side, dato, () => nyPeriode(crypto.randomUUID())))
-  }
-
   const payload = useMemo(
-    () => JSON.stringify(tilVurderingPayload(perioder, tabell.koblinger, kapitler, vurdering)),
-    [perioder, tabell.koblinger, kapitler, vurdering],
+    () => JSON.stringify(tilVurderingPayload(perioder, opprinnelig, tekster)),
+    [perioder, opprinnelig, tekster],
   )
   const radSignaturer = useMemo(() => signaturer(perioder), [perioder])
 
@@ -195,7 +196,7 @@ function RegistrereTrygdetid({
   const debounceTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   // Radene slik de var i siste lagring som gikk gjennom, og i lagringen som er sendt.
-  const [lagret, setLagret] = useState(() => signaturer(tabell.perioder))
+  const [lagret, setLagret] = useState(() => signaturer(tabell))
   const [sendt, setSendt] = useState<Map<string, string> | null>(null)
   const sendtRef = useRef(sendt)
 
@@ -252,6 +253,13 @@ function RegistrereTrygdetid({
         <Heading level="2" size="small">
           Registrer trygdetid
         </Heading>
+        {visNotat && (
+          <BegrunnelseField
+            readOnly={readOnly}
+            defaultValue={tekster.begrunnelse}
+            onChange={e => setTekster(t => ({ ...t, begrunnelse: e.target.value }))}
+          />
+        )}
         {visValideringsfeil && harValideringsfeil && (
           <InlineMessage status="error" size="small">
             Rett opp feilene i trygdetidsperiodene før du fortsetter.
@@ -307,15 +315,6 @@ function RegistrereTrygdetid({
         </HStack>
       </AktivitetVurderingLayout.Section>
       <AktivitetVurderingLayout.Section>
-        <OppholdINorgeOversikt
-          opphold={opphold}
-          valgt={valgtIOpphold}
-          readOnly={readOnly}
-          landnavn={landnavn}
-          onVelg={velgDato}
-        />
-      </AktivitetVurderingLayout.Section>
-      <AktivitetVurderingLayout.Section>
         <PeriodeTabell
           tittel="Trygdetid i Norge"
           perioder={perioder}
@@ -328,6 +327,17 @@ function RegistrereTrygdetid({
           onOppdater={(uuid, endring) => setPerioder(perioder => oppdaterPeriode(perioder, uuid, endring))}
           onFjern={uuid => setPerioder(perioder => fjernPeriode(perioder, uuid))}
           onLeggTil={() => setPerioder(perioder => [...perioder, nyPeriode(crypto.randomUUID())])}
+        />
+      </AktivitetVurderingLayout.Section>
+      <AktivitetVurderingLayout.Section>
+        <Textarea
+          label="Tekst i brev"
+          description={!readOnly && 'Teksten tas med i vedtaksbrevet.'}
+          size="small"
+          minRows={4}
+          readOnly={readOnly}
+          value={tekster.tekstIBrev ?? ''}
+          onChange={e => setTekster(t => ({ ...t, tekstIBrev: e.target.value }))}
         />
       </AktivitetVurderingLayout.Section>
       <AktivitetVurderingLayout.Section>

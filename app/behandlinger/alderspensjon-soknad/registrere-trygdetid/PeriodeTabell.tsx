@@ -14,6 +14,7 @@ import { BegrunnelseKnapp, PeriodeBegrunnelseModal } from './begrunnelse/Periode
 import type { PeriodeBegrunnelse } from './begrunnelse/periode-begrunnelse'
 import type { Landnavn } from './grunnlag/landnavn'
 import type { MedlKodeverk } from './grunnlag/medl-kodeverk'
+import { beregnLengde } from './lengde'
 import { type Lagringsstatus, type PeriodeFeil, type TrygdetidPeriode, validerPeriode } from './trygdetid-perioder'
 import type { ArMndDager } from './types'
 
@@ -170,7 +171,10 @@ export function PeriodeTabell({
     {
       id: 'trygdetid',
       header: 'Trygdetid',
-      bodyCell: periode => (periode.lengde ? formatLengde(periode.lengde) : '-'),
+      bodyCell: periode => {
+        const lengde = beregnLengde(periode.fomDato, periode.tomDato)
+        return lengde ? formatLengde(lengde) : '-'
+      },
     },
     {
       id: 'kilde',
@@ -216,7 +220,7 @@ export function PeriodeTabell({
       {begrunnelse && (
         <PeriodeBegrunnelseModal
           begrunnelse={åpenPeriode ? begrunnelse(åpenPeriode) : null}
-          lengde={åpenPeriode?.lengde ?? null}
+          lengde={åpenPeriode ? beregnLengde(åpenPeriode.fomDato, åpenPeriode.tomDato) : null}
           landnavn={landnavn}
           medlKodeverk={medlKodeverk}
           onClose={() => setÅpenUuid(null)}
