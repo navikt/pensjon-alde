@@ -5,11 +5,15 @@ import {
   PlusIcon,
   TrashIcon,
 } from '@navikt/aksel-icons'
-import { Box, Button, DatePicker, Heading, HStack, Loader, useDatepicker, VStack } from '@navikt/ds-react'
+import { Button, DatePicker, Heading, HStack, Loader, useDatepicker, VStack } from '@navikt/ds-react'
 import { DataGrid } from '@navikt/ds-react/PREVIEW/DataGrid'
 import { format } from 'date-fns'
-import { type ReactNode, useEffect, useRef } from 'react'
+import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { parseDate } from '~/utils/date'
+import { BegrunnelseKnapp, PeriodeBegrunnelseModal } from './begrunnelse/PeriodeBegrunnelse'
+import type { PeriodeBegrunnelse } from './begrunnelse/periode-begrunnelse'
+import type { Landnavn } from './grunnlag/landnavn'
+import type { MedlKodeverk } from './grunnlag/medl-kodeverk'
 import { type Lagringsstatus, type PeriodeFeil, type TrygdetidPeriode, validerPeriode } from './trygdetid-perioder'
 import type { ArMndDager } from './types'
 
@@ -84,6 +88,10 @@ type PeriodeTabellProps = {
   readOnly: boolean
   visValideringsfeil: boolean
   lagringsstatus: (periode: TrygdetidPeriode) => Lagringsstatus
+  /** Grunnlaget som støtter perioden. Utelates for å skjule kolonnen. */
+  begrunnelse?: (periode: TrygdetidPeriode) => PeriodeBegrunnelse
+  landnavn: Landnavn
+  medlKodeverk: MedlKodeverk
   onOppdater: (uuid: string, endring: Partial<Pick<TrygdetidPeriode, 'fomDato' | 'tomDato'>>) => void
   onFjern: (uuid: string) => void
   onLeggTil: () => void
@@ -95,26 +103,36 @@ export function PeriodeTabell({
   readOnly,
   visValideringsfeil,
   lagringsstatus,
+  begrunnelse,
+  landnavn,
+  medlKodeverk,
   onOppdater,
   onFjern,
   onLeggTil,
 }: PeriodeTabellProps) {
+  const [åpenUuid, setÅpenUuid] = useState<string | null>(null)
+  const åpenPeriode = perioder.find(p => p.uuid === åpenUuid) ?? null
   const feilFor = (periode: TrygdetidPeriode): PeriodeFeil => (visValideringsfeil ? validerPeriode(periode) : {})
 
   const kolonner: DataGrid.Columns<TrygdetidPeriode> = []
 
-  if (!readOnly) {
+  if (!readOnly || begrunnelse) {
     kolonner.push({
-      id: 'lagret',
-      header: 'Lagret',
-      width: { value: '7ch' },
-      headerCell: <Box width="7ch">Lagret</Box>,
+      id: 'status',
+      header: 'Status',
       bodyCell: periode => {
         const status = lagringsstatus(periode)
         const { tekst, ikon } = LAGRINGSSTATUS[status]
         return (
-          <HStack width="7ch" justify="center" data-lagringsstatus={status}>
-            {ikon(tekst)}
+          <HStack gap="space-8" align="center" wrap={false}>
+            {!readOnly && (
+              <HStack width={IKON_STØRRELSE} justify="center" flexShrink="0" data-lagringsstatus={status}>
+                {ikon(tekst)}
+              </HStack>
+            )}
+            {begrunnelse && (
+              <BegrunnelseKnapp begrunnelse={begrunnelse(periode)} onÅpne={() => setÅpenUuid(periode.uuid)} />
+            )}
           </HStack>
         )
       },
@@ -165,6 +183,7 @@ export function PeriodeTabell({
     kolonner.push({
       id: 'handlinger',
       header: 'Handlinger',
+      headerCell: <span className="aksel-sr-only">Handlinger</span>,
       bodyCell: periode => (
         <Button
           type="button"
@@ -194,6 +213,15 @@ export function PeriodeTabell({
       <DataGrid columns={kolonner} data={perioder} getRowId={periode => periode.uuid}>
         <DataGrid.Table layout="auto" stickyHeader={false} emptyContent="Ingen perioder registrert" />
       </DataGrid>
+      {begrunnelse && (
+        <PeriodeBegrunnelseModal
+          begrunnelse={åpenPeriode ? begrunnelse(åpenPeriode) : null}
+          lengde={åpenPeriode?.lengde ?? null}
+          landnavn={landnavn}
+          medlKodeverk={medlKodeverk}
+          onClose={() => setÅpenUuid(null)}
+        />
+      )}
     </VStack>
   )
 }

@@ -11,6 +11,7 @@ import type { AktivitetComponentProps } from '~/types/aktivitet-component'
 import type { AktivitetOutletContext } from '~/types/aktivitetOutletContext'
 import { formatDateToNorwegian } from '~/utils/date'
 import type { Route } from './+types'
+import { lagPeriodeBegrunnelse } from './begrunnelse/periode-begrunnelse'
 import { AdresseTabell } from './grunnlag/AdresseTabell'
 import { BarnTabell } from './grunnlag/BarnTabell'
 import { InnOgUtvandringTabell } from './grunnlag/InnOgUtvandringTabell'
@@ -168,6 +169,10 @@ function RegistrereTrygdetid({
   const harValideringsfeil = harFeil(perioder)
 
   const opphold = useMemo(() => finnOppholdINorge(grunnlag), [grunnlag])
+  const begrunnelser = useMemo(
+    () => new Map(perioder.map(p => [p.uuid, lagPeriodeBegrunnelse(p, grunnlag, opphold, landnavn)])),
+    [perioder, grunnlag, opphold, landnavn],
+  )
 
   const valgtIOpphold = (o: OppholdINorge): Record<Side, string | null> => ({
     fom: registrertDato(perioder, o, 'fom'),
@@ -317,6 +322,9 @@ function RegistrereTrygdetid({
           readOnly={readOnly}
           visValideringsfeil={visValideringsfeil}
           lagringsstatus={lagringsstatus}
+          begrunnelse={p => begrunnelser.get(p.uuid) ?? lagPeriodeBegrunnelse(p, grunnlag, opphold, landnavn)}
+          landnavn={landnavn}
+          medlKodeverk={medlKodeverk}
           onOppdater={(uuid, endring) => setPerioder(perioder => oppdaterPeriode(perioder, uuid, endring))}
           onFjern={uuid => setPerioder(perioder => fjernPeriode(perioder, uuid))}
           onLeggTil={() => setPerioder(perioder => [...perioder, nyPeriode(crypto.randomUUID())])}

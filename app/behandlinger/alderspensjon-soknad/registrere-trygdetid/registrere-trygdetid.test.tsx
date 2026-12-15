@@ -128,6 +128,21 @@ describe('registrere-trygdetid med mockscenarioene', () => {
     expect(html).toContain('Søknaden oppgir opphold i Tyrkia')
   })
 
+  it('viser lagringsstatus og avvik eller OK i samme kolonne, og åpner grunnlaget for perioden', () => {
+    const html = render('standard')
+    expect(html).toContain('>Status<')
+    expect(html.match(/aria-haspopup="dialog"/g)).toHaveLength(2)
+    expect(html).toMatch(/>1 avvik</)
+    expect(html).toContain('data-begrunnelse-status="warning"')
+    expect(render('bosattHeleLivet')).toMatch(/>OK</)
+  })
+
+  it('viser knappen for grunnlaget også når aktiviteten er fullført', () => {
+    const html = render('ferdigVurdert', { readOnly: true })
+    expect(html).toContain('aria-haspopup="dialog"')
+    expect(html).not.toContain('>Fjern<')
+  })
+
   it('markerer datoen som står i tabellen', () => {
     const html = render('standard')
     expect(html).toMatch(/value="1991-02-15"[^>]*checked|checked[^>]*value="1991-02-15"/)
