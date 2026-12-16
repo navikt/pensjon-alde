@@ -20,3 +20,38 @@
   font-size: var(--ax-font-size-heading-xsmall);
   font-weight: var(--ax-font-weight-bold);
 }
+
+.stepper {
+  position: relative;
+}
+
+.stepperKnapp {
+  position: absolute;
+  inset-block-start: var(--ax-space-32);
+  inset-inline-start: 0;
+  z-index: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid var(--ax-neutral-300);
+  border-radius: 0;
+  background-color: var(--ax-bg-neutral-soft);
+  color: var(--ax-text-neutral);
+  cursor: pointer;
+
+  &:hover {
+    background-color: var(--ax-bg-accent-soft);
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--ax-border-focus);
+    outline-offset: 2px;
+  }
+}
+
+.stepperSkjult .stepperKnappIkon {
+  transform: rotate(180deg);
+}

@@ -1,4 +1,4 @@
-import { BugIcon, CheckmarkHeavyIcon, RobotSmileIcon } from '@navikt/aksel-icons'
+import { BugIcon, CheckmarkHeavyIcon, ChevronLeftIcon, RobotSmileIcon } from '@navikt/aksel-icons'
 import {
   BodyLong,
   BodyShort,
@@ -10,8 +10,10 @@ import {
   Process,
   Show,
   Textarea,
+  Tooltip,
   VStack,
 } from '@navikt/ds-react'
+import clsx from 'clsx'
 import React, { useEffect, useRef, useState } from 'react'
 import {
   Form,
@@ -302,6 +304,23 @@ export default function Behandling({ loaderData }: Route.ComponentProps) {
   const ref = useRef<HTMLDialogElement>(null)
 
   const avbrytAktivitet = () => ref.current?.showModal()
+  const [stepperSkjult, setStepperSkjult] = useState(false)
+  const stepperId = React.useId()
+  const stepperKnappTekst = stepperSkjult ? 'Åpne aktiviteter' : 'Lukk aktiviteter'
+  const stepperKnapp = (
+    <Tooltip content={stepperKnappTekst}>
+      <button
+        type="button"
+        className={behandlingStyles.stepperKnapp}
+        aria-label={stepperKnappTekst}
+        aria-expanded={!stepperSkjult}
+        aria-controls={stepperId}
+        onClick={() => setStepperSkjult(skjult => !skjult)}
+      >
+        <ChevronLeftIcon aria-hidden fontSize="1.5rem" className={behandlingStyles.stepperKnappIkon} />
+      </button>
+    </Tooltip>
+  )
 
   // Rekkefølgen kommer fra backend (sortert på gruppe og orden)
   const visibleAktiviteter = React.useMemo(
@@ -430,8 +449,16 @@ export default function Behandling({ loaderData }: Route.ComponentProps) {
     <>
       <HStack justify="start" wrap={false} style={{ flex: 1 }}>
         <Show asChild above="2xl">
-          <Box borderWidth="0 1 0 0" borderColor="neutral-subtle" className={behandlingStyles.pennyVenstremenyBredde}>
-            <VStack>
+          <Box
+            borderWidth={stepperSkjult ? '0' : '0 1 0 0'}
+            borderColor="neutral-subtle"
+            className={clsx(
+              behandlingStyles.stepper,
+              stepperSkjult ? behandlingStyles.stepperSkjult : behandlingStyles.pennyVenstremenyBredde,
+            )}
+          >
+            {stepperKnapp}
+            <Box id={stepperId} hidden={stepperSkjult}>
               <Box paddingBlock="space-24" paddingInline="space-44" borderWidth="0 0 1 0" borderColor="neutral-subtle">
                 <BodyShort as="h2" size="small" weight="semibold">
                   {behandling.processName}
@@ -475,7 +502,7 @@ export default function Behandling({ loaderData }: Route.ComponentProps) {
                   })}
                 </VStack>
               </Box>
-            </VStack>
+            </Box>
           </Box>
         </Show>
 
