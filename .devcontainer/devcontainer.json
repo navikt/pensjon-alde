@@ -1,0 +1,63 @@
+{
+  // Codespace / devcontainer for ALDE i mock-modus.
+  // Trenger ingen secrets, naisdevice eller tilgang til backends – all data kommer fra app/mocks.
+  // Se docs/CODESPACES.md for brukerveiledning.
+  "name": "ALDE (mock)",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
+  "features": {
+    "ghcr.io/devcontainers/features/node:1": {
+      "version": "26.13.0"
+    },
+    "ghcr.io/devcontainers/features/github-cli:1": {}
+  },
+
+  "hostRequirements": {
+    "cpus": 4
+  },
+
+  // .env.test har dummy-verdier som holder for mock-modus (samme som e2e-testene bruker)
+  "postCreateCommand": "npm install -g pnpm@12.15.0 && cp -n .env.test .env && pnpm install --frozen-lockfile",
+
+  // Hent siste versjon av branchen hver gang codespacet starter/gjenopptas (se update.sh)
+  "postStartCommand": "bash .devcontainer/update.sh",
+
+  // Start appen automatisk hver gang noen åpner codespacet
+  "postAttachCommand": {
+    "app": "pnpm dev:mock"
+  },
+
+  "forwardPorts": [3001],
+  "portsAttributes": {
+    "3001": {
+      "label": "ALDE (mock)",
+      "onAutoForward": "openPreview"
+    }
+  },
+
+  // Brukerne skal bare se appen (preview i midten) og Copilot Chat (til høyre) – ikke koden.
+  // Endringer er ad-hoc og forsvinner når codespacet slettes.
+  "customizations": {
+    "vscode": {
+      "extensions": ["GitHub.copilot", "GitHub.copilot-chat"],
+      "settings": {
+        // Ikke spør om å stole på mappen – codespacet er en kopi av vårt eget repo
+        "security.workspace.trust.enabled": false,
+        // Chat til høyre, preview av appen i editor-området
+        "workbench.secondarySideBar.defaultVisibility": "visibleInWorkspace",
+        "chat.agent.enabled": true,
+
+        // Skjul det som handler om kode
+        "workbench.activityBar.location": "hidden",
+        "workbench.startupEditor": "none",
+        "workbench.tips.enabled": false,
+        "workbench.welcomePage.walkthroughs.openOnInstall": false,
+        "workbench.editor.enablePreview": true,
+        "terminal.integrated.hideOnStartup": "always",
+        "editor.minimap.enabled": false,
+        "breadcrumbs.enabled": false,
+        "git.autofetch": false,
+        "git.openRepositoryInParentFolders": "never"
+      }
+    }
+  }
+}
