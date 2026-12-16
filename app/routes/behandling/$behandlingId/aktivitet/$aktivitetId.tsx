@@ -4,6 +4,7 @@ import { Outlet, redirect, useOutlet, useOutletContext, useRouteLoaderData } fro
 import { createBehandlingApi } from '~/api/behandling-api'
 import AktivitetDebug from '~/components/AktivitetDebug'
 import Feilvisning from '~/components/Feilvisning'
+import { useLukkPopoutVedFortsett } from '~/components/shared/popout/use-lukk-popout-ved-fortsett'
 import type { loader as rootLoader } from '~/root'
 import { type AktivitetDTO, AktivitetStatus } from '~/types/behandling'
 import { isAktivitetDebugEnabled } from '~/utils/env.server'
@@ -62,6 +63,7 @@ export default function Aktivitet({ loaderData }: Route.ComponentProps) {
   const { behandling, aktivitet, showDebug } = loaderData
   const outlet = useOutlet()
   const { avbrytAktivitet } = useOutletContext<{ avbrytAktivitet: () => void }>()
+  useLukkPopoutVedFortsett()
 
   return (
     <Page.Block className="aktivitet">
