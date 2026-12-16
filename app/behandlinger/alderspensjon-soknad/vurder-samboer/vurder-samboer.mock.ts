@@ -37,10 +37,10 @@ export default {
       samboer: {
         fnr: '98765432100',
         navn: {
-          fornavn: 'Kari',
+          fornavn: 'GLAD',
           mellomnavn: null,
-          etternavn: 'Hansen',
-          forkortetNavn: 'Hansen Kari',
+          etternavn: 'DAME',
+          forkortetNavn: 'DAME GLAD',
         },
         gjeldendeSak: {
           saktype: 'Alderspensjon',

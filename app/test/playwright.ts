@@ -42,12 +42,16 @@ export const test = base.extend<{ sidefeil: string[] }>({
 export { expect }
 
 /**
- * URL til aktiviteten i et mockscenario: `/behandling/<behandlingId>/aktivitet/<aktivitetId>/<behandling>/<aktivitet>`.
- * Rutesegmentene hentes fra handlerName i `app/mocks/data/behandling-<behandlingId>.json`, slik at testen
- * bruker samme behandling som mock-serveren.
+ * URL til aktiviteten i et mockscenario.
+ *
+ * - Med `app/mocks/data/behandling-<behandlingId>.json`: hele ruten, med segmentene fra handlerName i filen.
+ * - Uten fil lager mock-serveren behandlingen fra scenarioet. Da brukes `/behandling/<id>/aktivitet/<id>`, og
+ *   aktivitetsruten sender videre til riktig implementasjon.
  */
 export function aktivitetUrl({ behandlingId, aktivitetId }: Pick<AktivitetMock, 'behandlingId' | 'aktivitetId'>) {
   const fil = path.join(process.cwd(), 'app', 'mocks', 'data', `behandling-${behandlingId}.json`)
+  if (!fs.existsSync(fil)) return `/behandling/${behandlingId}/aktivitet/${aktivitetId}`
+
   const behandling = JSON.parse(fs.readFileSync(fil, 'utf-8')) as {
     handlerName: string
     aktiviteter: { aktivitetId: number; handlerName: string | null }[]

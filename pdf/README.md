@@ -81,7 +81,7 @@ Content-Type: application/json
       "vurdering": {
         /* objekt */
       },
-      "vurdertAvBrukerNavn": "Kari Nordmann",
+      "vurdertAvBrukerNavn": "NØYAKTIG SAKSBEHANDLER",
       "vurdertAvBrukerId": "Z999999",
       "vurdertTidspunkt": "2025-01-14T10:22:00Z"
     }

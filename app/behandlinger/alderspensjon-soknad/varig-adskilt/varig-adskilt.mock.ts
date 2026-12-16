@@ -1,19 +1,24 @@
 import type { AktivitetMocks } from '~/mocks/aktivitet-mock'
 import type { VarigAdskiltAktivitet } from './types'
 
-// Mockdata for aktiviteten. Behandlingen ligger i app/mocks/data/behandling-1000003.json (se app/mocks/aktivitet-mock.ts).
+// Mockdata for aktiviteten. Behandlingen lages av mock-serveren (se app/mocks/aktivitet-mock.ts).
 export default {
   standard: {
     behandlingId: 1000003,
     aktivitetId: 9030001,
+    behandling: {
+      person: { fornavn: 'GLAD', etternavn: 'DAME', fnr: '12345678901', fodselsdato: '1963-07-22' },
+      aktivitetNavn: 'Varig adskilt',
+      aktivitetType: 'FleksibelApSakVarigAdskiltAktivitet',
+    },
     grunnlag: {
       soker: {
         fnr: '12345678901',
         navn: {
-          fornavn: 'Kari',
+          fornavn: 'GLAD',
           mellomnavn: null,
-          etternavn: 'Hansen',
-          forkortetNavn: 'Hansen Kari',
+          etternavn: 'DAME',
+          forkortetNavn: 'DAME GLAD',
         },
       },
       sokersBostedsadresser: [
@@ -51,10 +56,10 @@ export default {
       ektefellePartner: {
         fnr: '98765432100',
         navn: {
-          fornavn: 'Ola',
+          fornavn: 'TRIVELIG',
           mellomnavn: null,
-          etternavn: 'Hansen',
-          forkortetNavn: 'Hansen Ola',
+          etternavn: 'EKTEMANN',
+          forkortetNavn: 'EKTEMANN TRIVELIG',
         },
         bostedsadresser: [
           {

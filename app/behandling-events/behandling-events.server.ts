@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { Consumer, MessagesStreamModes, stringDeserializers } from '@platformatic/kafka'
 import { Gauge, register } from '@prometheus-io/client'
 import type { BehandlingDTO } from '~/types/behandling'
+import { isMockEnv } from '~/utils/env.server'
 import { parseBehandlingEvent } from './parse-behandling-event'
 
 type Subscription = { onEvent: (event: BehandlingDTO) => void; onClose: () => void }
@@ -72,6 +73,8 @@ function closeAllSubscriptions() {
 }
 
 async function startConsumer() {
+  if (isMockEnv) throw new Error('Kafka is disabled in mock mode')
+
   const { KAFKA_BROKERS, KAFKA_CERTIFICATE, KAFKA_PRIVATE_KEY, KAFKA_CA, BEHANDLING_KAFKA_TOPIC } = process.env
   if (!KAFKA_BROKERS || !BEHANDLING_KAFKA_TOPIC) {
     throw new Error(
@@ -162,6 +165,6 @@ export function subscribe(behandlingId: number, subscription: Subscription): () 
   }
 }
 
-if (process.env.KAFKA_BROKERS && process.env.BEHANDLING_KAFKA_TOPIC) {
+if (!isMockEnv && process.env.KAFKA_BROKERS && process.env.BEHANDLING_KAFKA_TOPIC) {
   connect().catch(error => console.error('[behandling-events] Could not connect to Kafka at startup', error))
 }
