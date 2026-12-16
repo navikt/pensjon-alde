@@ -20,6 +20,10 @@ async function finnAktivitetMock(aktivitetId: string) {
   return etterAktivitetId.get(Number(aktivitetId))?.mock ?? null
 }
 
+function mockKodeverkBetydninger(kodeverksnavn: string): Record<string, unknown[]> {
+  return loadMockData(`kodeverk/${kodeverksnavn}.json`)?.betydninger ?? {}
+}
+
 // Function to load mock data from JSON files
 function loadMockData(filename: string) {
   try {
@@ -43,6 +47,23 @@ const behandlingOverrides = new Map<string, Record<string, unknown>>()
 
 // Define handlers for API endpoints
 const handlers = [
+  http.get('*/api/v1/kodeverk', ({ request }) => {
+    console.log(`🎯 MSW intercepted request to: ${request.url}`)
+    const mappe = path.join(process.cwd(), 'app', 'mocks', 'data', 'kodeverk')
+    const filer = fs.existsSync(mappe) ? fs.readdirSync(mappe).map(f => f.replace(/\.json$/, '')) : []
+    return HttpResponse.json({ kodeverksnavn: filer })
+  }),
+
+  http.get('*/api/v1/kodeverk/:kodeverksnavn/koder', ({ params, request }) => {
+    console.log(`🎯 MSW intercepted request to: ${request.url}`)
+    return HttpResponse.json({ koder: Object.keys(mockKodeverkBetydninger(String(params.kodeverksnavn))) })
+  }),
+
+  http.get('*/api/v1/kodeverk/:kodeverksnavn/koder/betydninger', ({ params, request }) => {
+    console.log(`🎯 MSW intercepted request to: ${request.url}`)
+    return HttpResponse.json({ betydninger: mockKodeverkBetydninger(String(params.kodeverksnavn)) })
+  }),
+
   // GET /api/saksbehandling/alde/me - mock user
   http.get('*/api/saksbehandling/alde/me', ({ request }) => {
     console.log(`🎯 MSW intercepted request to: ${request.url}`)
