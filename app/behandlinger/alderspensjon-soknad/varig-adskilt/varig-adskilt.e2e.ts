@@ -1,11 +1,10 @@
-import { aktivitetUrl, ETTER_LAGRING, expect, gaTil, sendInn, test, testAvbrytDelAuto } from '~/test/playwright'
-import mocks from './varig-adskilt.mock'
+import { aktivitetUrl, ETTER_LAGRING, expect, goto, sendInn, test, testAvbrytDelAuto } from '~/test/playwright'
 
-const URL = aktivitetUrl(mocks.standard)
+const URL = aktivitetUrl('alderspensjon-soknad/varig-adskilt/standard')
 
 test.describe('alderspensjon-soknad › varig-adskilt', () => {
   test('viser grunnlaget', async ({ page }) => {
-    await gaTil(page, URL)
+    await goto(page, URL)
     const main = page.getByRole('main')
 
     await expect(main.getByRole('heading', { level: 1, name: 'Varig adskilt' })).toBeVisible()
@@ -15,7 +14,7 @@ test.describe('alderspensjon-soknad › varig-adskilt', () => {
   })
 
   test('skjuler datofeltet når søker lever sammen og krever dato når søker lever adskilt', async ({ page }) => {
-    await gaTil(page, URL)
+    await goto(page, URL)
     const main = page.getByRole('main')
     const fom = main.getByRole('textbox', { name: 'Fra og med' })
 
@@ -30,7 +29,7 @@ test.describe('alderspensjon-soknad › varig-adskilt', () => {
   })
 
   test('sender inn vurderingen', async ({ page }) => {
-    await gaTil(page, URL)
+    await goto(page, URL)
     const main = page.getByRole('main')
 
     await main.getByRole('radio', { name: 'Vurdert som enslig' }).check()

@@ -4,55 +4,39 @@ Start the mock server with `pnpm dev:mock`.
 
 ## Aktiviteter
 
-| Route                                                                                                                                                                                                                         | Behandling | Status          |
-| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- | --------------- |
-| [/behandling/1000001/aktivitet/6020943/alderspensjon-soknad/vurder-samboer](http://localhost:3001/behandling/1000001/aktivitet/6020943/alderspensjon-soknad/vurder-samboer)                                                   | 1000001    | Aktiv aktivitet |
-| [/behandling/1000002/aktivitet/7020942/alderspensjon-soknad/kontroller-inntektsopplysninger-for-eps](http://localhost:3001/behandling/1000002/aktivitet/7020942/alderspensjon-soknad/kontroller-inntektsopplysninger-for-eps) | 1000002    | Aktiv aktivitet |
-| [/behandling/3000001/aktivitet/8010003/alderspensjon-soknad/send-til-attestering](http://localhost:3001/behandling/3000001/aktivitet/8010003/alderspensjon-soknad/send-til-attestering)                                       | 3000001    | Aktiv aktivitet |
-| [/behandling/3000002/aktivitet/8020002/alderspensjon-soknad/livsvarig-afp-offentlig](http://localhost:3001/behandling/3000002/aktivitet/8020002/alderspensjon-soknad/livsvarig-afp-offentlig)                                 | 3000002    | Aktiv aktivitet |
-| [/behandling/1000003/aktivitet/9030001/alderspensjon-soknad/varig-adskilt](http://localhost:3001/behandling/1000003/aktivitet/9030001/alderspensjon-soknad/varig-adskilt)                                                     | 1000003    | Aktiv aktivitet |
-| [/behandling/7000201/aktivitet/7010201/oppdater-opptjening-omsorg/oppdater-omsorg](http://localhost:3001/behandling/7000201/aktivitet/7010201/oppdater-opptjening-omsorg/oppdater-omsorg)                                     | 7000201    | Aktiv aktivitet |
+Alle aktivitetsscenarioer (`*.mock.ts`) finnes på `/` i mock-modus, gruppert per behandling. ID-ene utledes fra `<behandling>/<aktivitet>/<scenario>`.
 
-## Attestering
+## Sammensatte behandlinger og statussider
 
-| Route                                                                                   | Behandling | `aldeBehandlingStatus` |
-| --------------------------------------------------------------------------------------- | ---------- | ---------------------- |
-| [/behandling/6359437](http://localhost:3001/behandling/6359437)                         | 6359437    | VENTER_ATTESTERING     |
-| [/behandling/7000202/attestering](http://localhost:3001/behandling/7000202/attestering) | 7000202    | VENTER_ATTESTERING     |
+Legg scenarioer fra én behandling til med + på `/`, sorter dem i listen øverst, velg «Åpne som» og trykk «Åpne valgte». Scenarioene settes sammen til én behandling i rekkefølgen i listen, og `/behandling/<id>` sender videre til riktig side ut fra statusen. URL-en kan også skrives direkte, f.eks. i e2e-tester: `/?scenario=<behandling>/<aktivitet>/<scenario>&scenario=…&til=<mål>`. Rekkefølgen i URL-en blir rekkefølgen i behandlingen.
 
-## Statussider
+Listen på forsiden ligger i URL-en som `/?valgt=<nøkkel>&valgt=…&til=<mål>`, så den kan deles. Den lenken fyller bare ut listen; `?scenario=` åpner behandlingen med en gang.
 
-| Route                                                                                                                                           | Behandling | `aldeBehandlingStatus`      |
-| ----------------------------------------------------------------------------------------------------------------------------------------------- | ---------- | --------------------------- |
-| [/behandling/2000001/attestering](http://localhost:3001/behandling/2000001/attestering) (bruker har saksbehandlet → venter)                     | 2000001    | VENTER_ATTESTERING          |
-| [/behandling/2000001/attestering-returnert-til-saksbehandler](http://localhost:3001/behandling/2000001/attestering-returnert-til-saksbehandler) | 2000001    | VENTER_ATTESTERING          |
-| [/behandling/7000204](http://localhost:3001/behandling/7000204) (omsorg returnert av attestant → returnert-siden)                               | 7000204    | RETURNERT_TIL_SAKSBEHANDLER |
-| [/behandling/2000002/avbrutt-automatisk](http://localhost:3001/behandling/2000002/avbrutt-automatisk)                                           | 2000002    | AUTOMATISK_TIL_MANUELL      |
-| [/behandling/2000003/avbrutt-manuelt](http://localhost:3001/behandling/2000003/avbrutt-manuelt)                                                 | 2000003    | AVBRUTT_AV_BRUKER           |
-| [/behandling/2000004/attestert-og-iverksatt](http://localhost:3001/behandling/2000004/attestert-og-iverksatt)                                   | 2000004    | FULLFORT                    |
-| [/behandling/2000004/oppsummering](http://localhost:3001/behandling/2000004/oppsummering)                                                       | 2000004    | FULLFORT                    |
+| `til`                | `aldeBehandlingStatus`        | Side                                                    | Krever ferdig vurdering |
+| -------------------- | ----------------------------- | ------------------------------------------------------- | ----------------------- |
+| `behandling`         | `VENTER_SAKSBEHANDLER`        | Første aktivitet som ikke er ferdig vurdert             | Nei                     |
+| `attestering`        | `VENTER_ATTESTERING`          | `attestering`                                           | Ja                      |
+| `venter-attestering` | `VENTER_ATTESTERING`          | `attestering`, men brukeren har saksbehandlet (venter)  | Ja                      |
+| `returnert`          | `RETURNERT_TIL_SAKSBEHANDLER` | `attestering-returnert-til-saksbehandler`               | Ja                      |
+| `fullfort`           | `FULLFORT`                    | `oppsummering` (og `attestert-og-iverksatt`)            | Ja                      |
+| `feilende`           | `VENTER_MASKINELL`            | Feilende behandling. «Fortsett» setter den i gang igjen | Nei                     |
+| `avbrutt-automatisk` | `AUTOMATISK_TIL_MANUELL`      | `avbrutt-automatisk`                                    | Nei                     |
+| `avbrutt-manuelt`    | `AVBRUTT_AV_BRUKER`           | `avbrutt-manuelt`                                       | Nei                     |
 
-## Mock Data Files
+Ferdig vurderte aktiviteter blir fullført. Den første av de andre blir under behandling (eller feilet for `feilende`), resten opprettet.
 
-| Fil                       | Behandling | `aldeBehandlingStatus`               |
-| ------------------------- | ---------- | ------------------------------------ |
-| `behandling-1000001.json` | 1000001    | UNDER_BEHANDLING                     |
-| `behandling-1000002.json` | 1000002    | UNDER_BEHANDLING                     |
-| `behandling-1000003.json` | 1000003    | UNDER_BEHANDLING (varig adskilt)     |
-| `behandling-2000001.json` | 2000001    | VENTER_ATTESTERING                   |
-| `behandling-2000002.json` | 2000002    | AUTOMATISK_TIL_MANUELL               |
-| `behandling-2000003.json` | 2000003    | AVBRUTT_AV_BRUKER                    |
-| `behandling-2000004.json` | 2000004    | FULLFORT                             |
-| `behandling-3000001.json` | 3000001    | UNDER_BEHANDLING                     |
-| `behandling-3000002.json` | 3000002    | UNDER_BEHANDLING                     |
-| `behandling-5000001.json` | 5000001    | VENTER_MASKINELL                     |
-| `behandling-6359437.json` | 6359437    | VENTER_ATTESTERING                   |
-| `behandling-7000201.json` | 7000201    | VENTER_SAKSBEHANDLER (omsorg)        |
-| `behandling-7000202.json` | 7000202    | VENTER_ATTESTERING (omsorg)          |
-| `behandling-7000204.json` | 7000204    | RETURNERT_TIL_SAKSBEHANDLER (omsorg) |
+### Gå gjennom en behandling
 
-## Attesteringsdata
+I sammensatte behandlinger lagrer mock-serveren vurderingene. «Fortsett behandling» fullfører aktiviteten og går videre til neste. Når alle er vurdert, går behandlingen til attestering med det som ble lagt inn. «Attester og iverksett» gjør behandlingen fullført, og «Returner til saksbehandler» returnerer den. Tilstanden ligger i minnet. Hver gang et valg åpnes fra forsiden, blir det en ny behandling med ny behandlingId (8 000 001, 8 000 002, …) og ny tilstand. Enkeltscenarioer (lenkene i tabellen) endres ikke.
 
-`GET .../attesteringsdata` leser `attesteringsdata-{behandlingId}.json` hvis fila finnes.
-I fila skrives `grunnlag` og `vurdering` som vanlige objekter — handleren `JSON.stringify`-er
-dem slik det ekte API-et gjør. Uten fil bygges responsen dynamisk fra aktivitetene i behandlingen.
+## Filene i `app/mocks`
+
+| Fil                        | Innhold                                                                   |
+| -------------------------- | ------------------------------------------------------------------------- |
+| `aktivitet-mock.ts`        | Typene for `<aktivitet>.mock.ts` og `<behandling>.mock.ts` (navn og type) |
+| `scenario.ts`              | Nøkler, utledede ID-er og indeksering av scenarioene                      |
+| `mock-behandling.ts`       | Behandlingen PEN returnerer, laget fra scenarioene                        |
+| `sammensatt-behandling.ts` | Valgene på forsiden («Åpne som») og behandlingen de gir                   |
+| `mock-tilstand.ts`         | Sammensatte behandlinger og det mock-serveren har tatt imot for dem       |
+| `server.ts`                | MSW-handlerne for PEN                                                     |
+| `forside.server.ts`        | Loaderen til forsiden. Visningen ligger i `MockScenarioer.tsx`            |
