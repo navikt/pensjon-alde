@@ -140,7 +140,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <Meta />
         <Links />
       </head>
-      <Page as="body">
+      <Page as="body" contentBlockPadding="none">
         {children}
         <ScrollRestoration />
         <Scripts />
