@@ -1,5 +1,5 @@
 import { Textarea } from '@navikt/ds-react'
-import type { ComponentProps } from 'react'
+import type { ChangeEvent, ComponentProps } from 'react'
 
 interface BegrunnelseFieldProps {
   defaultValue?: string | null
@@ -9,6 +9,7 @@ interface BegrunnelseFieldProps {
   description?: string
   rows?: number
   size?: ComponentProps<typeof Textarea>['size']
+  onChange?: (event: ChangeEvent<HTMLTextAreaElement>) => void
 }
 
 export default function BegrunnelseField({
@@ -19,6 +20,7 @@ export default function BegrunnelseField({
   description,
   rows = 4,
   size = 'small',
+  onChange,
 }: BegrunnelseFieldProps) {
   return (
     <Textarea
@@ -30,6 +32,7 @@ export default function BegrunnelseField({
       readOnly={readOnly}
       rows={rows}
       size={size}
+      onChange={onChange}
     />
   )
 }
