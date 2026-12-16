@@ -17,7 +17,10 @@ export function aktivitetApi(fetch: Fetcher) {
 
   const hentVurdering = async <T>() => {
     try {
-      return await fetch<T>(`/vurdering`, { method: 'GET' })
+      const respons = await fetch<{ vurdering: T | null; begrunnelse: string | null }>(`/vurdering`, {
+        method: 'GET',
+      })
+      return respons?.vurdering ? { ...respons.vurdering, begrunnelse: respons.begrunnelse } : null
     } catch (error) {
       if (isApiError(error) && error.data.status === 404) {
         // Returner 404 dersom ikke vurdering er gjort
