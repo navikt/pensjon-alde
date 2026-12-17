@@ -1,5 +1,5 @@
 import { isApiError } from '~/api/error.types'
-import type { VurderingBase } from '~/types/vurdering'
+import type { VurderingBase, VurderingRespons } from '~/types/vurdering'
 import type { Fetcher } from '../api-client'
 
 export type LagreVurderingRespons = { kjoringUuidForVurdering: string | null }
@@ -17,10 +17,10 @@ export function aktivitetApi(fetch: Fetcher) {
 
   const hentVurdering = async <T>() => {
     try {
-      const respons = await fetch<{ vurdering: T | null; begrunnelse: string | null }>(`/vurdering`, {
-        method: 'GET',
-      })
-      return respons?.vurdering ? { ...respons.vurdering, begrunnelse: respons.begrunnelse } : null
+      const respons = await fetch<VurderingRespons<T>>(`/vurdering`, { method: 'GET' })
+      if (!respons?.vurdering) return null
+      const { begrunnelse = null, validering = null, vurdertTidspunkt = null } = respons
+      return { ...respons.vurdering, begrunnelse, validering, vurdertTidspunkt }
     } catch (error) {
       if (isApiError(error) && error.data.status === 404) {
         // Returner 404 dersom ikke vurdering er gjort
