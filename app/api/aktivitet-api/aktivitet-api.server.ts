@@ -26,6 +26,12 @@ export function aktivitetApi(fetch: Fetcher) {
     }
   }
 
+  const lagreForeløpigVurdering = <T>({ data, begrunnelse }: VurderingInnsending<T>) =>
+    fetch(`/vurdering`, {
+      method: 'POST',
+      body: JSON.stringify({ data, begrunnelse: begrunnelse || null, foreløpig: true }),
+    })
+
   const lagreVurdering = <T>({ data, begrunnelse }: VurderingInnsending<T>) =>
     fetch<LagreVurderingRespons>(`/vurdering`, {
       method: 'POST',
@@ -43,5 +49,6 @@ export function aktivitetApi(fetch: Fetcher) {
     hentVurdering,
     lagreAttestering,
     lagreVurdering,
+    lagreForeløpigVurdering,
   }
 }
