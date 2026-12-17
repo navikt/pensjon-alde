@@ -30,6 +30,14 @@ export function aktivitetApi(fetch: Fetcher) {
     }
   }
 
+  const lagreForeløpigVurdering = <T extends object>(payload: T) => {
+    const { begrunnelse = null, ...data } = payload as VurderingBase & Record<string, unknown>
+    return fetch(`/vurdering`, {
+      method: 'POST',
+      body: JSON.stringify({ data, begrunnelse: begrunnelse || null, foreløpig: true }),
+    })
+  }
+
   const lagreVurdering = <T extends object>(payload: T) => {
     const { begrunnelse = null, ...data } = payload as VurderingBase & Record<string, unknown>
     return fetch<LagreVurderingRespons>(`/vurdering`, {
@@ -52,5 +60,6 @@ export function aktivitetApi(fetch: Fetcher) {
     retryGrunnlagsdata,
     lagreAttestering,
     lagreVurdering,
+    lagreForeløpigVurdering,
   }
 }
