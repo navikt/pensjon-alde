@@ -38,5 +38,6 @@ I sammensatte behandlinger lagrer mock-serveren vurderingene. «Fortsett behandl
 | `mock-behandling.ts`       | Behandlingen PEN returnerer, laget fra scenarioene                        |
 | `sammensatt-behandling.ts` | Valgene på forsiden («Åpne som») og behandlingen de gir                   |
 | `mock-tilstand.ts`         | Sammensatte behandlinger og det mock-serveren har tatt imot for dem       |
-| `server.ts`                | MSW-handlerne for PEN                                                     |
+| `server.ts`                | MSW-handlerne for PEN og kodeverk                                         |
 | `forside.server.ts`        | Loaderen til forsiden. Visningen ligger i `MockScenarioer.tsx`            |
+| `data/kodeverk/`           | Kodeverk. Alt annet lages fra aktivitetsmockene                           |

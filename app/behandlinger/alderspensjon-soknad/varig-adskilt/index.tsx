@@ -73,15 +73,7 @@ export async function loader({ params, request, context }: Route.LoaderArgs) {
     aktivitetId,
   })
 
-  const [grunnlag, vurderingRespons] = await Promise.all([api.hentGrunnlagsdata(), api.hentVurdering()])
-
-  const vurdering: VarigAdskiltVurdering | null = vurderingRespons?.vurdering
-    ? {
-        ...vurderingRespons.vurdering,
-        begrunnelse: vurderingRespons.begrunnelse,
-        validering: vurderingRespons.validering,
-      }
-    : null
+  const [grunnlag, vurdering] = await Promise.all([api.hentGrunnlagsdata(), api.hentVurdering<VarigAdskiltVurdering>()])
 
   const { enhet } = context.get(userContext)
   const visNotat = isFeatureEnabled(Features.NOTAT, { enhet: enhet })
@@ -90,7 +82,7 @@ export async function loader({ params, request, context }: Route.LoaderArgs) {
     readOnly: false,
     grunnlag,
     vurdering,
-    vurdertTidspunkt: vurderingRespons?.vurdertTidspunkt ?? null,
+    vurdertTidspunkt: vurdering?.vurdertTidspunkt ?? null,
     visNotat,
   }
 }

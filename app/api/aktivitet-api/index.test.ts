@@ -49,3 +49,44 @@ describe('lagreVurderingOgFortsett', () => {
     await expect(api.lagreVurderingOgFortsett({})).rejects.toThrow('feil')
   })
 })
+
+describe('hentVurdering', () => {
+  const respons = {
+    vurdering: { vurdertSivilstand: 'LEVER_ADSKILT' },
+    begrunnelse: 'Ulik adresse',
+    vurdertTidspunkt: '2026-11-03T09:20:00',
+    validering: { feil: [{ melding: 'Ugyldig dato', felt: 'fom' }] },
+  }
+  const api = () =>
+    createAktivitetApi({ request: new Request('http://localhost/'), behandlingId: '1', aktivitetId: '2' })
+
+  beforeEach(() => {
+    fetch.mockReset().mockResolvedValue(respons)
+  })
+
+  it('pakker ut vurderingen og tar med begrunnelse, validering og vurdertTidspunkt', async () => {
+    expect(await api().hentVurdering()).toEqual({
+      vurdertSivilstand: 'LEVER_ADSKILT',
+      begrunnelse: 'Ulik adresse',
+      validering: { feil: [{ melding: 'Ugyldig dato', felt: 'fom' }] },
+      vurdertTidspunkt: '2026-11-03T09:20:00',
+    })
+  })
+
+  it('gir null for metadata som mangler i svaret', async () => {
+    fetch.mockResolvedValue({ vurdering: { vurdertSivilstand: 'LEVER_ADSKILT' } })
+    expect(await api().hentVurdering()).toEqual({
+      vurdertSivilstand: 'LEVER_ADSKILT',
+      begrunnelse: null,
+      validering: null,
+      vurdertTidspunkt: null,
+    })
+  })
+
+  it('gir null når vurderingen ikke finnes', async () => {
+    fetch.mockResolvedValue({ vurdering: null, begrunnelse: null })
+    expect(await api().hentVurdering()).toBeNull()
+    fetch.mockRejectedValue({ data: { status: 404, title: 'Not Found' } })
+    expect(await api().hentVurdering()).toBeNull()
+  })
+})

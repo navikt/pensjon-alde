@@ -13,6 +13,7 @@ spec:
         - host: "login.microsoftonline.com"
         - host: "{{{ pen.host }}}"
         - host: "teampensjon-unleash-api.nav.cloud.nais.io"
+        - host: "{{{ kodeverk.host }}}"
   kafka:
     pool: "{{{ kafka.pool }}}"
 
@@ -42,6 +43,10 @@ spec:
       value: "{{{ pen.scope }}}"
     - name: "PEN_URL"
       value: "{{{ pen.url }}}"
+    - name: "KODEVERK_URL"
+      value: "{{{ kodeverk.url }}}"
+    - name: "KODEVERK_SCOPE"
+      value: "{{{ kodeverk.scope }}}"
     - name: PSAK_SAK_URL_TEMPLATE
       value: "{{ psak.sak_url_template }}"
     - name: PSAK_OVERSIKT_URL_TEMPLATE
