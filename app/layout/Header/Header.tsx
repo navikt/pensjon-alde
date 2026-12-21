@@ -13,6 +13,7 @@ interface Props {
   psakPensjonsoversiktUrl: string | undefined
   verdandeAktivitetUrl: string | undefined
   verdandeBehandlingUrl: string | undefined
+  forsideUrl?: string
 }
 
 export const Header = ({
@@ -24,22 +25,29 @@ export const Header = ({
   psakPensjonsoversiktUrl,
   verdandeAktivitetUrl,
   verdandeBehandlingUrl,
+  forsideUrl,
 }: Props) => {
   const location = useLocation()
   const settingsUrl = `/settings?returnTo=${encodeURIComponent(location.pathname)}`
 
+  const logo = environment && (
+    <div className="header-logo">
+      <Heading level="1" size="large">
+        Pesys
+      </Heading>
+      <div className="heading-env">{environment.toUpperCase()}</div>
+    </div>
+  )
+
   return (
     <InternalHeader className="header">
-      <InternalHeader.Title as="div">
-        {environment && (
-          <div className="header-logo">
-            <Heading level="1" size="large">
-              Pesys
-            </Heading>
-            <div className="heading-env">{environment.toUpperCase()}</div>
-          </div>
-        )}
-      </InternalHeader.Title>
+      {forsideUrl ? (
+        <InternalHeader.Title as={Link} to={forsideUrl}>
+          {logo}
+        </InternalHeader.Title>
+      ) : (
+        <InternalHeader.Title as="div">{logo}</InternalHeader.Title>
+      )}
       <nav className="menu">
         <ul>
           {psakOppgaveoversiktUrl && (

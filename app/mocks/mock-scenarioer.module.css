@@ -1,0 +1,23 @@
+.panel {
+  padding: var(--ax-space-16);
+}
+
+.valgt {
+  padding: var(--ax-space-4) var(--ax-space-8);
+  border: 1px solid var(--ax-border-neutral-subtle);
+  border-radius: var(--ax-radius-8);
+  background: var(--ax-bg-default);
+  cursor: grab;
+}
+
+.drar {
+  border-color: var(--ax-border-accent);
+  background: var(--ax-bg-accent-soft);
+  cursor: grabbing;
+}
+
+.liste {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

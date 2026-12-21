@@ -1,7 +1,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { test as base, expect, type Locator, type Page } from '@playwright/test'
-import type { AktivitetMock } from '~/mocks/aktivitet-mock'
+import { aktivitetUrlForNøkkel } from '~/mocks/scenario'
 
 /**
  * Felles hjelpere for Playwright-testene. Hver aktivitet tester seg selv i `<aktivitet>.e2e.ts` ved siden av
@@ -42,26 +42,19 @@ export const test = base.extend<{ sidefeil: string[] }>({
 export { expect }
 
 /**
- * URL til aktiviteten i et mockscenario: `/behandling/<behandlingId>/aktivitet/<aktivitetId>/<behandling>/<aktivitet>`.
- * Rutesegmentene hentes fra handlerName i `app/mocks/data/behandling-<behandlingId>.json`, slik at testen
- * bruker samme behandling som mock-serveren.
+ * URL til aktiviteten i et mockscenario, f.eks. `aktivitetUrl('alderspensjon-soknad/vurder-samboer/standard')`.
+ * ID-ene utledes fra nøkkelen, og mock-serveren lager behandlingen fra scenarioet.
  */
-export function aktivitetUrl({ behandlingId, aktivitetId }: Pick<AktivitetMock, 'behandlingId' | 'aktivitetId'>) {
-  const fil = path.join(process.cwd(), 'app', 'mocks', 'data', `behandling-${behandlingId}.json`)
-  const behandling = JSON.parse(fs.readFileSync(fil, 'utf-8')) as {
-    handlerName: string
-    aktiviteter: { aktivitetId: number; handlerName: string | null }[]
-  }
-  const aktivitet = behandling.aktiviteter.find(a => a.aktivitetId === aktivitetId)
-  if (!aktivitet?.handlerName) {
-    throw new Error(`Fant ikke aktivitet ${aktivitetId} med handlerName i ${fil}`)
-  }
-  return `/behandling/${behandlingId}/aktivitet/${aktivitetId}/${behandling.handlerName}/${aktivitet.handlerName}`
+export function aktivitetUrl(nøkkel: string) {
+  const [behandling, aktivitet] = nøkkel.split('/')
+  const mockfil = path.join(process.cwd(), 'app', 'behandlinger', behandling, aktivitet, `${aktivitet}.mock.ts`)
+  if (!fs.existsSync(mockfil)) throw new Error(`Fant ikke mockfilen for ${nøkkel}: ${mockfil}`)
+  return aktivitetUrlForNøkkel(nøkkel)
 }
 
 // React fester __reactProps$ på DOM-noder ved hydrering. Interagerer vi før det,
 // endres DOM uten at React-state oppdateres.
-export async function gaTil(page: Page, url: string) {
+export async function goto(page: Page, url: string) {
   await page.goto(url)
   await page.waitForFunction(() => {
     const root = document.querySelector('main')
@@ -95,7 +88,7 @@ export const ETTER_LAGRING = /[?&]forrigeKjoring=/
  */
 export function testAvbrytDelAuto(url: string) {
   test('avbryt del-auto: dialogen kan åpnes og lukkes', async ({ page }) => {
-    await gaTil(page, url)
+    await goto(page, url)
     await apneOgLukkAvbrytDialog(page)
   })
 }
