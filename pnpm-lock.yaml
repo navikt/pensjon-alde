@@ -172,8 +172,8 @@ importers:
         specifier: ^1.21.4
         version: 1.21.4(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@conform-to/zod':
-        specifier: ^1.21.3
-        version: 1.21.3(zod@4.6.7)
+        specifier: ^1.21.4
+        version: 1.21.4(zod@4.6.7)
       '@grafana/faro-web-sdk':
         specifier: ^2.16.0
         version: 2.16.0
@@ -487,9 +487,6 @@ packages:
       react: ^15.0.0 || ^16.0.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
       react-dom: ^15.0.0 || ^16.0.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
 
-  '@conform-to/dom@1.21.3':
-    resolution: {integrity: sha512-gaFYBWPCLwIJASd+VQWtcLfJnhn3Fo0/U8NS0LAMvUHuWU6UZ354MqYNUgvkaMtEfPfqSai6p4txdDp9JelDww==}
-
   '@conform-to/dom@1.21.4':
     resolution: {integrity: sha512-PuahPkUmr1LaQu5Rsuls8xtmiWujz6bVERvRbFW1ILVq8Pg0ub5ubBqNSQGS7FOFbhvB3vqdHeMwbLcocAiwEg==}
 
@@ -499,8 +496,8 @@ packages:
       react: '>=18'
       react-dom: '>=18'
 
-  '@conform-to/zod@1.21.3':
-    resolution: {integrity: sha512-IbFw4iMywJ7fWfZ1MIDEMlUfFa9ZkZhG8hL2K6zcx1eM6SPhwWAmmsFi478POShOLDj72A0qQ9nLCz+2qAEF5A==}
+  '@conform-to/zod@1.21.4':
+    resolution: {integrity: sha512-0O4uQ19WsaH6BcfhE+n92xPrMwWoXuO1fpQS4OyoCP7wUGQaYnIt4BDG8oMwMmLhMKHrMmIHJ9mkI/BnYIk93g==}
     peerDependencies:
       zod: ^3.21.0 || ^4.0.0
 
@@ -3991,8 +3988,6 @@ snapshots:
       react-lifecycles-compat: 3.0.4
       warning: 3.0.0
 
-  '@conform-to/dom@1.21.3': {}
-
   '@conform-to/dom@1.21.4': {}
 
   '@conform-to/react@1.21.4(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
@@ -4001,9 +3996,9 @@ snapshots:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
 
-  '@conform-to/zod@1.21.3(zod@4.6.7)':
+  '@conform-to/zod@1.21.4(zod@4.6.7)':
     dependencies:
-      '@conform-to/dom': 1.21.3
+      '@conform-to/dom': 1.21.4
       zod: 4.6.7
 
   '@date-fns/tz@1.5.0': {}
