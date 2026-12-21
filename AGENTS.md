@@ -166,7 +166,7 @@ pnpm dev:mock      # Development with mock API
 
 ## Mock Data
 
-Mock API responses are located in `app/mocks/data/`. Check existing files like `behandling-6359437.json` for response structure.
+Mock data lives next to each aktivitet in `app/behandlinger/<behandling>/<aktivitet>/<aktivitet>.mock.ts`. The mock server (`app/mocks/server.ts`) builds behandlinger from these scenarios.
 
 ## Common Issues
 
@@ -228,27 +228,20 @@ pnpm capture-docs-screenshots    # Ta kun docs-skjermbilder og kopier til pensjo
 
 ### Legge til nye skjermbilder
 
-1. **Opprett mock-data** i `app/mocks/data/`:
-   - `behandling-{id}.json` — BehandlingDTO med aktiviteter
-   - Grunnlag/vurdering for aktiviteten i `app/behandlinger/<behandling>/<aktivitet>/<aktivitet>.mock.ts`, som `{ standard: { behandlingId, aktivitetId, grunnlag } } satisfies AktivitetMocks<MinAktivitet>` (se `app/mocks/aktivitet-mock.ts`). Eldre aktiviteter bruker fortsatt `aktivitet/{aktivitetId}-grunnlagsdata.json`
+1. **Opprett mock-data:**
+   - Grunnlag/vurdering for aktiviteten i `app/behandlinger/<behandling>/<aktivitet>/<aktivitet>.mock.ts`, som `{ standard: { grunnlag } } satisfies AktivitetMocks<MinAktivitet>` (se `app/mocks/aktivitet-mock.ts`). ID-ene utledes fra `<behandling>/<aktivitet>/<scenario>`
+   - Flere aktiviteter, attestering og statussider: sett sammen scenarioer med `/?scenario=<nøkkel>&scenario=…&til=<mål>` (målene står i `SAMMENSATTE_MÅL` i `app/mocks/aktivitet-mock.ts`)
    - Legg til MSW-handler i `app/mocks/server.ts` om nødvendig
 
-2. **Legg til side i `scripts/capture-screenshots.ts`** i `pages`-arrayet med mock-behandlingens ID
+2. **Legg til side i `scripts/capture-screenshots.ts`** i `pages`-arrayet med URL-en til scenarioet eller den sammensatte behandlingen
 
 3. **For docs-skjermbilder**, oppdater `scripts/screenshot-mapping.json` med mapping fra side til filnavn i pensjon-dokumentasjon
 
 ### Mock-data-struktur
 
 ```sh
-app/mocks/data/
-├── behandling-6359437.json          # Attestering-tilstand
-├── behandling-1000001.json          # Vurder samboer (aktiv)
-├── behandling-1000002.json          # Kontroller inntekt (aktiv)
-└── aktivitet/
-    └── 7010201-grunnlagsdata.json   # Omsorg-grunnlag (JSON-fallback)
-
 app/behandlinger/alderspensjon-soknad/vurder-samboer/
-├── vurder-samboer.mock.ts           # Grunnlag/vurdering for aktivitet 6020943, typet
+├── vurder-samboer.mock.ts           # Grunnlag/vurdering per scenario, typet
 └── vurder-samboer.e2e.ts            # Playwright-tester for aktiviteten
 ```
 
@@ -258,8 +251,8 @@ Hver aktivitet tester seg selv i `app/behandlinger/<behandling>/<aktivitet>/<akt
 
 1. **Typer:** Definer `type MinAktivitet = AktivitetTyper<Grunnlag, Vurdering>` (`~/types/aktivitet-typer`) og bruk den i loaderen: `createAktivitetApi<MinAktivitet>(...)` gir typet `hentGrunnlagsdata()`/`hentVurdering()`.
 2. **Mock:** `<aktivitet>.mock.ts` med navngitte scenarioer, `satisfies AktivitetMocks<MinAktivitet>`. Mock-serveren finner filen selv.
-3. **Behandling:** `app/mocks/data/behandling-<behandlingId>.json` må inneholde aktiviteten med `handlerName` lik mappenavnene. `app/mocks/aktivitet-mock.test.ts` (vitest) sjekker dette og at aktivitetId er unik.
-4. **Test:** `const URL = aktivitetUrl(mocks.standard)` og hjelpere fra `~/test/playwright` (`gaTil`, `sendInn`, `testAvbrytDelAuto`).
+3. **Behandling:** lages automatisk med bare denne aktiviteten. Sett person og status med `behandling: { person, aktivitetStatus }` i scenarioet, og navn og type for aktiviteten med `export const aktivitet = { navn, type } satisfies MockAktivitet` i mockfilen. Navn og type for behandlingen står i `app/behandlinger/<behandling>/<behandling>.mock.ts`. behandlingId og aktivitetId utledes fra `<behandling>/<aktivitet>/<scenario>`. Flere aktiviteter i én behandling settes sammen på forsiden i mock-modus, eller med `/?scenario=…&scenario=…&til=<mål>` i e2e-testene; rekkefølgen i URL-en blir rekkefølgen i behandlingen. Vitest-testene i `app/mocks/` sjekker at ingen scenarioer får samme ID-er.
+4. **Test:** `const URL = aktivitetUrl('<behandling>/<aktivitet>/standard')` og hjelpere fra `~/test/playwright` (`goto`, `sendInn`, `testAvbrytDelAuto`).
 
 Kjøring: `pnpm e2e` starter `pnpm dev:mock` på port 3101 (`E2E_PORT` for annen port). En kjørende server gjenbrukes kun med `E2E_REUSE_SERVER=true`, f.eks. sammen med `pnpm dev:mock --port 3101`.
 

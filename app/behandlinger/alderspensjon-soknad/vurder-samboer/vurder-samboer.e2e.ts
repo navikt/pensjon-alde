@@ -1,21 +1,20 @@
-import { aktivitetUrl, ETTER_LAGRING, expect, gaTil, sendInn, test, testAvbrytDelAuto } from '~/test/playwright'
-import mocks from './vurder-samboer.mock'
+import { aktivitetUrl, ETTER_LAGRING, expect, goto, sendInn, test, testAvbrytDelAuto } from '~/test/playwright'
 
-const URL = aktivitetUrl(mocks.standard)
+const URL = aktivitetUrl('alderspensjon-soknad/vurder-samboer/standard')
 
 test.describe('alderspensjon-soknad › vurder-samboer', () => {
   test('viser grunnlaget', async ({ page }) => {
-    await gaTil(page, URL)
+    await goto(page, URL)
     const main = page.getByRole('main')
 
     await expect(main.getByRole('heading', { level: 1, name: 'Vurder samboer' })).toBeVisible()
-    await expect(main).toContainText('HANSEN, Kari')
+    await expect(main).toContainText('DAME, GLAD')
     await expect(main.getByRole('heading', { name: 'Samboers bostedsadresser' })).toBeVisible()
     await expect(main.getByRole('radiogroup', { name: 'Vurder samboerskap' })).toBeVisible()
   })
 
   test('validerer på klienten og viser info ved «Ikke samboer»', async ({ page }) => {
-    await gaTil(page, URL)
+    await goto(page, URL)
     const main = page.getByRole('main')
 
     await main.getByRole('button', { name: 'Fortsett behandling' }).click()
@@ -26,7 +25,7 @@ test.describe('alderspensjon-soknad › vurder-samboer', () => {
   })
 
   test('sender inn vurderingen', async ({ page }) => {
-    await gaTil(page, URL)
+    await goto(page, URL)
     const main = page.getByRole('main')
 
     await main.getByRole('radio', { name: '§ 1-5 samboer' }).check()

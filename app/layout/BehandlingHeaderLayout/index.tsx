@@ -8,7 +8,7 @@ import { Header } from '~/layout/Header/Header'
 import type { RootOutletContext, loader as rootLoader } from '~/root'
 import { buildUrl } from '~/utils/build-url'
 import { formatDateToAge, formatDateToNorwegian } from '~/utils/date'
-import { env } from '~/utils/env.server'
+import { env, isMockEnv } from '~/utils/env.server'
 import { buildPsakOversiktUrl } from '~/utils/psak-oversikt-url.server'
 import type { Route } from './+types/index'
 import styles from './BehandlingHeaderLayout.module.css'
@@ -23,6 +23,7 @@ export async function loader({ params, request }: Route.LoaderArgs) {
     toppbarinfo,
     psakOppgaveoversiktUrl: buildUrl(env.psakOppgaveoversikt, request, {}),
     psakPensjonsoversiktUrl: buildPsakOversiktUrl(request, toppbarinfo),
+    forsideUrl: isMockEnv ? '/' : undefined,
   }
 }
 
@@ -31,7 +32,7 @@ export function shouldRevalidate({ currentParams, nextParams }: ShouldRevalidate
 }
 
 export default function BehandlingHeaderLayout({ loaderData }: Route.ComponentProps) {
-  const { toppbarinfo, psakOppgaveoversiktUrl, psakPensjonsoversiktUrl } = loaderData
+  const { toppbarinfo, psakOppgaveoversiktUrl, psakPensjonsoversiktUrl, forsideUrl } = loaderData
 
   const root = useRouteLoaderData<typeof rootLoader>('root')
   if (!root) throw new Error('Root loader data not found')
@@ -50,6 +51,7 @@ export default function BehandlingHeaderLayout({ loaderData }: Route.ComponentPr
         environment={telemetry.environment}
         verdandeAktivitetUrl={verdandeAktivitetUrl}
         verdandeBehandlingUrl={verdandeBehandlingUrl}
+        forsideUrl={forsideUrl}
       />
       <Box asChild>
         <Page contentBlockPadding="none" className={styles.pageFullHeight}>

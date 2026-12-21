@@ -1,19 +1,22 @@
-import type { AktivitetMocks } from '~/mocks/aktivitet-mock'
+import { type AktivitetMocks, MOCK_SAKSBEHANDLER, type MockAktivitet } from '~/mocks/aktivitet-mock'
 import type { VarigAdskiltAktivitet } from './types'
 
-// Mockdata for aktiviteten. Behandlingen ligger i app/mocks/data/behandling-1000003.json (se app/mocks/aktivitet-mock.ts).
-export default {
+export const aktivitet = { navn: 'Varig adskilt', type: 'FleksibelApSakVarigAdskiltAktivitet' } satisfies MockAktivitet
+
+// Mockdata for aktiviteten. Behandlingen lages av mock-serveren (se app/mocks/aktivitet-mock.ts).
+const mocks = {
   standard: {
-    behandlingId: 1000003,
-    aktivitetId: 9030001,
+    behandling: {
+      person: { fornavn: 'GLAD', etternavn: 'DAME', fnr: '12345678901', fodselsdato: '1963-07-22' },
+    },
     grunnlag: {
       soker: {
         fnr: '12345678901',
         navn: {
-          fornavn: 'Kari',
+          fornavn: 'GLAD',
           mellomnavn: null,
-          etternavn: 'Hansen',
-          forkortetNavn: 'Hansen Kari',
+          etternavn: 'DAME',
+          forkortetNavn: 'DAME GLAD',
         },
       },
       sokersBostedsadresser: [
@@ -51,10 +54,10 @@ export default {
       ektefellePartner: {
         fnr: '98765432100',
         navn: {
-          fornavn: 'Ola',
+          fornavn: 'TRIVELIG',
           mellomnavn: null,
-          etternavn: 'Hansen',
-          forkortetNavn: 'Hansen Ola',
+          etternavn: 'EKTEMANN',
+          forkortetNavn: 'EKTEMANN TRIVELIG',
         },
         bostedsadresser: [
           {
@@ -93,6 +96,21 @@ export default {
         },
       },
       kravOnsketVirkningsdato: '2025-07-01',
+    },
+  },
+} satisfies AktivitetMocks<VarigAdskiltAktivitet>
+
+export default {
+  ...mocks,
+  ferdigVurdert: {
+    beskrivelse: 'GLAD DAME, lever varig adskilt fra ektefellen: vurdert som enslig fra ønsket virkningsdato.',
+    behandling: { ...mocks.standard.behandling, aktivitetStatus: 'FULLFORT' },
+    grunnlag: mocks.standard.grunnlag,
+    vurdering: {
+      vurdering: { fom: '2025-07-01', vurdertSivilstand: 'LEVER_ADSKILT' },
+      begrunnelse: 'Søker og ektefelle har hatt ulik bostedsadresse siden 2021 og har ikke felles økonomi.',
+      vurdertTidspunkt: '2026-11-03T09:20:00',
+      ...MOCK_SAKSBEHANDLER,
     },
   },
 } satisfies AktivitetMocks<VarigAdskiltAktivitet>
