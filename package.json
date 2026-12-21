@@ -67,7 +67,7 @@
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.11",
-    "@playwright/test": "^1.65.1",
+    "@playwright/test": "^1.66.0",
     "@react-router/dev": "^8.5.4",
     "@storybook/addon-vitest": "^11.0.1",
     "@storybook/react": "^11.0.1",
@@ -82,7 +82,7 @@
     "glob": "^15.0.3",
     "lefthook": "^2.3.3",
     "msw": "^3.0.10",
-    "playwright": "1.65.1",
+    "playwright": "1.66.0",
     "react-router-devtools": "^6.2.3",
     "storybook": "^11.0.1",
     "tsx": "^4.23.16",
