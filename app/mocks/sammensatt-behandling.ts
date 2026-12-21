@@ -48,8 +48,7 @@ interface MockAttesteringsdata {
 }
 
 type SammensattBehandling =
-  | { ok: true; behandling: MockBehandlingData; attesteringsdata: MockAttesteringsdata }
-  | { ok: false; feil: string }
+  { ok: true; behandling: MockBehandlingData; attesteringsdata: MockAttesteringsdata } | { ok: false; feil: string }
 
 /** Det som har skjedd med en sammensatt behandling i mock-serveren etter at den ble åpnet. */
 export interface SammensattTilstand {
