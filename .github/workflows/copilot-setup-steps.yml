@@ -1,0 +1,35 @@
+name: "Copilot Setup Steps"
+
+# Miljøet Copilot coding agent får før den begynner å jobbe.
+# Gir den avhengigheter, Playwright og en .env med dummyverdier slik at `pnpm dev:mock`,
+# `pnpm test` og `pnpm e2e` virker uten secrets.
+# NB: Copilot leser denne fila fra default branch (main).
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - .github/workflows/copilot-setup-steps.yml
+  pull_request:
+    paths:
+      - .github/workflows/copilot-setup-steps.yml
+
+jobs:
+  # Jobben MÅ hete copilot-setup-steps
+  copilot-setup-steps:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1" # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          package_json_file: 'package.json'
+      - uses: "actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1" # v7.1.0
+        with:
+          node-version-file: '.nvmrc'
+          cache: 'pnpm'
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: cp -n .env.test .env

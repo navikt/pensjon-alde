@@ -1,0 +1,76 @@
+.beholder {
+  container-type: inline-size;
+}
+
+.split {
+  display: grid;
+  height: var(--split-hoyde, auto);
+  min-height: 0;
+}
+
+.panel {
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.panel:focus-visible {
+  outline: 3px solid var(--ax-border-focus);
+  outline-offset: -3px;
+}
+
+.skillelinje {
+  position: relative;
+  width: 1px;
+  background: var(--ax-border-neutral-subtle);
+  cursor: col-resize;
+  touch-action: none;
+}
+
+.skillelinje::before {
+  content: "";
+  position: absolute;
+  inset: 0 -6px;
+}
+
+.skillelinje:hover,
+.drar .skillelinje {
+  background: var(--ax-border-accent);
+  box-shadow: 0 0 0 1px var(--ax-border-accent);
+}
+
+.drar {
+  cursor: col-resize;
+  user-select: none;
+}
+
+@container (max-width: 48rem) {
+  .split {
+    display: block;
+    height: auto;
+  }
+
+  .panel {
+    overflow: visible;
+  }
+
+  .skillelinje {
+    display: none;
+  }
+}
+
+@media print {
+  .split {
+    display: block;
+    height: auto;
+  }
+
+  .panel {
+    overflow: visible;
+  }
+
+  .skillelinje {
+    display: none;
+  }
+}

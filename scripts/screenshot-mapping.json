@@ -3,21 +3,21 @@
   "pages": [
     {
       "id": "vurder-samboer",
-      "path": "/behandling/1000001",
+      "path": "/?scenario=alderspensjon-soknad/kontroller-inntektsopplysninger-for-eps/ferdigVurdert&scenario=alderspensjon-soknad/vurder-samboer/standard&til=behandling",
       "filename": "alde-vurder-samboer.png",
       "description": "Samboervurdering med stepper, personinfo og skjema",
       "waitMs": 500
     },
     {
       "id": "kontroller-inntekt",
-      "path": "/behandling/1000002",
+      "path": "/?scenario=alderspensjon-soknad/kontroller-inntektsopplysninger-for-eps/standard&scenario=alderspensjon-soknad/vurder-samboer/standard&til=behandling",
       "filename": "alde-kontroller-inntekt.png",
       "description": "Kontroll av inntektsopplysninger for EPS",
       "waitMs": 500
     },
     {
       "id": "attestering",
-      "path": "/behandling/6359437",
+      "path": "/?scenario=alderspensjon-soknad/kontroller-inntektsopplysninger-for-eps/ferdigVurdert&scenario=alderspensjon-soknad/vurder-samboer/ferdigVurdert&til=attestering",
       "filename": "alde-attestering.png",
       "description": "Attesteringsvisning med vurderinger og beslutning",
       "waitMs": 500
