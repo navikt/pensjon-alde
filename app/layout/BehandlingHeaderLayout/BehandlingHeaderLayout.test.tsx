@@ -15,6 +15,7 @@ vi.mock('~/utils/env.server', () => ({
     psakSakUrlTemplate: 'https://example.com/psak/sak/{sakId}',
     psakOversiktUrlTemplate: 'https://example.com/pensjonsoversikt/person/{pid}',
   },
+  isMockEnv: false,
 }))
 
 const toppbarinfo: ToppbarInfo = {
@@ -55,6 +56,14 @@ describe('BehandlingHeaderLayout loader', () => {
 
     expect(result.psakPensjonsoversiktUrl).toBe('https://example.com/psak/sak/456')
     expect(result.psakOppgaveoversiktUrl).toBe('https://example.com/oppgaver')
+  })
+
+  it('lenker ikke Pesys-logoen til forsiden utenfor mock-modus', async () => {
+    hentToppbarinfo.mockResolvedValue(toppbarinfo)
+
+    const result = await callLoader()
+
+    expect(result.forsideUrl).toBeUndefined()
   })
 })
 

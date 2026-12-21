@@ -1,11 +1,10 @@
-import { aktivitetUrl, ETTER_LAGRING, expect, gaTil, sendInn, test, testAvbrytDelAuto } from '~/test/playwright'
-import mocks from './kontroller-inntektsopplysninger-for-eps.mock'
+import { aktivitetUrl, ETTER_LAGRING, expect, goto, sendInn, test, testAvbrytDelAuto } from '~/test/playwright'
 
-const URL = aktivitetUrl(mocks.standard)
+const URL = aktivitetUrl('alderspensjon-soknad/kontroller-inntektsopplysninger-for-eps/standard')
 
 test.describe('alderspensjon-soknad › kontroller-inntektsopplysninger-for-eps', () => {
   test('viser grunnlaget', async ({ page }) => {
-    await gaTil(page, URL)
+    await goto(page, URL)
     const main = page.getByRole('main')
 
     await expect(main.getByRole('heading', { level: 1, name: 'Kontroller inntektsopplysninger for EPS' })).toBeVisible()
@@ -14,7 +13,7 @@ test.describe('alderspensjon-soknad › kontroller-inntektsopplysninger-for-eps'
   })
 
   test('åpner «Slik estimeres årsinntekt» og aktiverer knappen når inntekt er valgt', async ({ page }) => {
-    await gaTil(page, URL)
+    await goto(page, URL)
     const main = page.getByRole('main')
 
     await main.getByRole('button', { name: 'Slik estimeres årsinntekt' }).click()
@@ -27,7 +26,7 @@ test.describe('alderspensjon-soknad › kontroller-inntektsopplysninger-for-eps'
   })
 
   test('sender inn vurderingen', async ({ page }) => {
-    await gaTil(page, URL)
+    await goto(page, URL)
     const main = page.getByRole('main')
 
     await main.getByRole('radio', { name: /Over 2G/ }).check()

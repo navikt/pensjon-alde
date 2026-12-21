@@ -1,11 +1,16 @@
-import type { AktivitetMocks } from '~/mocks/aktivitet-mock'
+import { type AktivitetMocks, MOCK_SAKSBEHANDLER, type MockAktivitet } from '~/mocks/aktivitet-mock'
 import type { VurderSamboerAktivitet } from './samboer-types'
 
-// Mockdata for aktiviteten. Behandlingen ligger i app/mocks/data/behandling-1000001.json (se app/mocks/aktivitet-mock.ts).
-export default {
+export const aktivitet = {
+  navn: 'Vurder samboer',
+  type: 'FleksibelApSakA200VurderSamboerAktivitet',
+} satisfies MockAktivitet
+
+const mocks = {
   standard: {
-    behandlingId: 1000001,
-    aktivitetId: 6020943,
+    behandling: {
+      person: { fornavn: 'SNILL', etternavn: 'MANN', fnr: '12345678901', fodselsdato: '1962-03-15' },
+    },
     grunnlag: {
       sokersBostedsadresser: [
         {
@@ -37,10 +42,10 @@ export default {
       samboer: {
         fnr: '98765432100',
         navn: {
-          fornavn: 'Kari',
+          fornavn: 'GLAD',
           mellomnavn: null,
-          etternavn: 'Hansen',
-          forkortetNavn: 'Hansen Kari',
+          etternavn: 'DAME',
+          forkortetNavn: 'DAME GLAD',
         },
         gjeldendeSak: {
           saktype: 'Alderspensjon',
@@ -84,6 +89,21 @@ export default {
       },
       kravOnsketVirkningsdato: '2025-04-01',
       sokerSivilstand: 'UGIFT',
+    },
+  },
+} satisfies AktivitetMocks<VurderSamboerAktivitet>
+
+export default {
+  ...mocks,
+  ferdigVurdert: {
+    beskrivelse: 'SNILL MANN, samboer med GLAD DAME siden 2019 med felles barn: vurdert som § 1-5 samboer.',
+    behandling: { ...mocks.standard.behandling, aktivitetStatus: 'FULLFORT' },
+    grunnlag: mocks.standard.grunnlag,
+    vurdering: {
+      vurdering: { samboerFnr: '98765432100', samboerFra: '2019-01-15', samboerType: 'SAMBOER_1_5' },
+      begrunnelse: 'Søker og samboer har felles barn og samme bostedsadresse siden 2019.',
+      vurdertTidspunkt: '2026-11-03T09:10:00',
+      ...MOCK_SAKSBEHANDLER,
     },
   },
 } satisfies AktivitetMocks<VurderSamboerAktivitet>
