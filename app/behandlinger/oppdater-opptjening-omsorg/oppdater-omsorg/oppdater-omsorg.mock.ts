@@ -1,13 +1,10 @@
 import type { AktivitetMocks, MockAktivitet, MockBehandling } from '~/mocks/aktivitet-mock'
-import type { AktivitetTyper } from '~/types/aktivitet-typer'
-import type { OppdaterOpptjeningGrunnlag, OppdaterOpptjeningVurdering } from './Opptjening/opptjening.types'
+import type { OppdaterOmsorgAktivitet } from './Opptjening/opptjening.types'
 
 export const aktivitet = {
   navn: 'Oppdater opptjeningsgrunnlag omsorg',
   type: 'A100OppdaterOpptjeningOmsorgAktivitet',
 } satisfies MockAktivitet
-
-type OppdaterOmsorgAktivitet = AktivitetTyper<OppdaterOpptjeningGrunnlag, OppdaterOpptjeningVurdering>
 
 const behandling: MockBehandling = {
   person: { fornavn: 'Ola', etternavn: 'Nordmann', fnr: '12345678901', fodselsdato: '1962-03-15' },

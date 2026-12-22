@@ -20,7 +20,6 @@ interface OpptjeningSkjemaProps {
   grunnlag: OppdaterOpptjeningGrunnlag
   opptjeningstyper: OpptjeningstyperResponse
   readOnly: boolean
-  manglerTilgang?: boolean
   errors?: ActionErrors
   endringSummary: EndringSummary
   payload: string
@@ -37,7 +36,6 @@ export function OpptjeningSkjema({
   grunnlag,
   opptjeningstyper,
   readOnly,
-  manglerTilgang = false,
   errors,
   endringSummary,
   payload,
@@ -158,17 +156,6 @@ export function OpptjeningSkjema({
         <Heading size="medium" level="2">
           {tittel}
         </Heading>
-
-        {manglerTilgang && (
-          <LocalAlert status="warning">
-            <LocalAlert.Header>
-              <LocalAlert.Title>Mangler rolle tilgang</LocalAlert.Title>
-            </LocalAlert.Header>
-            <LocalAlert.Content>
-              Kun saksbehandlere med tilleggsrolle «Spesial PGI» kan gjøre endringer i Opptjeningsregisteret.
-            </LocalAlert.Content>
-          </LocalAlert>
-        )}
 
         {errors?._form && (
           <LocalAlert status="error">
