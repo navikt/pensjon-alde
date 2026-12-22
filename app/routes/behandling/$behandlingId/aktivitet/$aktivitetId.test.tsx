@@ -1,8 +1,9 @@
 import type { ComponentType } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { createMemoryRouter, Outlet, RouterProvider } from 'react-router'
+import { createMemoryRouter, Outlet, RouterProvider, useOutletContext } from 'react-router'
 import { describe, expect, it, vi } from 'vitest'
-import type { AktivitetDTO, BehandlingDTO } from '~/types/behandling'
+import type { AktivitetOutletContext } from '~/types/aktivitetOutletContext'
+import { type AktivitetDTO, AktivitetStatus, type BehandlingDTO } from '~/types/behandling'
 import Aktivitet from './$aktivitetId'
 
 vi.mock('~/utils/env.server', () => ({ env: {}, isAktivitetDebugEnabled: false, isLocalEnv: false, isMockEnv: false }))
@@ -18,16 +19,32 @@ const aktivitet = {
   status: 'UNDER_BEHANDLING',
 } as AktivitetDTO
 
-function render() {
+function VisReadOnly() {
+  const { readOnly } = useOutletContext<AktivitetOutletContext>()
+  return <span>readOnly={String(readOnly)}</span>
+}
+
+function render({ status = aktivitet.status, medImplementasjon = false } = {}) {
   const router = createMemoryRouter(
     [
       {
         path: '*',
         element: <Outlet context={{ avbrytAktivitet: () => {} }} />,
-        children: [{ id: 'aktivitet', index: true, Component: Aktivitet as ComponentType }],
+        children: [
+          {
+            id: 'aktivitet',
+            path: '*',
+            Component: Aktivitet as ComponentType,
+            children: medImplementasjon ? [{ index: true, Component: VisReadOnly }] : [],
+          },
+        ],
       },
     ],
-    { hydrationData: { loaderData: { aktivitet: { behandling, aktivitet, showDebug: false } } } },
+    {
+      hydrationData: {
+        loaderData: { aktivitet: { behandling, aktivitet: { ...aktivitet, status }, showDebug: false } },
+      },
+    },
   )
   return renderToStaticMarkup(<RouterProvider router={router} />)
 }
@@ -39,5 +56,15 @@ describe('aktivitet uten implementasjon', () => {
     expect(html).toContain('Send til attestering')
     expect(html).toContain('FleksibelApSakSendTilAttesteringAktivitet')
     expect(html).toContain('Førstegangsbehandling av alderspensjonssøknad')
+  })
+})
+
+describe('readOnly', () => {
+  it('er false mens aktiviteten er under behandling', () => {
+    expect(render({ medImplementasjon: true })).toContain('readOnly=false')
+  })
+
+  it('er true når aktiviteten er fullført', () => {
+    expect(render({ status: AktivitetStatus.FULLFORT, medImplementasjon: true })).toContain('readOnly=true')
   })
 })

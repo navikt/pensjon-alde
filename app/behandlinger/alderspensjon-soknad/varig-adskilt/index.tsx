@@ -74,31 +74,21 @@ export async function loader({ params, request, url, context }: Route.LoaderArgs
     aktivitetId,
   })
 
-  const [grunnlag, vurderingRespons] = await Promise.all([api.hentGrunnlagsdata(), api.hentVurdering()])
-
-  const vurdering: VarigAdskiltVurdering | null = vurderingRespons?.vurdering
-    ? {
-        ...vurderingRespons.vurdering,
-        begrunnelse: vurderingRespons.begrunnelse,
-        validering: vurderingRespons.validering,
-      }
-    : null
+  const [grunnlag, vurdering] = await Promise.all([api.hentGrunnlagsdata(), api.hentVurdering()])
 
   const { enhet } = context.get(userContext)
   const visNotat = isFeatureEnabled(Features.NOTAT, { enhet: enhet })
 
   return {
-    readOnly: false,
     grunnlag,
     vurdering,
-    vurdertTidspunkt: vurderingRespons?.vurdertTidspunkt ?? null,
     visNotat,
   }
 }
 
 export async function action({ params, request, url }: Route.ActionArgs) {
   const { behandlingId, aktivitetId } = params
-  const api = createAktivitetApi({
+  const api = createAktivitetApi<VarigAdskiltAktivitet>({
     request,
     url,
     behandlingId,
@@ -113,7 +103,8 @@ export async function action({ params, request, url }: Route.ActionArgs) {
   }
 
   try {
-    return await api.lagreVurderingOgFortsett<VarigAdskiltVurdering>(submission.value)
+    const { begrunnelse, ...vurdering } = submission.value
+    return await api.lagreVurderingOgFortsett({ data: vurdering, begrunnelse })
   } catch {
     return data(
       {
@@ -127,14 +118,13 @@ export async function action({ params, request, url }: Route.ActionArgs) {
 }
 
 export default function VarigAdskiltRoute({ loaderData, actionData }: Route.ComponentProps) {
-  const { grunnlag, vurdering, vurdertTidspunkt, readOnly, visNotat } = loaderData
+  const { grunnlag, vurdering, visNotat } = loaderData
 
-  const { aktivitet, behandling, avbrytAktivitet } = useOutletContext<AktivitetOutletContext>()
+  const { aktivitet, behandling, avbrytAktivitet, readOnly } = useOutletContext<AktivitetOutletContext>()
 
   return (
     <VarigAdskiltComponent
-      // Ny lagret vurdering gir nytt skjema, så standardverdiene (og dirty) følger den lagrede vurderingen
-      key={vurdertTidspunkt ?? 'ny'}
+      key={vurdering ? JSON.stringify([vurdering.vurdering, vurdering.begrunnelse, vurdering.vurdertTidspunkt]) : 'ny'}
       readOnly={readOnly}
       grunnlag={grunnlag}
       vurdering={vurdering}
@@ -165,7 +155,6 @@ function VarigAdskiltComponent({
   readOnly,
   avbrytAktivitet,
   lastResult,
-  begrunnelse,
   visNotat,
 }: VarigAdskiltComponentProps) {
   const isSubmitting = useIsSubmitting()
@@ -183,9 +172,9 @@ function VarigAdskiltComponent({
     shouldValidate: 'onSubmit',
     shouldRevalidate: 'onBlur',
     defaultValue: {
-      vurdertSivilstand: vurdering?.vurdertSivilstand ?? undefined,
-      fom: tilSkjemaDato(vurdering?.fom),
-      begrunnelse: begrunnelse ?? vurdering?.begrunnelse ?? '',
+      vurdertSivilstand: vurdering?.vurdering.vurdertSivilstand ?? undefined,
+      fom: tilSkjemaDato(vurdering?.vurdering.fom),
+      begrunnelse: vurdering?.begrunnelse ?? '',
     },
     onValidate({ formData }) {
       return parseWithZod(formData, { schema: varigAdskiltVurderingSchema })

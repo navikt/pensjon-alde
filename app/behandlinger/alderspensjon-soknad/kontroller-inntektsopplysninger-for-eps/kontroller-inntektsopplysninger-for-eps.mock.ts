@@ -42,6 +42,7 @@ export default {
     vurdering: {
       vurdering: { epsInntektOver2G: true },
       begrunnelse: 'Inntekten i A-ordningen for de siste tolv månedene er over 2G.',
+      validering: null,
       vurdertTidspunkt: '2026-11-03T09:00:00',
       ...MOCK_SAKSBEHANDLER,
     },

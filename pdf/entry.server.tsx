@@ -2,11 +2,13 @@ import { BodyShort, Box, Detail, Heading, HStack, Label, VStack } from '@navikt/
 import React from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { createMemoryRouter, RouterProvider } from 'react-router'
+import { erVurdert, vurderingFraAttesteringsdata } from '~/api/behandling-api/attesteringsdata'
 import type { ToppbarInfo } from '~/api/behandling-api/types'
 import { BeskyttelseTags } from '~/components/Beskyttelse'
 import type { AktivitetDTO, BehandlingDTO } from '~/types/behandling'
 import { getServerComponent } from '~/utils/component-discovery'
 import { formatDateToNorwegian } from '~/utils/date'
+import { fraJson } from '~/utils/fra-json'
 
 export interface PdfAktivitet {
   handlerName: string
@@ -75,11 +77,10 @@ function LockedAttesteringView({ behandling, aktiviteter, toppbarInfo }: PdfInpu
                   <div className="component">
                     <Component
                       readOnly={true}
-                      grunnlag={a.grunnlag}
-                      vurdering={a.vurdering}
+                      grunnlag={fraJson(a.grunnlag)}
+                      vurdering={vurderingFraAttesteringsdata(a)}
                       aktivitet={a.aktivitet}
                       behandling={behandling}
-                      begrunnelse={a.begrunnelse}
                       visNotat={true}
                     />
                   </div>
@@ -117,12 +118,15 @@ export class MissingComponentError extends Error {
 }
 
 export function renderAttestering(input: PdfInput, css: string): string {
-  const missing = input.aktiviteter.filter(a => !getServerComponent(a.handlerName)).map(a => a.handlerName)
+  const aktiviteter = input.aktiviteter.filter(erVurdert)
+  const missing = aktiviteter.filter(a => !getServerComponent(a.handlerName)).map(a => a.handlerName)
   if (missing.length > 0) {
     throw new MissingComponentError([...new Set(missing)])
   }
 
-  const router = createMemoryRouter([{ path: '*', element: <LockedAttesteringView {...input} /> }])
+  const router = createMemoryRouter([
+    { path: '*', element: <LockedAttesteringView {...input} aktiviteter={aktiviteter} /> },
+  ])
   const body = renderToStaticMarkup(<RouterProvider router={router} />)
   return `<!doctype html>
 <html lang="nb">

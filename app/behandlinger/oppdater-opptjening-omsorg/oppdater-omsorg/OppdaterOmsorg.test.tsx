@@ -30,10 +30,16 @@ function renderReadOnly(grunnlagTilVisning: OppdaterOpptjeningGrunnlag) {
         <OppdaterOmsorg
           readOnly
           grunnlag={grunnlagTilVisning}
-          vurdering={vurdering}
+          vurdering={{
+            vurdering,
+            begrunnelse: 'Registrert på feil forelder',
+            validering: null,
+            vurdertTidspunkt: null,
+            vurdertAvBrukerId: null,
+            vurdertAvBrukerNavn: null,
+          }}
           aktivitet={{} as AktivitetDTO}
           behandling={{} as BehandlingDTO}
-          begrunnelse="Registrert på feil forelder"
           visNotat
         />
       ),

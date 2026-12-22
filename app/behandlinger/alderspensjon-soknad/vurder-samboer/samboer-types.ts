@@ -1,5 +1,4 @@
 import type { AktivitetTyper } from '~/types/aktivitet-typer'
-import type { VurderingBase } from '~/types/vurdering'
 
 export interface NavnTilPerson {
   fornavn: string
@@ -81,27 +80,10 @@ export type SamboerInformasjon = {
 
 export type SamboerType = 'SAMBOER_1_5' | 'SAMBOER_3_2' | 'IKKE_SAMBOER'
 
-export interface SamboerVurdering extends VurderingBase {
+export interface SamboerVurdering {
   samboerFnr: string
   samboerFra: string
   samboerType: SamboerType
 }
 
-export type SamboerVurderingRespons = VurderingBase & {
-  samboerFnr?: string
-  samboerFra?: string
-  samboerType?: SamboerType
-  vurdering?: SamboerType
-}
-
-export type NormalisertSamboerVurdering = VurderingBase & {
-  samboerFnr?: string
-  samboerFra?: string
-  samboerType?: SamboerType
-}
-
-export type SamboerVurderingPayload = SamboerVurdering & {
-  vurdering: SamboerType
-}
-
-export type VurderSamboerAktivitet = AktivitetTyper<VurderSamboerGrunnlag, SamboerVurderingRespons>
+export type VurderSamboerAktivitet = AktivitetTyper<VurderSamboerGrunnlag, SamboerVurdering>
