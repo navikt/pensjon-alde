@@ -7,5 +7,6 @@ import type { AktivitetDTO, BehandlingDTO } from './behandling'
 export interface AktivitetOutletContext {
   behandling: BehandlingDTO
   aktivitet: AktivitetDTO
+  readOnly: boolean
   avbrytAktivitet: () => void
 }

@@ -1,5 +1,4 @@
 import type { AktivitetTyper } from '~/types/aktivitet-typer'
-import type { VurderingBase, VurderingRespons } from '~/types/vurdering'
 import type { Bostedsadresse, NavnTilPerson, SamboerType } from '../vurder-samboer/samboer-types'
 
 export type SivilstandType = 'ENKE' | 'GIFT' | 'GJPA' | 'NULL' | 'REPA' | 'SEPA' | 'SEPR' | 'SKIL' | 'SKPA' | 'UGIF'
@@ -124,9 +123,9 @@ export type VarigAdskiltGrunnlag = {
 
 export type VurdertSivilstand = 'LEVER_ADSKILT' | 'LEVER_SAMMEN'
 
-export type VarigAdskiltVurdering = VurderingBase & {
+export type VarigAdskiltVurdering = {
   fom: string | null
   vurdertSivilstand: VurdertSivilstand
 }
 
-export type VarigAdskiltAktivitet = AktivitetTyper<VarigAdskiltGrunnlag, VurderingRespons<VarigAdskiltVurdering>>
+export type VarigAdskiltAktivitet = AktivitetTyper<VarigAdskiltGrunnlag, VarigAdskiltVurdering>

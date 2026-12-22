@@ -33,12 +33,17 @@ const opptjeningstyper: OpptjeningstyperResponse = {
   },
 }
 
-function fakeApi(overrides: Partial<Record<'hentGrunnlagsdata' | 'lagreVurdering', unknown>> = {}) {
+function fakeApi(overrides: Partial<Record<'hentGrunnlagsdata' | 'hentVurdering' | 'lagreVurdering', unknown>> = {}) {
   const api = {
     hentGrunnlagsdata: vi.fn().mockResolvedValue({}),
+    hentVurdering: vi.fn().mockResolvedValue(null),
     lagreVurdering: vi.fn().mockResolvedValue(undefined),
     ...overrides,
-  } as { hentGrunnlagsdata: Mock<() => Promise<unknown>>; lagreVurdering: Mock<(payload: object) => Promise<unknown>> }
+  } as {
+    hentGrunnlagsdata: Mock<() => Promise<unknown>>
+    hentVurdering: Mock<() => Promise<unknown>>
+    lagreVurdering: Mock<(payload: object) => Promise<unknown>>
+  }
   return {
     ...api,
     lagreVurderingOgFortsett: async (payload: object) => {
@@ -248,13 +253,36 @@ describe('hentOpptjeningLoaderData', () => {
     })
 
     expect(result.grunnlag).toBe(grunnlag)
+    expect(result.vurdering).toBeNull()
     expect(result.opptjeningstyper).toEqual({
       omsorg: { typer: [{ type: 'OBU6', beskrivelse: 'Omsorg for barn under 6 år - eget vedtak' }], subTyper: [] },
     })
-    expect(result.readOnly).toBe(false)
+    expect(result.manglerTilgang).toBe(false)
   })
 
-  it('setter readOnly når hentGrunnlagsdata feiler med 403', async () => {
+  it('henter lagret vurdering', async () => {
+    const vurdering = {
+      vurdering: { sakId: 999, fnr: '123', omsorgTilSletting: [] },
+      begrunnelse: 'Feilregistrert',
+      validering: null,
+      vurdertTidspunkt: '2026-11-03T09:00:00',
+      vurdertAvBrukerId: 'A123456',
+      vurdertAvBrukerNavn: 'Siri Saksbehandler',
+    }
+    const api = fakeApi({ hentVurdering: vi.fn().mockResolvedValue(vurdering) })
+    vi.mocked(createAktivitetApi).mockReturnValue(api as never)
+
+    const result = await hentOpptjeningLoaderData({
+      request: new Request('http://localhost/aktivitet'),
+      url: new URL('http://localhost/aktivitet'),
+      behandlingId: '1',
+      aktivitetId: '2',
+    })
+
+    expect(result.vurdering).toBe(vurdering)
+  })
+
+  it('setter manglerTilgang når hentGrunnlagsdata feiler med 403', async () => {
     const api = fakeApi({
       hentGrunnlagsdata: vi.fn().mockRejectedValue({ data: { status: 403, title: 'Forbidden' } }),
     })
@@ -267,7 +295,7 @@ describe('hentOpptjeningLoaderData', () => {
       aktivitetId: '2',
     })
 
-    expect(result.readOnly).toBe(true)
+    expect(result.manglerTilgang).toBe(true)
     expect(result.grunnlag).toEqual({})
     expect(result.opptjeningstyper).toEqual({ omsorg: { typer: [], subTyper: [] } })
   })
@@ -334,7 +362,9 @@ describe('lagreOpptjeningVurdering', () => {
 
     await lagre(requestMedFormData({ payload: gyldigPayload, sakId: '999' }))
 
-    expect(api.lagreVurdering).toHaveBeenCalledWith(expect.objectContaining({ sakId: 999 }))
+    expect(api.lagreVurdering).toHaveBeenCalledWith(
+      expect.objectContaining({ data: expect.objectContaining({ sakId: 999 }) }),
+    )
   })
 
   it('krever sakId når vurderingen lagres', async () => {
@@ -360,9 +390,7 @@ describe('lagreOpptjeningVurdering', () => {
     )
 
     expect(api.lagreVurdering).toHaveBeenCalledWith({
-      sakId: 999,
-      fnr: '12345678901',
-      omsorgTilSletting: [omsorg],
+      data: { sakId: 999, fnr: '12345678901', omsorgTilSletting: [omsorg] },
     })
   })
 
@@ -373,20 +401,9 @@ describe('lagreOpptjeningVurdering', () => {
     await lagre(requestMedFormData({ payload: gyldigPayload, begrunnelse: '  Feilregistrert  ' }))
 
     expect(api.lagreVurdering).toHaveBeenCalledWith({
-      sakId: 999,
-      fnr: '12345678901',
-      omsorgTilSletting,
+      data: { sakId: 999, fnr: '12345678901', omsorgTilSletting },
       begrunnelse: 'Feilregistrert',
     })
-  })
-
-  it('utelater tom begrunnelse', async () => {
-    const api = fakeApi()
-    vi.mocked(createAktivitetApi).mockReturnValue(api as never)
-
-    await lagre(requestMedFormData({ payload: gyldigPayload, begrunnelse: '   ' }))
-
-    expect(api.lagreVurdering).toHaveBeenCalledWith({ sakId: 999, fnr: '12345678901', omsorgTilSletting })
   })
 
   it('redirecter til behandlingssiden etter vellykket lagring', async () => {

@@ -102,6 +102,7 @@ export default {
     vurdering: {
       vurdering: { samboerFnr: '98765432100', samboerFra: '2019-01-15', samboerType: 'SAMBOER_1_5' },
       begrunnelse: 'Søker og samboer har felles barn og samme bostedsadresse siden 2019.',
+      validering: null,
       vurdertTidspunkt: '2026-11-03T09:10:00',
       ...MOCK_SAKSBEHANDLER,
     },

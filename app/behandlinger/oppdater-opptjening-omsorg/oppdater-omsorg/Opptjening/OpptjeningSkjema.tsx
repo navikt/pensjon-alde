@@ -25,7 +25,7 @@ interface OpptjeningSkjemaProps {
   endringSummary: EndringSummary
   payload: string
   sakId?: number
-  begrunnelse?: string
+  begrunnelse?: string | null
   avbrytAktivitet?: () => void
   harKlientFeil?: boolean
   visNotat?: boolean

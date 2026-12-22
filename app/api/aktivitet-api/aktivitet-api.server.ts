@@ -1,5 +1,5 @@
 import { isApiError } from '~/api/error.types'
-import type { VurderingBase } from '~/types/vurdering'
+import type { AktivitetVurdering, VurderingInnsending } from '~/types/vurdering'
 import type { Fetcher } from '../api-client'
 
 export type LagreVurderingRespons = { kjoringUuidForVurdering: string | null }
@@ -15,29 +15,23 @@ export function aktivitetApi(fetch: Fetcher) {
 
   const hentInput = <T>() => fetch<T>(`/input`, { method: 'GET' })
 
-  const hentVurdering = async <T>() => {
+  const hentVurdering = async <T>(): Promise<AktivitetVurdering<T> | null> => {
     try {
-      return await fetch<T>(`/vurdering`, { method: 'GET' })
+      const respons = await fetch<AktivitetVurdering<T | null> | undefined>(`/vurdering`, { method: 'GET' })
+      return respons?.vurdering == null ? null : (respons as AktivitetVurdering<T>)
     } catch (error) {
-      if (isApiError(error) && error.data.status === 404) {
-        // Returner 404 dersom ikke vurdering er gjort
-        return null
-      }
+      if (isApiError(error) && error.data.status === 404) return null
       throw error
     }
   }
 
-  const lagreVurdering = <T extends object>(payload: T) => {
-    const { begrunnelse = null, ...data } = payload as VurderingBase & Record<string, unknown>
-    return fetch<LagreVurderingRespons>(`/vurdering`, {
+  const lagreVurdering = <T>({ data, begrunnelse }: VurderingInnsending<T>) =>
+    fetch<LagreVurderingRespons>(`/vurdering`, {
       method: 'POST',
       body: JSON.stringify({ data, begrunnelse: begrunnelse || null }),
     })
-  }
 
   const hentOutput = <T>() => fetch<T>(`/output`, { method: 'GET' })
-
-  const retryGrunnlagsdata = () => fetch(`/grunnlagsdata/retry`, { method: 'POST' })
 
   return {
     hentAktivitet,
@@ -46,7 +40,6 @@ export function aktivitetApi(fetch: Fetcher) {
     hentInput,
     hentOutput,
     hentVurdering,
-    retryGrunnlagsdata,
     lagreAttestering,
     lagreVurdering,
   }

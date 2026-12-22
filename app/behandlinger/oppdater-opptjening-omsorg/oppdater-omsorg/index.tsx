@@ -26,15 +26,15 @@ export async function action({ params, request, url }: Route.ActionArgs) {
 }
 
 export default function OppdaterOmsorgRoute({ loaderData, actionData }: Route.ComponentProps) {
-  const { grunnlag, readOnly, visNotat } = loaderData
-  const { aktivitet, behandling, avbrytAktivitet } = useOutletContext<AktivitetOutletContext>()
+  const { grunnlag, vurdering, manglerTilgang, visNotat } = loaderData
+  const { aktivitet, behandling, avbrytAktivitet, readOnly } = useOutletContext<AktivitetOutletContext>()
 
   return (
     <OppdaterOmsorg
-      readOnly={readOnly}
-      manglerTilgang={readOnly}
+      readOnly={readOnly || manglerTilgang}
+      manglerTilgang={manglerTilgang}
       grunnlag={grunnlag}
-      vurdering={null}
+      vurdering={vurdering}
       aktivitet={aktivitet}
       behandling={behandling}
       avbrytAktivitet={avbrytAktivitet}

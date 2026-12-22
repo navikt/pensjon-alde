@@ -1,3 +1,4 @@
+import type { AktivitetVurdering } from '~/types/vurdering'
 import { type FerdigVurdering, ferdigVurdering } from './aktivitet-mock'
 import {
   lagMockBehandling,
@@ -39,7 +40,7 @@ export interface SammensattValg {
 
 interface MockAttesteringsdata {
   brukerKanAttestere: boolean
-  aktiviter: (Omit<FerdigVurdering, 'vurdering' | 'begrunnelse'> & {
+  aktiviter: (Omit<FerdigVurdering, 'vurdering' | 'begrunnelse' | 'validering'> & {
     aktivitetId: number
     grunnlag: string
     vurdering: string
@@ -53,7 +54,7 @@ type SammensattBehandling =
 /** Det som har skjedd med en sammensatt behandling i mock-serveren etter at den ble åpnet. */
 export interface SammensattTilstand {
   /** Svarene fra `POST .../vurdering`, slått opp på aktivitetId, i formatet `GET .../vurdering` gir. */
-  vurderinger: ReadonlyMap<number, unknown>
+  vurderinger: ReadonlyMap<number, AktivitetVurdering<unknown>>
   /** «Fortsett» er trykket på en feilende behandling. */
   fortsatt: boolean
   /** Attestantens beslutning, fra `POST .../attester` eller `POST .../returner`. */
@@ -197,13 +198,15 @@ export function lagSammensattBehandling(
     behandling,
     attesteringsdata: {
       brukerKanAttestere: valg.til !== 'venter-attestering',
-      aktiviter: ferdige.map(({ scenario, vurdering: { vurdering, begrunnelse, ...saksbehandler } }) => ({
-        aktivitetId: scenario.aktivitetId,
-        ...saksbehandler,
-        grunnlag: JSON.stringify(scenario.mock.grunnlag),
-        vurdering: JSON.stringify(vurdering),
-        ...(begrunnelse ? { begrunnelse } : {}),
-      })),
+      aktiviter: ferdige.map(
+        ({ scenario, vurdering: { vurdering, begrunnelse, validering: _, ...saksbehandler } }) => ({
+          aktivitetId: scenario.aktivitetId,
+          ...saksbehandler,
+          grunnlag: JSON.stringify(scenario.mock.grunnlag),
+          vurdering: JSON.stringify(vurdering),
+          ...(begrunnelse ? { begrunnelse } : {}),
+        }),
+      ),
     },
   }
 }

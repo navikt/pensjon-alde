@@ -20,7 +20,7 @@ describe('lagreVurderingOgFortsett', () => {
       aktivitetId: '2',
     })
 
-    const response = await api.lagreVurderingOgFortsett({ vurdering: 'ok' })
+    const response = await api.lagreVurderingOgFortsett({ data: { vurdering: 'ok' } })
 
     expect(fetch).toHaveBeenCalledOnce()
     expect(fetch).toHaveBeenCalledWith('/vurdering', expect.objectContaining({ method: 'POST' }))
@@ -37,7 +37,7 @@ describe('lagreVurderingOgFortsett', () => {
       aktivitetId: '2',
     })
 
-    const response = await api.lagreVurderingOgFortsett({ vurdering: 'ok' })
+    const response = await api.lagreVurderingOgFortsett({ data: { vurdering: 'ok' } })
 
     expect(response.headers.get('Location')).toBe(
       '/behandling/1/aktivitet/2/alderspensjon-soknad/varig-adskilt?forrigeKjoring=f%C3%B8r-lagring',
@@ -53,6 +53,69 @@ describe('lagreVurderingOgFortsett', () => {
       aktivitetId: '2',
     })
 
-    await expect(api.lagreVurderingOgFortsett({})).rejects.toThrow('feil')
+    await expect(api.lagreVurderingOgFortsett({ data: {} })).rejects.toThrow('feil')
+  })
+})
+
+describe('hentVurdering', () => {
+  const api = () =>
+    createAktivitetApi({
+      request: new Request('http://localhost/'),
+      url: new URL('http://localhost/'),
+      behandlingId: '1',
+      aktivitetId: '2',
+    })
+
+  const metadata = {
+    begrunnelse: 'Ulik adresse',
+    validering: null,
+    vurdertTidspunkt: '2026-11-03T09:20:00',
+    vurdertAvBrukerId: 'A123456',
+    vurdertAvBrukerNavn: 'Ola Nordmann',
+  }
+
+  it('gir vurderingen fra PEN som data, med metadataen ved siden av', async () => {
+    fetch.mockReset().mockResolvedValue({ ...metadata, vurdering: { vurdertSivilstand: 'LEVER_ADSKILT' } })
+    expect(await api().hentVurdering()).toEqual({ ...metadata, vurdering: { vurdertSivilstand: 'LEVER_ADSKILT' } })
+  })
+
+  it('gir null når aktiviteten ikke har noen vurdering ennå', async () => {
+    fetch.mockReset().mockResolvedValue({ ...metadata, vurdering: null })
+    expect(await api().hentVurdering()).toBeNull()
+    fetch.mockReset().mockRejectedValue({ data: { status: 404, title: 'Not Found' } })
+    expect(await api().hentVurdering()).toBeNull()
+    fetch.mockReset().mockResolvedValue(undefined)
+    expect(await api().hentVurdering()).toBeNull()
+  })
+
+  it('kaster andre feil videre', async () => {
+    fetch.mockReset().mockRejectedValue({ data: { status: 500, title: 'Server Error' } })
+    await expect(api().hentVurdering()).rejects.toEqual({ data: { status: 500, title: 'Server Error' } })
+  })
+})
+
+describe('lagreVurdering', () => {
+  const api = () =>
+    createAktivitetApi({
+      request: new Request('http://localhost/'),
+      url: new URL('http://localhost/'),
+      behandlingId: '1',
+      aktivitetId: '2',
+    })
+
+  beforeEach(() => {
+    fetch.mockReset().mockResolvedValue({ kjoringUuidForVurdering: null })
+  })
+
+  const body = () => JSON.parse(fetch.mock.calls[0][1].body)
+
+  it('sender data og begrunnelse hver for seg', async () => {
+    await api().lagreVurdering({ data: { begrunnelse: 'del av vurderingen' }, begrunnelse: 'Notat' })
+    expect(body()).toEqual({ data: { begrunnelse: 'del av vurderingen' }, begrunnelse: 'Notat' })
+  })
+
+  it('sender tom begrunnelse som null', async () => {
+    await api().lagreVurdering({ data: { a: 1 }, begrunnelse: '' })
+    expect(body()).toEqual({ data: { a: 1 }, begrunnelse: null })
   })
 })

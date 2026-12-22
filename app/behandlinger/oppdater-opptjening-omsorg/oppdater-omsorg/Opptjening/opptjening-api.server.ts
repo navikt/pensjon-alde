@@ -24,22 +24,22 @@ interface AktivitetRef {
 export async function hentOpptjeningLoaderData({ request, url, behandlingId, aktivitetId }: AktivitetRef) {
   const api = createAktivitetApi({ request, url, behandlingId, aktivitetId })
 
-  let grunnlag: OppdaterOpptjeningGrunnlag = {}
-  let readOnly = false
-
-  try {
-    grunnlag = (await api.hentGrunnlagsdata<OppdaterOpptjeningGrunnlag>()) ?? {}
-  } catch (error) {
-    if (isApiError(error) && error.data.status === 403) {
-      readOnly = true
-    } else {
+  const hentGrunnlag = async (): Promise<{ grunnlag: OppdaterOpptjeningGrunnlag; manglerTilgang: boolean }> => {
+    try {
+      return { grunnlag: (await api.hentGrunnlagsdata<OppdaterOpptjeningGrunnlag>()) ?? {}, manglerTilgang: false }
+    } catch (error) {
+      if (isApiError(error) && error.data.status === 403) return { grunnlag: {}, manglerTilgang: true }
       throw error
     }
   }
 
+  const [{ grunnlag, manglerTilgang }, vurdering] = await Promise.all([
+    hentGrunnlag(),
+    api.hentVurdering<OppdaterOpptjeningVurdering>(),
+  ])
   const opptjeningstyper = opptjeningstyperFraGrunnlag(grunnlag)
 
-  return { grunnlag, opptjeningstyper, readOnly }
+  return { grunnlag, vurdering, opptjeningstyper, manglerTilgang }
 }
 
 export async function lagreOpptjeningVurdering({ request, url, behandlingId, aktivitetId }: AktivitetRef) {
@@ -81,7 +81,7 @@ export async function lagreOpptjeningVurdering({ request, url, behandlingId, akt
   }
 
   try {
-    return await api.lagreVurderingOgFortsett({ ...vurdering, ...(begrunnelse ? { begrunnelse } : {}) })
+    return await api.lagreVurderingOgFortsett({ data: vurdering, begrunnelse })
   } catch (error) {
     if (isApiError(error)) {
       if (error.data.status === 400) {
