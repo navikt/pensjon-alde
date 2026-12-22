@@ -1,10 +1,7 @@
 import { data } from 'react-router'
 import { createAktivitetApi } from '~/api/aktivitet-api'
 import { isApiError } from '~/api/error.types'
-import type { ActionErrors, OppdaterOpptjeningGrunnlag, OppdaterOpptjeningVurdering } from './opptjening.types'
-import { opptjeningstyperFraGrunnlag } from './opptjeningstyper.utils'
-
-const MANGLER_ROLLE = 'Mangler rolle tilgang. Kun saksbehandlere med tilleggsrolle «Spesial PGI» kan lagre endringer.'
+import type { ActionErrors, OppdaterOpptjeningVurdering } from './opptjening.types'
 
 function erVurderingMedSletting(payload: unknown): payload is OppdaterOpptjeningVurdering {
   if (payload === null || typeof payload !== 'object' || Array.isArray(payload)) {
@@ -19,27 +16,6 @@ interface AktivitetRef {
   url: URL
   behandlingId?: string
   aktivitetId?: string
-}
-
-export async function hentOpptjeningLoaderData({ request, url, behandlingId, aktivitetId }: AktivitetRef) {
-  const api = createAktivitetApi({ request, url, behandlingId, aktivitetId })
-
-  const hentGrunnlag = async (): Promise<{ grunnlag: OppdaterOpptjeningGrunnlag; manglerTilgang: boolean }> => {
-    try {
-      return { grunnlag: (await api.hentGrunnlagsdata<OppdaterOpptjeningGrunnlag>()) ?? {}, manglerTilgang: false }
-    } catch (error) {
-      if (isApiError(error) && error.data.status === 403) return { grunnlag: {}, manglerTilgang: true }
-      throw error
-    }
-  }
-
-  const [{ grunnlag, manglerTilgang }, vurdering] = await Promise.all([
-    hentGrunnlag(),
-    api.hentVurdering<OppdaterOpptjeningVurdering>(),
-  ])
-  const opptjeningstyper = opptjeningstyperFraGrunnlag(grunnlag)
-
-  return { grunnlag, vurdering, opptjeningstyper, manglerTilgang }
 }
 
 export async function lagreOpptjeningVurdering({ request, url, behandlingId, aktivitetId }: AktivitetRef) {
@@ -91,7 +67,7 @@ export async function lagreOpptjeningVurdering({ request, url, behandlingId, akt
         return data({ errors: { _server: meldinger } as ActionErrors }, { status: 400 })
       }
       if (error.data.status === 403) {
-        return data({ errors: { _server: [MANGLER_ROLLE] } as ActionErrors }, { status: 403 })
+        throw error
       }
     }
     return data({ errors: { _server: ['Det oppstod en feil ved lagring'] } as ActionErrors }, { status: 500 })

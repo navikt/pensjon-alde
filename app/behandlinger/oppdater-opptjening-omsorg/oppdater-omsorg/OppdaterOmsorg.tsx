@@ -19,10 +19,10 @@ import { useLinjeState } from './Opptjening/use-linje-state'
 
 type OppdaterOmsorgProps = Omit<
   AktivitetComponentProps<OppdaterOpptjeningGrunnlag, OppdaterOpptjeningVurdering>,
-  'errors'
+  'errors' | 'grunnlag'
 > & {
+  grunnlag: OppdaterOpptjeningGrunnlag | null
   errors?: ActionErrors
-  manglerTilgang?: boolean
 }
 
 export function OppdaterOmsorg({
@@ -32,7 +32,6 @@ export function OppdaterOmsorg({
   avbrytAktivitet,
   errors,
   visNotat,
-  manglerTilgang,
 }: OppdaterOmsorgProps) {
   const grunnlagDto = grunnlag?.opptjeningsGrunnlagDto
 
@@ -56,7 +55,6 @@ export function OppdaterOmsorg({
       grunnlag={grunnlag ?? {}}
       opptjeningstyper={opptjeningstyper}
       readOnly={readOnly}
-      manglerTilgang={manglerTilgang}
       errors={errors}
       visNotat={visNotat}
       endringSummary={endringSummary}

@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, type Mock, vi } from 'vitest'
 import { fortsettBehandling } from '~/utils/fortsett-behandling'
-import type { OppdaterOpptjeningGrunnlag, OpptjeningstyperResponse } from './opptjening.types'
+import type { OpptjeningstyperResponse } from './opptjening.types'
 import {
   beregnStatus,
   byggEndringSummary,
@@ -16,7 +16,7 @@ vi.mock('~/api/aktivitet-api', () => ({
 }))
 
 const { createAktivitetApi } = await import('~/api/aktivitet-api')
-const { hentOpptjeningLoaderData, lagreOpptjeningVurdering } = await import('./opptjening-api.server')
+const { lagreOpptjeningVurdering } = await import('./opptjening-api.server')
 
 const opptjeningstyper: OpptjeningstyperResponse = {
   omsorg: {
@@ -33,15 +33,11 @@ const opptjeningstyper: OpptjeningstyperResponse = {
   },
 }
 
-function fakeApi(overrides: Partial<Record<'hentGrunnlagsdata' | 'hentVurdering' | 'lagreVurdering', unknown>> = {}) {
+function fakeApi(overrides: Partial<Record<'lagreVurdering', unknown>> = {}) {
   const api = {
-    hentGrunnlagsdata: vi.fn().mockResolvedValue({}),
-    hentVurdering: vi.fn().mockResolvedValue(null),
     lagreVurdering: vi.fn().mockResolvedValue(undefined),
     ...overrides,
   } as {
-    hentGrunnlagsdata: Mock<() => Promise<unknown>>
-    hentVurdering: Mock<() => Promise<unknown>>
     lagreVurdering: Mock<(payload: object) => Promise<unknown>>
   }
   return {
@@ -233,90 +229,6 @@ describe('byggEndringSummary', () => {
   })
 })
 
-describe('hentOpptjeningLoaderData', () => {
-  it('henter grunnlag og leser opptjeningstyper fra grunnlaget (happy path)', async () => {
-    const grunnlag: OppdaterOpptjeningGrunnlag = {
-      saker: [],
-      opptjeningsGrunnlagDto: { fnr: '123', omsorgListe: [] },
-      opptjeningstyper: [{ type: 'OBU6', beskrivelse: 'Omsorg for barn under 6 år - eget vedtak' }],
-    }
-    const api = fakeApi({
-      hentGrunnlagsdata: vi.fn().mockResolvedValue(grunnlag),
-    })
-    vi.mocked(createAktivitetApi).mockReturnValue(api as never)
-
-    const result = await hentOpptjeningLoaderData({
-      request: new Request('http://localhost/aktivitet'),
-      url: new URL('http://localhost/aktivitet'),
-      behandlingId: '1',
-      aktivitetId: '2',
-    })
-
-    expect(result.grunnlag).toBe(grunnlag)
-    expect(result.vurdering).toBeNull()
-    expect(result.opptjeningstyper).toEqual({
-      omsorg: { typer: [{ type: 'OBU6', beskrivelse: 'Omsorg for barn under 6 år - eget vedtak' }], subTyper: [] },
-    })
-    expect(result.manglerTilgang).toBe(false)
-  })
-
-  it('henter lagret vurdering', async () => {
-    const vurdering = {
-      vurdering: { sakId: 999, fnr: '123', omsorgTilSletting: [] },
-      begrunnelse: 'Feilregistrert',
-      validering: null,
-      vurdertTidspunkt: '2026-11-03T09:00:00',
-      vurdertAvBrukerId: 'A123456',
-      vurdertAvBrukerNavn: 'Siri Saksbehandler',
-    }
-    const api = fakeApi({ hentVurdering: vi.fn().mockResolvedValue(vurdering) })
-    vi.mocked(createAktivitetApi).mockReturnValue(api as never)
-
-    const result = await hentOpptjeningLoaderData({
-      request: new Request('http://localhost/aktivitet'),
-      url: new URL('http://localhost/aktivitet'),
-      behandlingId: '1',
-      aktivitetId: '2',
-    })
-
-    expect(result.vurdering).toBe(vurdering)
-  })
-
-  it('setter manglerTilgang når hentGrunnlagsdata feiler med 403', async () => {
-    const api = fakeApi({
-      hentGrunnlagsdata: vi.fn().mockRejectedValue({ data: { status: 403, title: 'Forbidden' } }),
-    })
-    vi.mocked(createAktivitetApi).mockReturnValue(api as never)
-
-    const result = await hentOpptjeningLoaderData({
-      request: new Request('http://localhost/aktivitet'),
-      url: new URL('http://localhost/aktivitet'),
-      behandlingId: '1',
-      aktivitetId: '2',
-    })
-
-    expect(result.manglerTilgang).toBe(true)
-    expect(result.grunnlag).toEqual({})
-    expect(result.opptjeningstyper).toEqual({ omsorg: { typer: [], subTyper: [] } })
-  })
-
-  it('kaster videre feil som ikke er 403', async () => {
-    const api = fakeApi({
-      hentGrunnlagsdata: vi.fn().mockRejectedValue({ data: { status: 500, title: 'Server error' } }),
-    })
-    vi.mocked(createAktivitetApi).mockReturnValue(api as never)
-
-    await expect(
-      hentOpptjeningLoaderData({
-        request: new Request('http://localhost/aktivitet'),
-        url: new URL('http://localhost/aktivitet'),
-        behandlingId: '1',
-        aktivitetId: '2',
-      }),
-    ).rejects.toBeDefined()
-  })
-})
-
 describe('lagreOpptjeningVurdering', () => {
   it('returnerer _form-feil når payload mangler', async () => {
     const api = fakeApi()
@@ -465,15 +377,11 @@ describe('lagreOpptjeningVurdering', () => {
     expect(result.init?.status).toBe(500)
   })
 
-  it('returnerer 403-melding om manglende rolle', async () => {
-    const api = fakeApi({
-      lagreVurdering: vi.fn().mockRejectedValue({ data: { status: 403, title: 'Forbidden' } }),
-    })
+  it('kaster 403 videre til ErrorBoundary', async () => {
+    const forbidden = { data: { status: 403, title: 'Forbidden' } }
+    const api = fakeApi({ lagreVurdering: vi.fn().mockRejectedValue(forbidden) })
     vi.mocked(createAktivitetApi).mockReturnValue(api as never)
 
-    const result = assertDataResult(await lagre(requestMedFormData({ payload: gyldigPayload })))
-
-    expect(result.data.errors._server?.[0]).toContain('Spesial PGI')
-    expect(result.init?.status).toBe(403)
+    await expect(lagre(requestMedFormData({ payload: gyldigPayload }))).rejects.toBe(forbidden)
   })
 })

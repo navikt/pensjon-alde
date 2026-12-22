@@ -35,7 +35,7 @@ export default function BehandlingHeaderLayout({ loaderData }: Route.ComponentPr
   const { toppbarinfo, psakOppgaveoversiktUrl, psakPensjonsoversiktUrl, forsideUrl } = loaderData
 
   const root = useRouteLoaderData<typeof rootLoader>('root')
-  if (!root) throw new Error('Root loader data not found')
+  if (!root) throw new Error('Fant ikke data fra root-loaderen')
 
   const { me, verdandeAktivitetUrl, verdandeBehandlingUrl, telemetry } = root
   const { setDarkmode, isDarkmode } = useOutletContext<RootOutletContext>()

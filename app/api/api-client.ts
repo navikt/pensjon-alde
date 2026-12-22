@@ -57,7 +57,7 @@ async function buildApiError(response: Response) {
       // leser error.data.status/violations (f.eks. validering fra pen) fungerer.
       // problemDetails beholdes for ErrorBoundary (root.tsx).
       status,
-      title: redactTokens(problemDetails.title) || response.statusText || 'API Error',
+      title: redactTokens(problemDetails.title) || response.statusText || 'Feil fra API',
       message: redactTokens(detailText),
       detail: redactTokens(detailText),
       violations,
@@ -84,7 +84,7 @@ async function buildApiError(response: Response) {
 
   return {
     status: response.status,
-    title: redactTokens(errorBody.error) || response.statusText || 'API Error',
+    title: redactTokens(errorBody.error) || response.statusText || 'Feil fra API',
     message: redactTokens(messageText),
     traceId,
     detail: redactTokens(detailText),

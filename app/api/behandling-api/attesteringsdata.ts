@@ -42,7 +42,7 @@ export const enhanceAttesteringAktivitet =
     const behandlingAktivitet = beh.aktiviteter.find(ba => ba.aktivitetId === aktivitet.aktivitetId)
     if (!behandlingAktivitet) {
       throw new Error(
-        `Aktivitet ${aktivitet.aktivitetId} not found in behandling ${JSON.stringify(beh.aktiviteter, null, 2)}`,
+        `Fant ikke aktivitet ${aktivitet.aktivitetId} i behandlingen ${JSON.stringify(beh.aktiviteter, null, 2)}`,
       )
     }
     return {
