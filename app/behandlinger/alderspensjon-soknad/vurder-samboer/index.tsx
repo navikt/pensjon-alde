@@ -48,7 +48,7 @@ export async function loader({ params, request, url, context }: Route.LoaderArgs
     aktivitetId,
   })
 
-  const grunnlag = await api.hentGrunnlagsdata()
+  const grunnlag = await api.krevGrunnlagsdata()
   const vurdering = await api.hentVurdering()
 
   const { enhet } = context.get(userContext)

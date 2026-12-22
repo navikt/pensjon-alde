@@ -74,7 +74,7 @@ export async function loader({ params, request, url, context }: Route.LoaderArgs
     aktivitetId,
   })
 
-  const [grunnlag, vurdering] = await Promise.all([api.hentGrunnlagsdata(), api.hentVurdering()])
+  const [grunnlag, vurdering] = await Promise.all([api.krevGrunnlagsdata(), api.hentVurdering()])
 
   const { enhet } = context.get(userContext)
   const visNotat = isFeatureEnabled(Features.NOTAT, { enhet: enhet })

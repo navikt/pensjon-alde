@@ -11,7 +11,8 @@ export function aktivitetApi(fetch: Fetcher) {
 
   const lagreAttestering = () => fetch(`/attestering`, { method: 'POST' })
 
-  const hentGrunnlagsdata = <T>() => fetch<T>(`/grunnlagsdata`, { method: 'GET' })
+  const hentGrunnlagsdata = async <T>(): Promise<T | null> =>
+    (await fetch<T | undefined>(`/grunnlagsdata`, { method: 'GET' })) ?? null
 
   const hentInput = <T>() => fetch<T>(`/input`, { method: 'GET' })
 

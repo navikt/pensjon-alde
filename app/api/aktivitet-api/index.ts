@@ -32,6 +32,13 @@ export function createAktivitetApi<A extends AktivitetTyper = AktivitetTyper>({
   }
 
   const hentGrunnlagsdata = <T = A['grunnlag']>() => api.hentGrunnlagsdata<T>()
+  const krevGrunnlagsdata = async <T = A['grunnlag']>() => {
+    const grunnlag = await api.hentGrunnlagsdata<T>()
+    if (grunnlag == null) {
+      throw new Error(`Aktivitet ${aktivitetId} mangler grunnlagsdata`)
+    }
+    return grunnlag
+  }
   const hentVurdering = <T = A['vurdering']>() => api.hentVurdering<T>()
 
   const lagreVurdering = <T = A['vurdering']>(innsending: VurderingInnsending<T>) => api.lagreVurdering(innsending)
@@ -39,6 +46,7 @@ export function createAktivitetApi<A extends AktivitetTyper = AktivitetTyper>({
   return {
     ...api,
     hentGrunnlagsdata,
+    krevGrunnlagsdata,
     hentVurdering,
     lagreVurdering,
     lagreVurderingOgFortsett,

@@ -55,7 +55,7 @@ export async function loader({ params, request, url, context }: Route.LoaderArgs
 
   const [toppbarinfo, grunnlag, vurdering] = await Promise.all([
     behandlingApi.hentToppbarinfo(),
-    aktivtetApi.hentGrunnlagsdata(),
+    aktivtetApi.krevGrunnlagsdata(),
     aktivtetApi.hentVurdering(),
   ])
 

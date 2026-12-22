@@ -115,7 +115,7 @@ export async function loader({ params, request, url }: Route.LoaderArgs) {
 
   const api = createAktivitetApi<LivsvarigAfpOffentligAktivitet>({ request, url, behandlingId, aktivitetId })
 
-  const grunnlag = await api.hentGrunnlagsdata()
+  const grunnlag = await api.krevGrunnlagsdata()
   const vurdering = await api.hentVurdering()
 
   return {
@@ -156,7 +156,7 @@ export async function action({ params, request, url }: Route.ActionArgs) {
     }
   }
 
-  const grunnlag = await api.hentGrunnlagsdata()
+  const grunnlag = await api.krevGrunnlagsdata()
   const soknadTpLeverandorer = grunnlag.afpOffentligStatus.filter(
     status => status.status === 'soknad' || status.status === 'ukjent',
   )
