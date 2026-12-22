@@ -15,6 +15,7 @@ describe('lagreVurderingOgFortsett', () => {
   it('blir på aktiviteten med siste kjøring før lagringen fra PEN', async () => {
     const api = createAktivitetApi({
       request: new Request('http://localhost/behandling/1/aktivitet/2/alderspensjon-soknad/vurder-samboer?index'),
+      url: new URL('http://localhost/behandling/1/aktivitet/2/alderspensjon-soknad/vurder-samboer'),
       behandlingId: '1',
       aktivitetId: '2',
     })
@@ -28,9 +29,10 @@ describe('lagreVurderingOgFortsett', () => {
     )
   })
 
-  it('fjerner .data fra single fetch-forespørselen', async () => {
+  it('redirecter til den normaliserte url-en, ikke request.url med .data', async () => {
     const api = createAktivitetApi({
       request: new Request('http://localhost/behandling/1/aktivitet/2/alderspensjon-soknad/varig-adskilt.data'),
+      url: new URL('http://localhost/behandling/1/aktivitet/2/alderspensjon-soknad/varig-adskilt'),
       behandlingId: '1',
       aktivitetId: '2',
     })
@@ -44,7 +46,12 @@ describe('lagreVurderingOgFortsett', () => {
 
   it('redirecter ikke når lagring feiler', async () => {
     fetch.mockRejectedValue(new Error('feil'))
-    const api = createAktivitetApi({ request: new Request('http://localhost'), behandlingId: '1', aktivitetId: '2' })
+    const api = createAktivitetApi({
+      request: new Request('http://localhost'),
+      url: new URL('http://localhost'),
+      behandlingId: '1',
+      aktivitetId: '2',
+    })
 
     await expect(api.lagreVurderingOgFortsett({})).rejects.toThrow('feil')
   })

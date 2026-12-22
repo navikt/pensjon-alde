@@ -12,9 +12,9 @@ export function meta({ params }: Route.MetaArgs) {
   return [{ title: `Aktivitet ${params.aktivitetId}` }, { name: 'description', content: 'Aktivitet detaljer' }]
 }
 
-export async function loader({ params, request }: Route.LoaderArgs) {
+export async function loader({ params, request, url }: Route.LoaderArgs) {
   const { behandlingId, aktivitetId } = params
-  const api = createBehandlingApi({ request, behandlingId })
+  const api = createBehandlingApi({ request, url, behandlingId })
   const behandling = await api.hentBehandling()
 
   // Find the specific aktivitet using aktivitetId
@@ -27,7 +27,6 @@ export async function loader({ params, request }: Route.LoaderArgs) {
   // Check if we should redirect to an implementation
   const implementationUrl = buildAktivitetRedirectUrl(behandlingId, aktivitetId, behandling, aktivitet)
 
-  const url = new URL(request.url)
   const currentPath = url.pathname
 
   if (
@@ -47,10 +46,10 @@ export async function loader({ params, request }: Route.LoaderArgs) {
   }
 }
 
-export async function action({ params, request }: Route.ActionArgs) {
+export async function action({ params, request, url }: Route.ActionArgs) {
   const { behandlingId } = params
 
-  const api = createBehandlingApi({ request, behandlingId })
+  const api = createBehandlingApi({ request, url, behandlingId })
 
   await api.fortsett()
 

@@ -9,10 +9,10 @@ import { useBehandlingHeaderData } from '~/layout/BehandlingHeaderLayout/use-beh
 import { AldeBehandlingStatus } from '~/types/behandling'
 import type { Route } from './+types'
 
-export const loader = async ({ request, params }: Route.LoaderArgs) => {
+export const loader = async ({ request, url, params }: Route.LoaderArgs) => {
   const { behandlingId } = params
 
-  const behandling = await createBehandlingApi({ request, behandlingId }).hentBehandling()
+  const behandling = await createBehandlingApi({ request, url, behandlingId }).hentBehandling()
 
   if (
     behandling.aldeBehandlingStatus === AldeBehandlingStatus.VENTER_ATTESTERING ||

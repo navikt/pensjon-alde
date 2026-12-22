@@ -7,8 +7,7 @@ import { env, isMockEnv } from '~/utils/env.server'
 
 const meCache = new NodeCache({ stdTTL: 300, checkperiod: 60 })
 
-export const userMiddleware: MiddlewareFunction = async ({ request, context }) => {
-  const url = new URL(request.url)
+export const userMiddleware: MiddlewareFunction = async ({ request, url, context }) => {
   if (url.pathname.includes('/auth')) {
     return
   }
@@ -24,7 +23,7 @@ export const userMiddleware: MiddlewareFunction = async ({ request, context }) =
     return
   }
 
-  const token = await requireAccessToken(request)
+  const token = await requireAccessToken(request, url)
   const cacheKey = createHash('sha256').update(token).digest('hex')
   const cachedMe = meCache.get<UserContext>(cacheKey)
   if (cachedMe) {

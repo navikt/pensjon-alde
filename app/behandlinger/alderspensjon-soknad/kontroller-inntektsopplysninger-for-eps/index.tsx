@@ -37,16 +37,18 @@ import type {
   KontrollerInntektsopplysningerForEpsVurdering,
 } from './types'
 
-export async function loader({ params, request, context }: Route.LoaderArgs) {
+export async function loader({ params, request, url, context }: Route.LoaderArgs) {
   const { behandlingId, aktivitetId } = params
 
   const behandlingApi = createBehandlingApi({
     request,
+    url,
     behandlingId,
   })
 
   const aktivtetApi = createAktivitetApi<KontrollerInntektsopplysningerForEpsAktivitet>({
     request,
+    url,
     behandlingId,
     aktivitetId,
   })
@@ -70,10 +72,11 @@ export async function loader({ params, request, context }: Route.LoaderArgs) {
   }
 }
 
-export async function action({ params, request }: Route.ActionArgs) {
+export async function action({ params, request, url }: Route.ActionArgs) {
   const { behandlingId, aktivitetId } = params
   const api = createAktivitetApi({
     request,
+    url,
     behandlingId,
     aktivitetId,
   })

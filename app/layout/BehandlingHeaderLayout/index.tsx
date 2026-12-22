@@ -13,10 +13,10 @@ import { buildPsakOversiktUrl } from '~/utils/psak-oversikt-url.server'
 import type { Route } from './+types/index'
 import styles from './BehandlingHeaderLayout.module.css'
 
-export async function loader({ params, request }: Route.LoaderArgs) {
+export async function loader({ params, request, url }: Route.LoaderArgs) {
   const { behandlingId } = params
 
-  const api = createBehandlingApi({ request, behandlingId })
+  const api = createBehandlingApi({ request, url, behandlingId })
   const toppbarinfo = await api.hentToppbarinfo()
 
   return {

@@ -95,7 +95,7 @@ export async function loader({ params, request, url, context }: Route.LoaderArgs
   const { aktivitetId, behandlingId } = params
   const { showStepper } = context.get(settingsContext)
 
-  const api = createBehandlingApi({ request, behandlingId })
+  const api = createBehandlingApi({ request, url, behandlingId })
   const behandling = await api.hentBehandling()
 
   const isOppsummering = url.pathname.includes('/oppsummering')
@@ -151,11 +151,11 @@ export async function loader({ params, request, url, context }: Route.LoaderArgs
   }
 }
 
-export async function action({ params, request }: Route.ActionArgs) {
+export async function action({ params, request, url }: Route.ActionArgs) {
   const { behandlingId } = params
   const formData = await request.formData()
 
-  const api = createBehandlingApi({ request, behandlingId })
+  const api = createBehandlingApi({ request, url, behandlingId })
 
   if (formData.get('intent') === 'retry') {
     await api.fortsett()
