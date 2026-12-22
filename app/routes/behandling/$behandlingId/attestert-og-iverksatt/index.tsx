@@ -11,11 +11,11 @@ import { buildUrl } from '~/utils/build-url'
 import { env } from '~/utils/env.server'
 import type { Route } from './+types'
 
-export const loader = async ({ request, params }: Route.LoaderArgs) => {
+export const loader = async ({ request, url, params }: Route.LoaderArgs) => {
   const { behandlingId } = params
   const { psakOppgaveoversikt } = env
 
-  const behandling = await createBehandlingApi({ request, behandlingId }).hentBehandling()
+  const behandling = await createBehandlingApi({ request, url, behandlingId }).hentBehandling()
 
   if (
     behandling.aldeBehandlingStatus === AldeBehandlingStatus.VENTER_ATTESTERING ||
@@ -33,9 +33,9 @@ export const loader = async ({ request, params }: Route.LoaderArgs) => {
   }
 }
 
-export async function action({ params, request }: Route.ActionArgs) {
+export async function action({ params, request, url }: Route.ActionArgs) {
   const { behandlingId } = params
-  await createBehandlingApi({ request, behandlingId }).fortsett()
+  await createBehandlingApi({ request, url, behandlingId }).fortsett()
   return redirect(`/behandling/${behandlingId}/attestert-og-iverksatt`)
 }
 

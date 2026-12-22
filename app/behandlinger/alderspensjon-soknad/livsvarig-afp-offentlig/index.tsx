@@ -108,12 +108,12 @@ export type Props = AktivitetComponentProps<LivsvarigOffentligAfpGrunnlag, Livsv
   psakOppgaveoversiktUrl?: string
 }
 
-export async function loader({ params, request }: Route.LoaderArgs) {
+export async function loader({ params, request, url }: Route.LoaderArgs) {
   const { behandlingId, aktivitetId } = params
 
   const visMedMulighetForVurdering = isFeatureEnabled(Features.AFP_LIVSVARIG_MED_VURDERING)
 
-  const api = createAktivitetApi<LivsvarigAfpOffentligAktivitet>({ request, behandlingId, aktivitetId })
+  const api = createAktivitetApi<LivsvarigAfpOffentligAktivitet>({ request, url, behandlingId, aktivitetId })
 
   const grunnlag = await api.hentGrunnlagsdata()
   const vurdering = await api.hentVurdering()
@@ -127,10 +127,11 @@ export async function loader({ params, request }: Route.LoaderArgs) {
   }
 }
 
-export async function action({ params, request }: Route.ActionArgs) {
+export async function action({ params, request, url }: Route.ActionArgs) {
   const { behandlingId, aktivitetId } = params
   const api = createAktivitetApi<LivsvarigAfpOffentligAktivitet>({
     request,
+    url,
     behandlingId,
     aktivitetId,
   })

@@ -7,12 +7,14 @@ import { aktivitetApi } from './aktivitet-api.server'
 
 interface AktivitetApiParams {
   request: Request
+  url: URL
   behandlingId?: string
   aktivitetId?: string
 }
 
 export function createAktivitetApi<A extends AktivitetTyper = AktivitetTyper>({
   request,
+  url,
   behandlingId,
   aktivitetId,
 }: AktivitetApiParams) {
@@ -21,12 +23,11 @@ export function createAktivitetApi<A extends AktivitetTyper = AktivitetTyper>({
   }
   const AKTIVITET_API = `${env.penUrl}/api/saksbehandling/alde/behandling/${behandlingId}/aktivitet/${aktivitetId}`
 
-  const api = aktivitetApi(fetcher(AKTIVITET_API, request))
+  const api = aktivitetApi(fetcher(AKTIVITET_API, request, url))
 
   const lagreVurderingOgFortsett = async <T extends object>(payload: T) => {
     const { kjoringUuidForVurdering } = await api.lagreVurdering(payload)
-    const aktivitetPathname = new URL(request.url).pathname.replace(/\.data$/, '')
-    return redirect(medForrigeKjoring(aktivitetPathname, kjoringUuidForVurdering))
+    return redirect(medForrigeKjoring(url.pathname, kjoringUuidForVurdering))
   }
 
   const hentGrunnlagsdata = <T = A['grunnlag']>() => api.hentGrunnlagsdata<T>()

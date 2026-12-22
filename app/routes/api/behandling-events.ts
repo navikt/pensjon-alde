@@ -4,14 +4,14 @@ import type { Route } from './+types/behandling-events'
 
 const MAKS_LEVETID_MS = 15 * 60_000
 
-export async function loader({ params, request }: Route.LoaderArgs) {
+export async function loader({ params, request, url }: Route.LoaderArgs) {
   const behandlingId = Number(params.behandlingId)
 
   if (!Number.isSafeInteger(behandlingId)) {
     return new Response('Invalid behandlingId', { status: 400 })
   }
 
-  await createBehandlingApi({ request, behandlingId: params.behandlingId }).hentBehandling()
+  await createBehandlingApi({ request, url, behandlingId: params.behandlingId }).hentBehandling()
 
   try {
     await connect()
