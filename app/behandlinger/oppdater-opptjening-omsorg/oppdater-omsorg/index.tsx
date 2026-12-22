@@ -11,18 +11,18 @@ export function meta() {
   return [{ title: 'Oppdater omsorg' }]
 }
 
-export async function loader({ params, request, context }: Route.LoaderArgs) {
+export async function loader({ params, request, url, context }: Route.LoaderArgs) {
   const { behandlingId, aktivitetId } = params
   const { enhet } = context.get(userContext)
   return {
-    ...(await hentOpptjeningLoaderData({ request, behandlingId, aktivitetId })),
+    ...(await hentOpptjeningLoaderData({ request, url, behandlingId, aktivitetId })),
     visNotat: isFeatureEnabled(Features.NOTAT, { enhet }),
   }
 }
 
-export async function action({ params, request }: Route.ActionArgs) {
+export async function action({ params, request, url }: Route.ActionArgs) {
   const { behandlingId, aktivitetId } = params
-  return lagreOpptjeningVurdering({ request, behandlingId, aktivitetId })
+  return lagreOpptjeningVurdering({ request, url, behandlingId, aktivitetId })
 }
 
 export default function OppdaterOmsorgRoute({ loaderData, actionData }: Route.ComponentProps) {

@@ -96,9 +96,9 @@ async function buildApiError(response: Response) {
 export type Fetcher = <T>(url: string, options: RequestInit) => Promise<T>
 
 export const fetcher =
-  (BASE_URL: string, request: Request): Fetcher =>
-  async <T>(url: string, options: RequestInit = {}): Promise<T> => {
-    const token = isMockEnv ? 'mock-token' : await requireAccessToken(request)
+  (BASE_URL: string, request: Request, url: URL): Fetcher =>
+  async <T>(path: string, options: RequestInit = {}): Promise<T> => {
+    const token = isMockEnv ? 'mock-token' : await requireAccessToken(request, url)
     const headers = new Headers(options.headers)
     headers.set('Authorization', `Bearer ${token}`)
 
@@ -112,7 +112,7 @@ export const fetcher =
       headers,
     }
 
-    const response = await fetch(`${BASE_URL}${url}`, mergedOptions)
+    const response = await fetch(`${BASE_URL}${path}`, mergedOptions)
 
     if (!response.ok) {
       const apiError = await buildApiError(response)

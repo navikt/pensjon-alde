@@ -46,10 +46,11 @@ const enhanceAttesteringAktivitet =
     }
   }
 
-export const loader = async ({ params, request }: Route.LoaderArgs) => {
+export const loader = async ({ params, request, url }: Route.LoaderArgs) => {
   const { behandlingId } = params
   const behandlingApi = createBehandlingApi({
     request,
+    url,
     behandlingId,
   })
   const behandling = await behandlingApi.hentBehandling()

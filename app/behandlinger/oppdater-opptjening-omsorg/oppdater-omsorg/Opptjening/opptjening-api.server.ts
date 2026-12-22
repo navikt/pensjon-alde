@@ -16,12 +16,13 @@ function erVurderingMedSletting(payload: unknown): payload is OppdaterOpptjening
 
 interface AktivitetRef {
   request: Request
+  url: URL
   behandlingId?: string
   aktivitetId?: string
 }
 
-export async function hentOpptjeningLoaderData({ request, behandlingId, aktivitetId }: AktivitetRef) {
-  const api = createAktivitetApi({ request, behandlingId, aktivitetId })
+export async function hentOpptjeningLoaderData({ request, url, behandlingId, aktivitetId }: AktivitetRef) {
+  const api = createAktivitetApi({ request, url, behandlingId, aktivitetId })
 
   let grunnlag: OppdaterOpptjeningGrunnlag = {}
   let readOnly = false
@@ -41,8 +42,8 @@ export async function hentOpptjeningLoaderData({ request, behandlingId, aktivite
   return { grunnlag, opptjeningstyper, readOnly }
 }
 
-export async function lagreOpptjeningVurdering({ request, behandlingId, aktivitetId }: AktivitetRef) {
-  const api = createAktivitetApi({ request, behandlingId, aktivitetId })
+export async function lagreOpptjeningVurdering({ request, url, behandlingId, aktivitetId }: AktivitetRef) {
+  const api = createAktivitetApi({ request, url, behandlingId, aktivitetId })
 
   const formData = await request.formData()
   const sakIdRaw = formData.get('sakId')

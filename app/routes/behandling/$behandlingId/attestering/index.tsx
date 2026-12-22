@@ -35,11 +35,12 @@ const enhanceAttesteringAktivitet =
     }
   }
 
-export const loader = async ({ params, request, context }: Route.LoaderArgs) => {
+export const loader = async ({ params, request, url, context }: Route.LoaderArgs) => {
   const { behandlingId } = params
   const { enhet } = context.get(userContext)
   const behandlingApi = createBehandlingApi({
     request,
+    url,
     behandlingId,
   })
   const behandling = await behandlingApi.hentBehandling()
@@ -86,13 +87,13 @@ export const loader = async ({ params, request, context }: Route.LoaderArgs) => 
   }
 }
 
-export const action = async ({ params, request }: Route.ActionArgs) => {
+export const action = async ({ params, request, url }: Route.ActionArgs) => {
   const { behandlingId } = params
 
   const formData = await request.formData()
   const utfall = formData.get('utfall') as AttesteringUtfall
 
-  const behandlingApi = createBehandlingApi({ request, behandlingId })
+  const behandlingApi = createBehandlingApi({ request, url, behandlingId })
   if (utfall === AttesteringUtfall.GODKJENN) {
     await behandlingApi.attester()
     return redirect(`/behandling/${behandlingId}/attestert-og-iverksatt`)

@@ -69,6 +69,7 @@ function assertDataResult(result: Awaited<ReturnType<typeof lagreOpptjeningVurde
 function lagre(request: Request, options: Partial<Parameters<typeof lagreOpptjeningVurdering>[0]> = {}) {
   return lagreOpptjeningVurdering({
     request,
+    url: new URL(request.url),
     behandlingId: '1',
     aktivitetId: '2',
     ...options,
@@ -241,6 +242,7 @@ describe('hentOpptjeningLoaderData', () => {
 
     const result = await hentOpptjeningLoaderData({
       request: new Request('http://localhost/aktivitet'),
+      url: new URL('http://localhost/aktivitet'),
       behandlingId: '1',
       aktivitetId: '2',
     })
@@ -260,6 +262,7 @@ describe('hentOpptjeningLoaderData', () => {
 
     const result = await hentOpptjeningLoaderData({
       request: new Request('http://localhost/aktivitet'),
+      url: new URL('http://localhost/aktivitet'),
       behandlingId: '1',
       aktivitetId: '2',
     })
@@ -278,6 +281,7 @@ describe('hentOpptjeningLoaderData', () => {
     await expect(
       hentOpptjeningLoaderData({
         request: new Request('http://localhost/aktivitet'),
+        url: new URL('http://localhost/aktivitet'),
         behandlingId: '1',
         aktivitetId: '2',
       }),
