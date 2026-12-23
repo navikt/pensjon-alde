@@ -20,6 +20,7 @@ import {
   redirect,
   useFetcher,
   useLocation,
+  useMatches,
   useNavigate,
   useParams,
   useRevalidator,
@@ -38,6 +39,7 @@ import { BehandlingEventsContext, useBehandlingEvents } from '~/hooks/use-behand
 import { useIsSubmitting } from '~/hooks/use-is-submitting'
 import { useSamletRevalidering } from '~/hooks/use-samlet-revalidering'
 import { AktivitetStatus, AldeBehandlingStatus, type BehandlingDTO, BehandlingStatus } from '~/types/behandling'
+import { harFullBredde } from '~/types/route-handle'
 import {
   aktivitetSomVenterPaSaksbehandler,
   kanGaTilbakeTilSaksbehandler,
@@ -216,6 +218,7 @@ export default function Behandling({ loaderData }: Route.ComponentProps) {
   const [searchParams] = useSearchParams()
   const forrigeKjoring = searchParams.get(FORRIGE_KJORING_PARAM)
   const location = useLocation()
+  const fullBredde = harFullBredde(useMatches())
 
   const venterPaSvar = useIsSubmitting()
 
@@ -451,7 +454,7 @@ export default function Behandling({ loaderData }: Route.ComponentProps) {
           </Box>
         </Show>
 
-        <main className={behandlingStyles.mainContent}>
+        <main className={clsx(behandlingStyles.mainContent, fullBredde && behandlingStyles.fullBredde)}>
           {isLoading ? (
             <AldeLoader aktivitetNavn={aktivitetUnderBehandling} />
           ) : behandlingFeiler ? (

@@ -25,6 +25,12 @@
   }
 }
 
+/* Aktiviteter med `handle.fullBredde` (f.eks. delt visning) bruker hele bredden, uten skillelinje til høyre. */
+.mainContent.fullBredde {
+  max-width: none;
+  border-right-style: none;
+}
+
 .stepper {
   position: relative;
 }

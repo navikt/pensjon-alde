@@ -26,6 +26,7 @@ import { Features } from '~/features'
 import { useIsSubmitting } from '~/hooks/use-is-submitting'
 import type { AktivitetComponentProps } from '~/types/aktivitet-component'
 import type { AktivitetOutletContext } from '~/types/aktivitetOutletContext'
+import type { AktivitetHandle } from '~/types/route-handle'
 import { buildUrl } from '~/utils/build-url'
 import { formatDateToNorwegian } from '~/utils/date'
 import { env } from '~/utils/env.server'
@@ -63,6 +64,8 @@ import type { RegistrerTrygdetidAktivitet, RegistrerTrygdetidGrunnlag, Registrer
 export function meta() {
   return [{ title: 'Registrer trygdetid' }, { name: 'description', content: 'Registrer trygdetid' }]
 }
+
+export const handle: AktivitetHandle = { fullBredde: true }
 
 const LANDKODER = 'Landkoder'
 
