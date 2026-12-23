@@ -20,6 +20,7 @@ import { createKodeverkApi, tilTermer } from '~/api/kodeverk-api'
 import type { Kodetermer } from '~/api/kodeverk-api/kodeverk'
 import { AktivitetSplitLayout } from '~/components/shared/AktivitetSplitLayout/AktivitetSplitLayout'
 import BegrunnelseField from '~/components/shared/BegrunnelseField'
+import { Feiloppsummering } from '~/components/shared/Feiloppsummering'
 import { PopoutSeksjon } from '~/components/shared/popout/PopoutSeksjon'
 import { userContext } from '~/context/user-context'
 import { Features } from '~/features'
@@ -27,6 +28,7 @@ import { useIsSubmitting } from '~/hooks/use-is-submitting'
 import type { AktivitetComponentProps } from '~/types/aktivitet-component'
 import type { AktivitetOutletContext } from '~/types/aktivitetOutletContext'
 import type { AktivitetHandle } from '~/types/route-handle'
+import { gjelderFelt } from '~/types/vurdering'
 import { buildUrl } from '~/utils/build-url'
 import { formatDateToNorwegian } from '~/utils/date'
 import { env } from '~/utils/env.server'
@@ -45,8 +47,9 @@ import { finnOppholdINorge } from './opphold/opphold-i-norge'
 import { PeriodeTabell } from './PeriodeTabell'
 import styles from './registrere-trygdetid.module.css'
 import {
-  finnBackendfeil,
+  finnFeltstier,
   finnLagringsstatus,
+  finnRadfeil,
   fjernPeriode,
   nyPeriode,
   oppdaterPeriode,
@@ -211,11 +214,18 @@ function RegistrereTrygdetid({
 
   // Valideringsfeil fra PEN gjelder radene slik de var da vurderingen ble lagret. Når saksbehandler endrer en rad,
   // vet vi ikke lenger om feilen gjelder, så vi skjuler den til PEN har validert på nytt.
-  const backendfeil = useMemo(() => finnBackendfeil(vurdering), [vurdering])
+  const validering = vurdering?.validering
+  const feltstier = useMemo(() => finnFeltstier(vurdering?.vurdering), [vurdering])
   const lastet = useMemo(() => signaturer(tabell), [tabell])
+  const erEndret = (uuid: string) => {
+    const periode = perioder.find(p => p.uuid === uuid)
+    return !periode || signatur(periode) !== lastet.get(uuid)
+  }
+  const endredeStier = [...feltstier].filter(([uuid]) => lastet.has(uuid) && erEndret(uuid)).map(([, sti]) => sti)
+  const gjeldendeFeil = (validering?.feil ?? []).filter(f => !endredeStier.some(sti => gjelderFelt(f.felt, sti)))
   const backendfeilFor = (periode: TrygdetidPeriode): RadFeil =>
-    lastet.get(periode.uuid) === signatur(periode) ? (backendfeil.perRad.get(periode.uuid) ?? {}) : {}
-  const harBackendfeilPåRader = perioder.some(periode => Object.keys(backendfeilFor(periode)).length > 0)
+    erEndret(periode.uuid) ? {} : finnRadfeil(validering, feltstier.get(periode.uuid))
+
   const opphold = useMemo(() => finnOppholdINorge(grunnlag), [grunnlag])
   const begrunnelser = useMemo(
     () => new Map(perioder.map(p => [p.uuid, lagPeriodeBegrunnelse(p, grunnlag, opphold, landnavn)])),
@@ -290,18 +300,7 @@ function RegistrereTrygdetid({
             onChange={e => setTekster(t => ({ ...t, begrunnelse: e.target.value }))}
           />
         )}
-        {(harBackendfeilPåRader || backendfeil.generelle.length > 0) && (
-          <InlineMessage status="error" size="small" data-backendfeil>
-            Vurderingen ble avvist. Rett opp feilene i trygdetidsperiodene og prøv igjen.
-            {backendfeil.generelle.length > 0 && (
-              <ul>
-                {backendfeil.generelle.map(melding => (
-                  <li key={melding}>{melding}</li>
-                ))}
-              </ul>
-            )}
-          </InlineMessage>
-        )}
+        <Feiloppsummering feil={gjeldendeFeil} data-backendfeil />
         {foreløpigFeil && (
           <InlineMessage status="warning" size="small">
             {foreløpigFeil}
@@ -370,6 +369,7 @@ function RegistrereTrygdetid({
                   perioder={perioder}
                   readOnly={readOnly}
                   backendfeil={backendfeilFor}
+                  feltsti={p => feltstier.get(p.uuid)}
                   lagringsstatus={lagringsstatus}
                   begrunnelse={p => begrunnelser.get(p.uuid) ?? lagPeriodeBegrunnelse(p, grunnlag, opphold, landnavn)}
                   landnavn={landnavn}

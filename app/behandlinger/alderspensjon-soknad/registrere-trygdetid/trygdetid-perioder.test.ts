@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import type { AktivitetVurdering, Validering } from '~/types/vurdering'
+import type { Validering } from '~/types/vurdering'
 import { beregnLengde } from './lengde'
 import {
-  finnBackendfeil,
+  finnFeltstier,
   finnLagringsstatus,
+  finnRadfeil,
   fjernPeriode,
   nyPeriode,
   nyPeriodeDto,
@@ -174,59 +175,41 @@ describe('finnLagringsstatus', () => {
   })
 })
 
-describe('finnBackendfeil', () => {
-  const lagret = (
-    perioder: TrygdetidPeriodeDto[],
-    validering: Validering | null,
-  ): AktivitetVurdering<RegistrerTrygdetidVurdering> => ({
-    vurdering: { perioder },
-    validering,
-    begrunnelse: null,
-    vurdertTidspunkt: null,
-    vurdertAvBrukerId: null,
-    vurdertAvBrukerNavn: null,
-  })
-
-  const fjernet: TrygdetidPeriodeDto = { ...eksisterende, uuid: 'fjernet', state: 'FJERNET' }
-  const ny: TrygdetidPeriodeDto = { ...nyPeriodeDto('ny'), fomDato: '2005-01-01' }
-
-  it('gir ingen feil uten vurdering eller validering', () => {
-    expect(finnBackendfeil(null)).toEqual({ perRad: new Map(), generelle: [] })
-    expect(finnBackendfeil(lagret([eksisterende], null))).toEqual({ perRad: new Map(), generelle: [] })
-  })
-
-  it('kobler feil til raden via indeksen i den lagrede vurderingen, ikke rekkefølgen i tabellen', () => {
-    const { perRad } = finnBackendfeil(
-      lagret([fjernet, eksisterende, ny], {
-        feil: [
-          { melding: 'Dato er påkrevd', felt: 'perioder[2].tomDato' },
-          { melding: 'Perioden overlapper med annen periode', felt: 'perioder[1]' },
-        ],
-      }),
+describe('finnFeltstier', () => {
+  it('gir hver periode stien PEN bruker, med indeksen i den lagrede vurderingen', () => {
+    const fjernet: TrygdetidPeriodeDto = { ...eksisterende, uuid: 'fjernet', state: 'FJERNET' }
+    expect(finnFeltstier(vurdering([fjernet, eksisterende, nyPeriodeDto('ny')]))).toEqual(
+      new Map([
+        ['fjernet', 'perioder[0]'],
+        ['a', 'perioder[1]'],
+        ['ny', 'perioder[2]'],
+      ]),
     )
-    expect(perRad.get('ny')).toEqual({ tomDato: 'Dato er påkrevd' })
-    expect(perRad.get('a')).toEqual({ periode: 'Perioden overlapper med annen periode' })
   })
 
-  it('fjerner duplikater', () => {
-    const overlapp = { melding: 'Perioden overlapper med annen periode', felt: 'perioder[0]' }
-    const { perRad } = finnBackendfeil(lagret([eksisterende], { feil: [overlapp, overlapp] }))
-    expect(perRad.get('a')).toEqual({ periode: 'Perioden overlapper med annen periode' })
+  it('gir ingen stier uten vurdering', () => {
+    expect(finnFeltstier(null)).toEqual(new Map())
+  })
+})
+
+describe('finnRadfeil', () => {
+  const validering: Validering = {
+    feil: [
+      { melding: 'Perioden overlapper', felt: 'perioder[1]' },
+      { melding: 'Dato er påkrevd', felt: 'perioder[1].tomDato' },
+      { melding: 'Annen periode', felt: 'perioder[10].fomDato' },
+    ],
+  }
+
+  it('henter feilene på perioden og datoene, via feltstien', () => {
+    expect(finnRadfeil(validering, 'perioder[1]')).toEqual({
+      periode: 'Perioden overlapper',
+      tomDato: 'Dato er påkrevd',
+    })
   })
 
-  it('viser feil uten felt, med ukjent felt eller på fjernede perioder som generelle feil', () => {
-    const { perRad, generelle } = finnBackendfeil(
-      lagret([fjernet, eksisterende], {
-        feil: [
-          { melding: 'Noe gikk galt' },
-          { melding: 'Ukjent', felt: 'tekstIBrev' },
-          { melding: 'Utenfor', felt: 'perioder[5].fomDato' },
-          { melding: 'Dato er påkrevd', felt: 'perioder[0].fomDato' },
-          { melding: 'Noe gikk galt', felt: null },
-        ],
-      }),
-    )
-    expect(perRad.size).toBe(0)
-    expect(generelle).toEqual(['Noe gikk galt', 'Ukjent', 'Utenfor', 'En fjernet periode: Dato er påkrevd'])
+  it('gir ingen feil uten feltsti eller validering', () => {
+    expect(finnRadfeil(validering, undefined)).toEqual({})
+    expect(finnRadfeil(null, 'perioder[1]')).toEqual({})
   })
 })

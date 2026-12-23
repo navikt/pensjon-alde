@@ -3,6 +3,7 @@ import { Box, Button, DatePicker, ErrorMessage, Heading, HStack, Loader, useDate
 import { DataGrid } from '@navikt/ds-react/PREVIEW/DataGrid'
 import { format } from 'date-fns'
 import { type ReactNode, useEffect, useRef, useState } from 'react'
+import { feltId } from '~/types/vurdering'
 import { parseDate } from '~/utils/date'
 import { BegrunnelseKnapp, PeriodeBegrunnelseModal } from './begrunnelse/PeriodeBegrunnelse'
 import type { PeriodeBegrunnelse } from './begrunnelse/periode-begrunnelse'
@@ -39,12 +40,14 @@ const LAGRINGSSTATUS: Record<Lagringsstatus, { tekst: string; ikon: (tekst: stri
 }
 
 function DatoCelle({
+  id,
   label,
   value,
   error,
   readOnly,
   onChange,
 }: {
+  id?: string
   label: string
   value: string | null
   error?: string
@@ -69,7 +72,15 @@ function DatoCelle({
 
   return (
     <DatePicker dropdownCaption {...datepickerProps}>
-      <DatePicker.Input {...inputProps} label={label} hideLabel size="small" readOnly={readOnly} error={error} />
+      <DatePicker.Input
+        {...inputProps}
+        {...(id && { id })}
+        label={label}
+        hideLabel
+        size="small"
+        readOnly={readOnly}
+        error={error}
+      />
     </DatePicker>
   )
 }
@@ -84,6 +95,8 @@ type PeriodeTabellProps = {
   readOnly: boolean
   /** Valideringsfeil fra PEN for raden. */
   backendfeil?: (periode: TrygdetidPeriode) => RadFeil
+  /** Feltstien PEN bruker for perioden (f.eks. `perioder[2]`), slik at feiloppsummeringen kan lenke til datofeltene. */
+  feltsti?: (periode: TrygdetidPeriode) => string | undefined
   lagringsstatus: (periode: TrygdetidPeriode) => Lagringsstatus
   /** Grunnlaget som støtter perioden. Utelates for å skjule kolonnen. */
   begrunnelse?: (periode: TrygdetidPeriode) => PeriodeBegrunnelse
@@ -99,6 +112,7 @@ export function PeriodeTabell({
   perioder,
   readOnly,
   backendfeil,
+  feltsti,
   lagringsstatus,
   begrunnelse,
   landnavn,
@@ -110,6 +124,10 @@ export function PeriodeTabell({
   const [åpenUuid, setÅpenUuid] = useState<string | null>(null)
   const åpenPeriode = perioder.find(p => p.uuid === åpenUuid) ?? null
   const feilFor = (periode: TrygdetidPeriode): RadFeil => backendfeil?.(periode) ?? {}
+  const datofeltId = (periode: TrygdetidPeriode, felt: 'fomDato' | 'tomDato') => {
+    const sti = feltsti?.(periode)
+    return sti ? feltId(`${sti}.${felt}`) : undefined
+  }
 
   // Feil på hele perioden (f.eks. overlapp) vises i en egen rad over hele bredden under perioden. Raden er alltid
   // åpen når perioden har feil, og ekspander-kolonnen DataGrid legger til, er skjult (se PeriodeTabell.module.css).
@@ -166,6 +184,7 @@ export function PeriodeTabell({
       isRowHeader: true,
       bodyCell: periode => (
         <DatoCelle
+          id={datofeltId(periode, 'fomDato')}
           label="Fra og med"
           value={periode.fomDato}
           readOnly={readOnly}
@@ -179,6 +198,7 @@ export function PeriodeTabell({
       header: 'Til og med',
       bodyCell: periode => (
         <DatoCelle
+          id={datofeltId(periode, 'tomDato')}
           label="Til og med"
           value={periode.tomDato}
           readOnly={readOnly}

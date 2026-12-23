@@ -1,4 +1,9 @@
-import type { AktivitetVurdering, VurderingInnsending } from '~/types/vurdering'
+import {
+  type AktivitetVurdering,
+  type Validering,
+  type VurderingInnsending,
+  valideringsfeilForFelt,
+} from '~/types/vurdering'
 import type { RegistrerTrygdetidVurdering, TrygdetidPeriodeDto } from './types'
 
 /** En rad i trygdetidstabellen. Hver rad svarer til én periode fra PEN, koblet på `uuid`. */
@@ -14,48 +19,27 @@ export type PeriodeFeil = Partial<Record<'fomDato' | 'tomDato', string>>
 /** Feil fra PEN for én rad: på en av datoene, eller på perioden som helhet (f.eks. overlapp). */
 export type RadFeil = PeriodeFeil & { periode?: string }
 
-/** Valideringsfeil fra PEN, koblet til radene i tabellen. */
-export interface Backendfeil {
-  perRad: Map<string, RadFeil>
-  /** Feil som ikke kan vises på en rad i tabellen. */
-  generelle: string[]
+/**
+ * Feltstien PEN bruker for hver periode, f.eks. `perioder[2]`. Indeksen viser til periodene i den lagrede vurderingen
+ * (med fjernede perioder og nye perioder sist), ikke til rekkefølgen i tabellen, så vi kobler via `uuid`.
+ */
+export function finnFeltstier(lagret: RegistrerTrygdetidVurdering | null | undefined): Map<string, string> {
+  return new Map((lagret?.perioder ?? []).map((periode, i) => [periode.uuid, `perioder[${i}]`]))
 }
 
-/** PEN angir feltet som `perioder[i]` eller `perioder[i].fomDato`, der `i` er indeksen i den lagrede vurderingen. */
-const PEN_FELT = /^perioder\[(\d+)\](?:\.(fomDato|tomDato))?$/
-
-/**
- * Kobler valideringsfeilene fra PEN til radene i tabellen. Indeksen i `felt` viser til periodene i den lagrede
- * vurderingen (med fjernede perioder og nye perioder sist), ikke til rekkefølgen i tabellen, så vi kobler via `uuid`.
- * PEN kan melde samme feil flere ganger (f.eks. begge veier ved overlapp), så vi beholder bare den første per felt.
- */
-export function finnBackendfeil(lagret: AktivitetVurdering<RegistrerTrygdetidVurdering> | null): Backendfeil {
-  const perRad = new Map<string, RadFeil>()
-  const generelle: string[] = []
-  const perioder = lagret?.vurdering?.perioder ?? []
-
-  const leggTilGenerell = (melding: string) => {
-    if (!generelle.includes(melding)) generelle.push(melding)
+/** Valideringsfeilene fra PEN for perioden med feltstien `sti`: på en av datoene, eller på hele perioden. */
+export function finnRadfeil(validering: Validering | null | undefined, sti: string | undefined): RadFeil {
+  if (!sti) return {}
+  const feil: RadFeil = {}
+  for (const [nøkkel, felt] of [
+    ['periode', sti],
+    ['fomDato', `${sti}.fomDato`],
+    ['tomDato', `${sti}.tomDato`],
+  ] as const) {
+    const melding = valideringsfeilForFelt(validering, felt)
+    if (melding) feil[nøkkel] = melding
   }
-
-  for (const { melding, felt } of lagret?.validering?.feil ?? []) {
-    const treff = felt ? PEN_FELT.exec(felt) : null
-    const periode = treff ? perioder[Number(treff[1])] : undefined
-    if (!treff || !periode) {
-      leggTilGenerell(melding)
-      continue
-    }
-    if (periode.state === 'FJERNET') {
-      leggTilGenerell(`En fjernet periode: ${melding}`)
-      continue
-    }
-    const nøkkel = (treff[2] as keyof PeriodeFeil | undefined) ?? 'periode'
-    const feil = perRad.get(periode.uuid) ?? {}
-    feil[nøkkel] ??= melding
-    perRad.set(periode.uuid, feil)
-  }
-
-  return { perRad, generelle }
+  return feil
 }
 
 /** En periode lagt til av saksbehandler, med verdiene PEN krever. */

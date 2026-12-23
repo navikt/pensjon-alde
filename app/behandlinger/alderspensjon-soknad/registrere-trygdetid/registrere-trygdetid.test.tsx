@@ -232,12 +232,23 @@ describe('registrere-trygdetid med mockscenarioene', () => {
 })
 
 describe('valideringsfeil fra PEN', () => {
-  it('viser feilene på radene de gjelder, og en samlet melding over knappene', () => {
+  it('viser feilene på radene de gjelder, og en feiloppsummering over knappene som lenker til feltene', () => {
     const html = render('avvistAvPen')
     expect(html).toContain('data-backendfeil')
     expect(html).toContain('Vurderingen ble avvist')
+    // Feiloppsummeringen står under tabellen, over knappene
+    expect(html.indexOf('data-backendfeil')).toBeGreaterThan(html.indexOf('Trygdetid i Norge'))
+    // Hver lenke peker på et felt i tabellen, eller på en periode som har datofelt (`perioder[2]` → `perioder[2].fomDato`)
+    const mål = [
+      ...html.matchAll(
+        /class="aksel-error-summary__item[^"]*" href="#([^"]+)"|href="#([^"]+)"[^>]*class="aksel-error-summary__item/g,
+      ),
+    ].map(m => m[1] ?? m[2])
+    expect(mål.length).toBeGreaterThan(0)
+    for (const id of mål) expect(html.includes(`id="${id}"`) || html.includes(`id="${id}.`)).toBe(true)
     expect(html.match(/data-periodefeil/g)).toHaveLength(2)
-    expect(html.match(/Perioden overlapper med annen periode/g)).toHaveLength(2)
+    // Én gang i raden og én gang i feiloppsummeringen, for hver av de to periodene
+    expect(html.match(/Perioden overlapper med annen periode/g)).toHaveLength(4)
     // Periodefeilene vises i en egen, åpen rad over hele tabellbredden under perioden
     const feilrader = html.match(/<tr class="aksel-data-table__details-panel-row">.*?<\/tr>/g) ?? []
     expect(feilrader).toHaveLength(2)
