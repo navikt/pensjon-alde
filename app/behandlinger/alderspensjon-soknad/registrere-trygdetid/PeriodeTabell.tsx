@@ -144,7 +144,7 @@ export function PeriodeTabell({
         const status = lagringsstatus(periode)
         const { tekst, ikon } = LAGRINGSSTATUS[status]
         return (
-          <HStack gap="space-8" align="center" wrap={false}>
+          <HStack gap="space-8" align="center" wrap={false} className={styles.linje}>
             {!readOnly && (
               <HStack width={IKON_STØRRELSE} justify="center" flexShrink="0" data-lagringsstatus={status}>
                 {ikon(tekst)}
@@ -192,7 +192,7 @@ export function PeriodeTabell({
       header: 'Trygdetid',
       bodyCell: periode => {
         const lengde = beregnLengde(periode.fomDato, periode.tomDato)
-        return lengde ? formatLengde(lengde) : '-'
+        return <div className={styles.linje}>{lengde ? formatLengde(lengde) : '-'}</div>
       },
     },
   )
@@ -203,15 +203,17 @@ export function PeriodeTabell({
       header: 'Handlinger',
       headerCell: <span className="aksel-sr-only">Handlinger</span>,
       bodyCell: periode => (
-        <Button
-          type="button"
-          size="xsmall"
-          variant="tertiary"
-          icon={<TrashIcon aria-hidden />}
-          onClick={() => onFjern(periode.uuid)}
-        >
-          Fjern
-        </Button>
+        <div className={styles.linje}>
+          <Button
+            type="button"
+            size="xsmall"
+            variant="tertiary"
+            icon={<TrashIcon aria-hidden />}
+            onClick={() => onFjern(periode.uuid)}
+          >
+            Fjern
+          </Button>
+        </div>
       ),
     })
   }
