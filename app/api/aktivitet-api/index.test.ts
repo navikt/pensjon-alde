@@ -119,3 +119,23 @@ describe('lagreVurdering', () => {
     expect(body()).toEqual({ data: { a: 1 }, begrunnelse: null })
   })
 })
+
+describe('hentGrunnlagsdata', () => {
+  const api = () =>
+    createAktivitetApi({
+      request: new Request('http://localhost/'),
+      url: new URL('http://localhost/'),
+      behandlingId: '1',
+      aktivitetId: '2',
+    })
+
+  it('gir grunnlaget', async () => {
+    fetch.mockReset().mockResolvedValue({ a: 1 })
+    expect(await api().hentGrunnlagsdata()).toEqual({ a: 1 })
+  })
+
+  it('kaster når PEN svarer uten innhold', async () => {
+    fetch.mockReset().mockResolvedValue(undefined)
+    await expect(api().hentGrunnlagsdata()).rejects.toThrow('Aktivitet 2 mangler grunnlagsdata')
+  })
+})
