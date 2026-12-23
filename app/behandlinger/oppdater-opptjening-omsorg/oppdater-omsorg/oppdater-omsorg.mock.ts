@@ -180,6 +180,7 @@ export default {
         ],
       },
       begrunnelse: 'Omsorgsopptjeningen er registrert på feil forelder.',
+      validering: null,
       vurdertTidspunkt: '2025-04-02T08:30:00.000000',
       vurdertAvBrukerId: 'A123456',
       vurdertAvBrukerNavn: 'Siri Saksbehandler',

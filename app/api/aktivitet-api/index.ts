@@ -1,5 +1,6 @@
 import { redirect } from 'react-router'
 import type { AktivitetTyper } from '~/types/aktivitet-typer'
+import type { VurderingInnsending } from '~/types/vurdering'
 import { env } from '~/utils/env.server'
 import { medForrigeKjoring } from '~/utils/fortsett-behandling'
 import { fetcher } from '../api-client'
@@ -25,13 +26,21 @@ export function createAktivitetApi<A extends AktivitetTyper = AktivitetTyper>({
 
   const api = aktivitetApi(fetcher(AKTIVITET_API, request, url))
 
-  const lagreVurderingOgFortsett = async <T extends object>(payload: T) => {
-    const { kjoringUuidForVurdering } = await api.lagreVurdering(payload)
+  const lagreVurderingOgFortsett = async <T = A['vurdering']>(innsending: VurderingInnsending<T>) => {
+    const { kjoringUuidForVurdering } = await api.lagreVurdering(innsending)
     return redirect(medForrigeKjoring(url.pathname, kjoringUuidForVurdering))
   }
 
   const hentGrunnlagsdata = <T = A['grunnlag']>() => api.hentGrunnlagsdata<T>()
   const hentVurdering = <T = A['vurdering']>() => api.hentVurdering<T>()
 
-  return { ...api, hentGrunnlagsdata, hentVurdering, lagreVurderingOgFortsett }
+  const lagreVurdering = <T = A['vurdering']>(innsending: VurderingInnsending<T>) => api.lagreVurdering(innsending)
+
+  return {
+    ...api,
+    hentGrunnlagsdata,
+    hentVurdering,
+    lagreVurdering,
+    lagreVurderingOgFortsett,
+  }
 }

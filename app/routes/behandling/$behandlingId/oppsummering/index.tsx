@@ -2,49 +2,13 @@ import { InformationSquareIcon } from '@navikt/aksel-icons'
 import { Box, Heading, InfoCard, Link, Page, VStack } from '@navikt/ds-react'
 import { useOutletContext } from 'react-router'
 import { createBehandlingApi } from '~/api/behandling-api'
-import type { AktivitetAtt } from '~/api/behandling-api/types'
+import { enhanceAttesteringAktivitet, erVurdert } from '~/api/behandling-api/attesteringsdata'
 import commonStyles from '~/common.module.css'
 import { useBehandlingHeaderData } from '~/layout/BehandlingHeaderLayout/use-behandling-header-data'
 import type { AktivitetOutletContext } from '~/types/aktivitetOutletContext'
-import { type AktivitetDTO, type BehandlingDTO, BehandlingStatus } from '~/types/behandling'
+import { BehandlingStatus } from '~/types/behandling'
 import { getAllServerComponents } from '~/utils/component-discovery'
 import type { Route } from './+types'
-
-interface AktivitetTilAttestering {
-  aktivitetId: number
-  handlerName: string
-  friendlyName: string
-  grunnlag: string
-  vurdering: string
-  aktivitet: AktivitetDTO
-  vurdertTidspunkt?: string
-  vurdertAvBrukerId?: string
-  vurdertAvBrukerNavn?: string
-  begrunnelse?: string
-}
-
-const enhanceAttesteringAktivitet =
-  (beh: BehandlingDTO) =>
-  (aktivitet: AktivitetAtt): AktivitetTilAttestering => {
-    const behandlingAktivitet = beh.aktiviteter.find(ba => ba.aktivitetId === aktivitet.aktivitetId)
-    if (!behandlingAktivitet) {
-      throw new Error(
-        `Aktivitet ${aktivitet.aktivitetId} not found in behandling ${JSON.stringify(beh.aktiviteter, null, 2)}`,
-      )
-    }
-    return {
-      aktivitetId: behandlingAktivitet.aktivitetId,
-      handlerName: behandlingAktivitet.handlerName,
-      friendlyName: behandlingAktivitet.friendlyName,
-      grunnlag: aktivitet.grunnlag ? JSON.parse(aktivitet.grunnlag) : null,
-      vurdering: aktivitet.vurdering ? JSON.parse(aktivitet.vurdering) : null,
-      aktivitet: behandlingAktivitet,
-      vurdertTidspunkt: aktivitet.vurdertTidspunkt,
-      vurdertAvBrukerId: aktivitet.vurdertAvBrukerId,
-      vurdertAvBrukerNavn: aktivitet.vurdertAvBrukerNavn,
-      begrunnelse: aktivitet.begrunnelse,
-    }
-  }
 
 export const loader = async ({ params, request, url }: Route.LoaderArgs) => {
   const { behandlingId } = params
@@ -59,8 +23,9 @@ export const loader = async ({ params, request, url }: Route.LoaderArgs) => {
   const serverComponents = getAllServerComponents()
 
   const parsedData = attesteringData.aktiviter
+    .filter(erVurdert)
     .map(enhanceAttesteringAktivitet(behandling))
-    .filter(aktivitet => aktivitet.grunnlag && aktivitet.vurdering && aktivitet.vurdertAvBrukerId)
+    .filter(aktivitet => aktivitet.grunnlag)
     .map(aktivitet => ({
       ...aktivitet,
       hasComponent: serverComponents.has(aktivitet.handlerName),
@@ -129,12 +94,11 @@ export default function Attestering({ loaderData }: Route.ComponentProps) {
               aktivitet={aktivitet.aktivitet}
               behandling={behandling}
               avbrytAktivitet={() => {}}
-              begrunnelse={aktivitet.begrunnelse}
               visNotat={true}
             />
             <Box>
-              Vurdert av: {aktivitet.vurdertAvBrukerId} / {aktivitet.vurdertAvBrukerNavn} <br />
-              Vurdert tidspunkt: {aktivitet.vurdertTidspunkt}
+              Vurdert av: {aktivitet.vurdering.vurdertAvBrukerId} / {aktivitet.vurdering.vurdertAvBrukerNavn} <br />
+              Vurdert tidspunkt: {aktivitet.vurdering.vurdertTidspunkt}
             </Box>
           </VStack>
         ) : null

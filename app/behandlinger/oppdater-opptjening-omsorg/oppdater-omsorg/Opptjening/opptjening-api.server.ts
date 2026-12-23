@@ -37,9 +37,10 @@ export async function hentOpptjeningLoaderData({ request, url, behandlingId, akt
     }
   }
 
+  const vurdering = await api.hentVurdering<OppdaterOpptjeningVurdering>()
   const opptjeningstyper = opptjeningstyperFraGrunnlag(grunnlag)
 
-  return { grunnlag, opptjeningstyper, readOnly }
+  return { grunnlag, vurdering, opptjeningstyper, readOnly }
 }
 
 export async function lagreOpptjeningVurdering({ request, url, behandlingId, aktivitetId }: AktivitetRef) {
@@ -81,7 +82,7 @@ export async function lagreOpptjeningVurdering({ request, url, behandlingId, akt
   }
 
   try {
-    return await api.lagreVurderingOgFortsett({ ...vurdering, ...(begrunnelse ? { begrunnelse } : {}) })
+    return await api.lagreVurderingOgFortsett({ data: vurdering, begrunnelse })
   } catch (error) {
     if (isApiError(error)) {
       if (error.data.status === 400) {

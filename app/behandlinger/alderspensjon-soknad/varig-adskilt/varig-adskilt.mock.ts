@@ -109,6 +109,7 @@ export default {
     vurdering: {
       vurdering: { fom: '2025-07-01', vurdertSivilstand: 'LEVER_ADSKILT' },
       begrunnelse: 'Søker og ektefelle har hatt ulik bostedsadresse siden 2021 og har ikke felles økonomi.',
+      validering: null,
       vurdertTidspunkt: '2026-11-03T09:20:00',
       ...MOCK_SAKSBEHANDLER,
     },
