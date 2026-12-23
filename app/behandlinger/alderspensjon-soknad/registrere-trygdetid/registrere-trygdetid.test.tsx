@@ -238,6 +238,13 @@ describe('valideringsfeil fra PEN', () => {
     expect(html).toContain('Vurderingen ble avvist')
     expect(html.match(/data-periodefeil/g)).toHaveLength(2)
     expect(html.match(/Perioden overlapper med annen periode/g)).toHaveLength(2)
+    // Periodefeilene vises i en egen, åpen rad over hele tabellbredden under perioden
+    const feilrader = html.match(/<tr class="aksel-data-table__details-panel-row">.*?<\/tr>/g) ?? []
+    expect(feilrader).toHaveLength(2)
+    for (const rad of feilrader) {
+      expect(rad).toMatch(/<td[^>]*colSpan="\d+"|<td[^>]*colspan="\d+"/)
+      expect(rad).toContain('Perioden overlapper med annen periode')
+    }
     expect(html).toContain('Dato er påkrevd')
     expect(html.indexOf('data-backendfeil')).toBeLessThan(html.indexOf('Fortsett behandling'))
   })
@@ -246,5 +253,7 @@ describe('valideringsfeil fra PEN', () => {
     const html = render('påbegyntVurdering')
     expect(html).not.toContain('data-backendfeil')
     expect(html).not.toContain('data-periodefeil')
+    expect(html).not.toContain('details-panel-row')
+    expect(html).not.toContain('Vis detaljer')
   })
 })

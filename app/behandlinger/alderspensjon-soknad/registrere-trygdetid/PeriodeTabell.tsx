@@ -1,5 +1,5 @@
 import { CheckmarkCircleIcon, ClockDashedIcon, ExclamationmarkTriangleIcon, TrashIcon } from '@navikt/aksel-icons'
-import { Button, DatePicker, ErrorMessage, Heading, HStack, Loader, useDatepicker, VStack } from '@navikt/ds-react'
+import { Box, Button, DatePicker, ErrorMessage, Heading, HStack, Loader, useDatepicker, VStack } from '@navikt/ds-react'
 import { DataGrid } from '@navikt/ds-react/PREVIEW/DataGrid'
 import { format } from 'date-fns'
 import { type ReactNode, useEffect, useRef, useState } from 'react'
@@ -9,6 +9,7 @@ import type { PeriodeBegrunnelse } from './begrunnelse/periode-begrunnelse'
 import type { Landnavn } from './grunnlag/landnavn'
 import type { MedlKodeverk } from './grunnlag/medl-kodeverk'
 import { beregnLengde } from './lengde'
+import styles from './PeriodeTabell.module.css'
 import type { Lagringsstatus, RadFeil, TrygdetidPeriode } from './trygdetid-perioder'
 import type { ArMndDager } from './types'
 
@@ -110,6 +111,29 @@ export function PeriodeTabell({
   const åpenPeriode = perioder.find(p => p.uuid === åpenUuid) ?? null
   const feilFor = (periode: TrygdetidPeriode): RadFeil => backendfeil?.(periode) ?? {}
 
+  // Feil på hele perioden (f.eks. overlapp) vises i en egen rad over hele bredden under perioden. Raden er alltid
+  // åpen når perioden har feil, og ekspander-kolonnen DataGrid legger til, er skjult (se PeriodeTabell.module.css).
+  const raderMedPeriodefeil = perioder.filter(periode => feilFor(periode).periode).map(periode => periode.uuid)
+  const detailsPanel: DataGrid.Table.DetailsPanel<TrygdetidPeriode> | undefined =
+    raderMedPeriodefeil.length > 0
+      ? {
+          getContent: periode => {
+            const periodefeil = feilFor(periode).periode
+            return (
+              periodefeil && (
+                <Box paddingBlock="space-8" paddingInline="space-16">
+                  <ErrorMessage size="small" showIcon data-periodefeil>
+                    {periodefeil}
+                  </ErrorMessage>
+                </Box>
+              )
+            )
+          },
+          isRowExpandable: periode => !!feilFor(periode).periode,
+          expandedRowIds: raderMedPeriodefeil,
+        }
+      : undefined
+
   const kolonner: DataGrid.Columns<TrygdetidPeriode> = []
 
   if (!readOnly || begrunnelse) {
@@ -168,17 +192,7 @@ export function PeriodeTabell({
       header: 'Trygdetid',
       bodyCell: periode => {
         const lengde = beregnLengde(periode.fomDato, periode.tomDato)
-        const periodefeil = feilFor(periode).periode
-        return (
-          <VStack gap="space-4">
-            {lengde ? formatLengde(lengde) : '-'}
-            {periodefeil && (
-              <ErrorMessage size="small" data-periodefeil>
-                {periodefeil}
-              </ErrorMessage>
-            )}
-          </VStack>
-        )
+        return lengde ? formatLengde(lengde) : '-'
       },
     },
   )
@@ -214,9 +228,16 @@ export function PeriodeTabell({
           </Button>
         )}
       </HStack>
-      <DataGrid columns={kolonner} data={perioder} getRowId={periode => periode.uuid}>
-        <DataGrid.Table layout="auto" stickyHeader={false} emptyContent="Ingen perioder registrert" />
-      </DataGrid>
+      <div className={styles.periodetabell}>
+        <DataGrid columns={kolonner} data={perioder} getRowId={periode => periode.uuid}>
+          <DataGrid.Table
+            layout="auto"
+            stickyHeader={false}
+            emptyContent="Ingen perioder registrert"
+            detailsPanel={detailsPanel}
+          />
+        </DataGrid>
+      </div>
       {begrunnelse && (
         <PeriodeBegrunnelseModal
           begrunnelse={åpenPeriode ? begrunnelse(åpenPeriode) : null}

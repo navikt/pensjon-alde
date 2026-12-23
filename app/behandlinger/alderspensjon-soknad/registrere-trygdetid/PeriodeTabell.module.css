@@ -1,0 +1,8 @@
+/*
+ * Periodefeil vises i DataGrid sitt detaljpanel, som alltid er åpent når perioden har feil.
+ * DataGrid legger da til en ekspander-kolonne som ikke kan skrus av, så vi skjuler den.
+ * Vi bruker ikke radvalg, så ekspander-cellene er de eneste med data-cell-type="action".
+ */
+.periodetabell :is(th, td)[data-cell-type="action"] {
+  display: none;
+}
