@@ -1,17 +1,5 @@
 import { BugIcon, ChevronLeftIcon, PersonCircleIcon, RobotSmileIcon } from '@navikt/aksel-icons'
-import {
-  BodyLong,
-  BodyShort,
-  Box,
-  Button,
-  HStack,
-  Modal,
-  Process,
-  Show,
-  Textarea,
-  Tooltip,
-  VStack,
-} from '@navikt/ds-react'
+import { BodyLong, Box, Button, HStack, Modal, Process, Textarea, Tooltip, VStack } from '@navikt/ds-react'
 import clsx from 'clsx'
 import React, { useEffect, useRef, useState } from 'react'
 import {
@@ -37,6 +25,7 @@ import AldeLoader from '~/components/Loader'
 import { settingsContext } from '~/context/settings-context'
 import { BehandlingEventsContext, useBehandlingEvents } from '~/hooks/use-behandling-events'
 import { useIsSubmitting } from '~/hooks/use-is-submitting'
+import { useMediaQuery } from '~/hooks/use-media-query'
 import { useSamletRevalidering } from '~/hooks/use-samlet-revalidering'
 import { AktivitetStatus, AldeBehandlingStatus, type BehandlingDTO, BehandlingStatus } from '~/types/behandling'
 import { harFullBredde } from '~/types/route-handle'
@@ -283,7 +272,10 @@ export default function Behandling({ loaderData }: Route.ComponentProps) {
   const ref = useRef<HTMLDialogElement>(null)
 
   const avbrytAktivitet = () => ref.current?.showModal()
-  const [stepperSkjult, setStepperSkjult] = useState(false)
+  // null = automatisk: åpen på brede skjermer (2xl og over), lukket ellers. Settes når brukeren klikker på knappen.
+  const [stepperValg, setStepperValg] = useState<boolean | null>(null)
+  const smalSkjerm = useMediaQuery('(max-width: 1439px)')
+  const stepperSkjult = stepperValg ?? smalSkjerm
   const stepperId = React.useId()
   const stepperKnappTekst = stepperSkjult ? 'Åpne aktiviteter' : 'Lukk aktiviteter'
   const stepperKnapp = (
@@ -294,7 +286,7 @@ export default function Behandling({ loaderData }: Route.ComponentProps) {
         aria-label={stepperKnappTekst}
         aria-expanded={!stepperSkjult}
         aria-controls={stepperId}
-        onClick={() => setStepperSkjult(skjult => !skjult)}
+        onClick={() => setStepperValg(!stepperSkjult)}
       >
         <ChevronLeftIcon aria-hidden fontSize="1.5rem" className={behandlingStyles.stepperKnappIkon} />
       </button>
@@ -356,6 +348,10 @@ export default function Behandling({ loaderData }: Route.ComponentProps) {
     }
   }
 
+  function kanNavigereTil(step: (typeof allSteps)[0]): step is (typeof allSteps)[0] & { redirectUrl: string } {
+    return !!step.redirectUrl && (showStepper || !!step.handlerName)
+  }
+
   const activeStepIndex = behandlingJobber
     ? allSteps.length - 1
     : currentAktivitetId
@@ -413,46 +409,50 @@ export default function Behandling({ loaderData }: Route.ComponentProps) {
   return (
     <>
       <HStack justify="start" wrap={false} style={{ flex: 1 }}>
-        <Show asChild above="2xl">
-          <Box
-            borderWidth={stepperSkjult ? '0' : '0 1 0 0'}
-            borderColor="neutral-subtle"
-            className={clsx(
-              behandlingStyles.stepper,
-              stepperSkjult ? behandlingStyles.stepperSkjult : behandlingStyles.pennyVenstremenyBredde,
-            )}
-          >
-            {stepperKnapp}
-            <Box id={stepperId} hidden={stepperSkjult}>
-              <Box paddingBlock="space-24" paddingInline="space-44" borderWidth="0 0 1 0" borderColor="neutral-subtle">
-                <BodyShort as="h2" size="small" weight="semibold">
-                  {behandling.processName}
-                </BodyShort>
-              </Box>
-
-              <Box paddingBlock="space-24" paddingInline="space-44">
-                <Process hideStatusText={true}>
-                  {allSteps
-                    .filter(it => showStepper || it.handlerName)
-                    .map((step, _index) => (
+        <Box
+          className={clsx(
+            behandlingStyles.stepper,
+            stepperValg === null
+              ? behandlingStyles.stepperAuto
+              : stepperValg
+                ? behandlingStyles.stepperSkjult
+                : behandlingStyles.stepperApen,
+          )}
+        >
+          {stepperKnapp}
+          <Box id={stepperId} hidden={stepperValg === true} className={behandlingStyles.stepperInnhold}>
+            <Box paddingBlock="space-24" paddingInline="space-44">
+              <Process hideStatusText={true}>
+                {allSteps
+                  .filter(it => showStepper || it.handlerName)
+                  .map(step => {
+                    const klikkbar = kanNavigereTil(step)
+                    return (
                       <Process.Event
-                        className={behandlingStyles.xsmall}
+                        className={clsx(behandlingStyles.xsmall, klikkbar && behandlingStyles.klikkbartSteg)}
                         key={step.aktivitetId}
                         status={finnStatus(step)}
                         title={step.friendlyName}
-                        onClick={() => {
-                          if (!showStepper || !step.redirectUrl) return
-
-                          navigate(step.redirectUrl)
-                        }}
+                        tabIndex={klikkbar ? 0 : undefined}
+                        onClick={klikkbar ? () => navigate(step.redirectUrl) : undefined}
+                        onKeyDown={
+                          klikkbar
+                            ? event => {
+                                if (event.key === 'Enter' || event.key === ' ') {
+                                  event.preventDefault()
+                                  navigate(step.redirectUrl)
+                                }
+                              }
+                            : undefined
+                        }
                         bullet={finnProcessIcon(step)}
-                      ></Process.Event>
-                    ))}
-                </Process>
-              </Box>
+                      />
+                    )
+                  })}
+              </Process>
             </Box>
           </Box>
-        </Show>
+        </Box>
 
         <main className={clsx(behandlingStyles.mainContent, fullBredde && behandlingStyles.fullBredde)}>
           {isLoading ? (

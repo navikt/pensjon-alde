@@ -4,10 +4,6 @@
   }
 }
 
-.pennyVenstremenyBredde {
-  max-width: 305px;
-}
-
 .mainContent {
   flex: 1;
   min-width: 0;
@@ -33,6 +29,48 @@
 
 .stepper {
   position: relative;
+}
+
+.stepperApen,
+.stepperAuto {
+  max-width: 305px;
+  border-right: 1px solid var(--ax-border-neutral-subtle);
+}
+
+/* Automatisk modus: lukket på smale skjermer (under 2xl) til brukeren åpner den. */
+@media (max-width: 1439px) {
+  .stepperAuto {
+    max-width: none;
+    border-right: none;
+  }
+
+  .stepperAuto .stepperInnhold {
+    display: none;
+  }
+
+  .stepperAuto .stepperKnappIkon {
+    transform: rotate(180deg);
+  }
+}
+
+.klikkbartSteg {
+  cursor: pointer;
+
+  :global(.aksel-process__title) {
+    color: var(--ax-text-accent-subtle);
+    text-decoration: underline;
+    text-decoration-thickness: 0.05em;
+    text-underline-offset: 0.1em;
+  }
+
+  &:hover :global(.aksel-process__title) {
+    text-decoration-thickness: 0.111em;
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--ax-border-focus);
+    outline-offset: 2px;
+  }
 }
 
 .stepperKnapp {
