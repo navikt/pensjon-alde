@@ -1,0 +1,28 @@
+.faneliste {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 1;
+  background-color: var(--ax-bg-default);
+}
+
+.faneliste [role="tab"] {
+  white-space: nowrap;
+}
+
+.fanepanel {
+  padding-block-start: var(--ax-space-24);
+}
+
+@media print {
+  .faneliste {
+    display: none;
+  }
+
+  .fanepanel[hidden] {
+    display: block;
+  }
+
+  .fanepanel + .fanepanel {
+    margin-block-start: var(--ax-space-32);
+  }
+}

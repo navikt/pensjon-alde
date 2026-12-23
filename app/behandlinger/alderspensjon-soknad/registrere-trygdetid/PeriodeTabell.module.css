@@ -1,0 +1,23 @@
+/*
+ * Periodefeil vises i DataGrid sitt detaljpanel, som alltid er åpent når perioden har feil.
+ * DataGrid legger da til en ekspander-kolonne som ikke kan skrus av, så vi skjuler den.
+ * Vi bruker ikke radvalg, så ekspander-cellene er de eneste med data-cell-type="action".
+ */
+.periodetabell :is(th, td)[data-cell-type="action"] {
+  display: none;
+}
+
+/*
+ * DataGrid sentrerer cellene vertikalt. Når et datofelt får en feilmelding under seg, blir raden høyere og feltet
+ * flyttes opp. Vi topp-justerer derfor cellene, så feltene står på linje og raden bare vokser nedover.
+ */
+.periodetabell tbody :global(.aksel-data-table__cell) {
+  vertical-align: top;
+}
+
+/* Innhold i celler uten datofelt sentreres på høyden til et lite datofelt, så det står på linje med feltene. */
+.linje {
+  display: flex;
+  align-items: center;
+  min-height: var(--ax-space-32);
+}

@@ -320,6 +320,29 @@ describe('$behandlingId loader – venter på validering på aktiviteten', () =>
     expect((result as Response).headers.get('Location')).toBe('/behandling/123/attestering')
   })
 
+  it('blir stående på en senere aktivitet under arbeid når ny kjøring har avvist den', async () => {
+    const behandling = medKjoring('ny', {
+      aktiviteter: [aktivitet(789, AktivitetStatus.UNDER_BEHANDLING), aktivitet(456, AktivitetStatus.UNDER_BEHANDLING)],
+    })
+    const result = (await callAktivitetLoader(behandling)) as { venterPaValidering: boolean; behandlingJobber: boolean }
+
+    expect(result).not.toBeInstanceOf(Response)
+    expect(result.venterPaValidering).toBe(false)
+    expect(result.behandlingJobber).toBe(false)
+  })
+
+  it('går til den første aktiviteten under arbeid når ny kjøring stoppet på den', async () => {
+    const behandling = medKjoring('ny', {
+      aktiviteter: [aktivitet(789, AktivitetStatus.UNDER_BEHANDLING), aktivitet(456, AktivitetStatus.UNDER_BEHANDLING)],
+    })
+    const result = await callAktivitetLoader({
+      ...behandling,
+      sisteKjoring: behandling.sisteKjoring && { ...behandling.sisteKjoring, aktivitetId: 789 },
+    })
+
+    expect((result as Response).headers.get('Location')).toBe('/behandling/123/aktivitet/789')
+  })
+
   it('går videre så snart aktiviteten er fullført', async () => {
     const result = await callAktivitetLoader(
       medKjoring('gammel', {
