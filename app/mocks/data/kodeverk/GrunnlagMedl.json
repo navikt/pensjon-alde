@@ -1,0 +1,64 @@
+{
+  "betydninger": {
+    "FO_13_1_a": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "Forordning 883/2004 art. 13.1 a",
+            "tekst": "Forordning 883/2004 artikkel 13 nr. 1 bokstav a"
+          }
+        }
+      }
+    ],
+    "FO_883_2004_ART11_3A": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "Forordning 883/2004 art. 11.3 a",
+            "tekst": "Forordning 883/2004 artikkel 11 nr. 3 bokstav a"
+          }
+        }
+      }
+    ],
+    "FO_1408_1971_ART13_2A": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "Forordning 1408/71 art. 13.2 a",
+            "tekst": "Forordning 1408/71 artikkel 13 nr. 2 bokstav a"
+          }
+        }
+      }
+    ],
+    "FTL_2_6": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "Folketrygdloven § 2-6",
+            "tekst": "Folketrygdloven § 2-6"
+          }
+        }
+      }
+    ],
+    "FTL_2_8": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "Folketrygdloven § 2-8",
+            "tekst": "Folketrygdloven § 2-8"
+          }
+        }
+      }
+    ]
+  }
+}

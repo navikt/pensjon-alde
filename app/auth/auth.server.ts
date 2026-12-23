@@ -76,6 +76,10 @@ if (isLocalEnv) {
   )
 }
 
+interface RequireAccessTokenValg {
+  scope?: string
+}
+
 /**
  * Henter et access token, og redirigerer til innlogging om nødvendig.
  * Støtter både NAIS-miljø og lokal utvikling:
@@ -86,7 +90,11 @@ if (isLocalEnv) {
  * Applikasjonen benytter On-Behalf-Of (OBO)-flow for å utveksle brukerens access token
  * med et nytt token til bruk mot underliggende API-er.
  */
-export async function requireAccessToken(request: Request, url: URL) {
+export async function requireAccessToken(
+  request: Request,
+  url: URL,
+  { scope = env.penScope }: RequireAccessTokenValg = {},
+) {
   function redirectUrl() {
     const searchParams = new URLSearchParams([['returnTo', url.pathname]])
     return `/auth/microsoft?${searchParams}`
@@ -95,7 +103,7 @@ export async function requireAccessToken(request: Request, url: URL) {
   const authorization = request.headers.get('authorization')
 
   if (authorization?.toLowerCase().startsWith('bearer')) {
-    const tokenResponse = await exchange(authorization?.substring('bearer '.length), env.penScope)
+    const tokenResponse = await exchange(authorization?.substring('bearer '.length), scope)
     return tokenResponse.access_token
   } else if (isLocalEnv) {
     // biome-ignore lint/style/noNonNullAssertion: Skal være satt før man kommer hit
@@ -110,7 +118,7 @@ export async function requireAccessToken(request: Request, url: URL) {
         throw redirect(redirectUrl())
       }
 
-      const tokenResponse = await exchange(user.accessToken, env.penScope)
+      const tokenResponse = await exchange(user.accessToken, scope)
       return tokenResponse.access_token
     }
   } else {

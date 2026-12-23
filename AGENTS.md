@@ -166,7 +166,7 @@ pnpm dev:mock      # Development with mock API
 
 ## Mock Data
 
-Mock data lives next to each aktivitet in `app/behandlinger/<behandling>/<aktivitet>/<aktivitet>.mock.ts`. The mock server (`app/mocks/server.ts`) builds behandlinger from these scenarios.
+Mock data lives next to each aktivitet in `app/behandlinger/<behandling>/<aktivitet>/<aktivitet>.mock.ts`. The mock server (`app/mocks/server.ts`) builds behandlinger from these scenarios. `app/mocks/data/` only holds kodeverk.
 
 ## Common Issues
 
@@ -240,6 +240,9 @@ pnpm capture-docs-screenshots    # Ta kun docs-skjermbilder og kopier til pensjo
 ### Mock-data-struktur
 
 ```sh
+app/mocks/data/
+└── kodeverk/                        # Kodeverk fra felles kodeverk-API
+
 app/behandlinger/alderspensjon-soknad/vurder-samboer/
 ├── vurder-samboer.mock.ts           # Grunnlag/vurdering per scenario, typet
 └── vurder-samboer.e2e.ts            # Playwright-tester for aktiviteten
