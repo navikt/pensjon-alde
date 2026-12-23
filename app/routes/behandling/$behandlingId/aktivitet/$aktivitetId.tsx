@@ -1,8 +1,10 @@
 import { InformationSquareIcon } from '@navikt/aksel-icons'
 import { BodyShort, InfoCard, Page } from '@navikt/ds-react'
-import { Outlet, redirect, useOutlet, useOutletContext } from 'react-router'
+import { Outlet, redirect, useOutlet, useOutletContext, useRouteLoaderData } from 'react-router'
 import { createBehandlingApi } from '~/api/behandling-api'
 import AktivitetDebug from '~/components/AktivitetDebug'
+import Feilvisning from '~/components/Feilvisning'
+import type { loader as rootLoader } from '~/root'
 import { type AktivitetDTO, AktivitetStatus } from '~/types/behandling'
 import { isAktivitetDebugEnabled } from '~/utils/env.server'
 import { buildAktivitetRedirectUrl } from '~/utils/handler-discovery'
@@ -21,7 +23,7 @@ export async function loader({ params, request, url }: Route.LoaderArgs) {
   const aktivitet = behandling.aktiviteter.find((a: AktivitetDTO) => a.aktivitetId?.toString() === aktivitetId)
 
   if (!aktivitet) {
-    throw new Error(`Aktivitet ${aktivitetId} not found`)
+    throw new Error(`Fant ikke aktivitet ${aktivitetId} i behandlingen`)
   }
 
   // Check if we should redirect to an implementation
@@ -100,4 +102,11 @@ export default function Aktivitet({ loaderData }: Route.ComponentProps) {
       )}
     </Page.Block>
   )
+}
+
+export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
+  const root = useRouteLoaderData<typeof rootLoader>('root')
+  const dato = new Date(root?.serverNowIso ?? Date.now()).getTime()
+
+  return <Feilvisning error={error} dato={dato} />
 }

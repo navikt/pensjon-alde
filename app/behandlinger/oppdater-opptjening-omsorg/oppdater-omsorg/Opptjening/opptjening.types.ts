@@ -2,6 +2,7 @@ import type {
   OmsorgGrunnlagDTO,
   OmsorgTilSlettingDTO,
 } from '~/behandlinger/oppdater-opptjening-omsorg/oppdater-omsorg/Omsorg/omsorg.types'
+import type { AktivitetTyper } from '~/types/aktivitet-typer'
 
 export type {
   OmsorgGrunnlagDTO,
@@ -43,12 +44,7 @@ export type OppdaterOpptjeningVurdering = {
   omsorgTilSletting?: OmsorgTilSlettingDTO[]
 }
 
-export type VurderingResponse = {
-  vurdering: string | null
-  vurdertTidspunkt?: string | null
-  vurdertAvBrukerId?: string | null
-  vurdertAvBrukerNavn?: string | null
-}
+export type OppdaterOmsorgAktivitet = AktivitetTyper<OppdaterOpptjeningGrunnlag, OppdaterOpptjeningVurdering>
 
 export type ActionErrors = { _form?: string; _server?: string[] }
 

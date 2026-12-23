@@ -22,7 +22,6 @@ type OppdaterOmsorgProps = Omit<
   'errors'
 > & {
   errors?: ActionErrors
-  manglerTilgang?: boolean
 }
 
 export function OppdaterOmsorg({
@@ -32,7 +31,6 @@ export function OppdaterOmsorg({
   avbrytAktivitet,
   errors,
   visNotat,
-  manglerTilgang,
 }: OppdaterOmsorgProps) {
   const grunnlagDto = grunnlag?.opptjeningsGrunnlagDto
 
@@ -56,7 +54,6 @@ export function OppdaterOmsorg({
       grunnlag={grunnlag ?? {}}
       opptjeningstyper={opptjeningstyper}
       readOnly={readOnly}
-      manglerTilgang={manglerTilgang}
       errors={errors}
       visNotat={visNotat}
       endringSummary={endringSummary}

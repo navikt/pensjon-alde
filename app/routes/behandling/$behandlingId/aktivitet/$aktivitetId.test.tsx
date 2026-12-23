@@ -4,7 +4,7 @@ import { createMemoryRouter, Outlet, RouterProvider, useOutletContext } from 're
 import { describe, expect, it, vi } from 'vitest'
 import type { AktivitetOutletContext } from '~/types/aktivitetOutletContext'
 import { type AktivitetDTO, AktivitetStatus, type BehandlingDTO } from '~/types/behandling'
-import Aktivitet from './$aktivitetId'
+import Aktivitet, { ErrorBoundary } from './$aktivitetId'
 
 vi.mock('~/utils/env.server', () => ({ env: {}, isAktivitetDebugEnabled: false, isLocalEnv: false, isMockEnv: false }))
 vi.mock('~/api/behandling-api', () => ({ createBehandlingApi: vi.fn() }))
@@ -66,5 +66,43 @@ describe('readOnly', () => {
 
   it('er true når aktiviteten er fullført', () => {
     expect(render({ status: AktivitetStatus.FULLFORT, medImplementasjon: true })).toContain('readOnly=true')
+  })
+})
+
+describe('ErrorBoundary', () => {
+  it('viser feilen i aktivitetsfeltet og beholder det som ligger over', () => {
+    const router = createMemoryRouter(
+      [
+        {
+          path: '*',
+          element: (
+            <>
+              <header>Behandlingsheader</header>
+              <Outlet context={{ avbrytAktivitet: () => {} }} />
+            </>
+          ),
+          children: [
+            {
+              id: 'aktivitet',
+              index: true,
+              Component: Aktivitet as ComponentType,
+              ErrorBoundary: ErrorBoundary as ComponentType,
+            },
+          ],
+        },
+      ],
+      {
+        hydrationData: {
+          errors: {
+            aktivitet: { status: 403, data: { problemDetails: { status: 403, detail: 'Mangler tilgang til enhet' } } },
+          },
+        },
+      },
+    )
+    const html = renderToStaticMarkup(<RouterProvider router={router} />)
+
+    expect(html).toContain('Behandlingsheader')
+    expect(html).toContain('Ikke tilgang')
+    expect(html).toContain('Mangler tilgang til enhet')
   })
 })

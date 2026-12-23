@@ -20,7 +20,7 @@ export function createAktivitetApi<A extends AktivitetTyper = AktivitetTyper>({
   aktivitetId,
 }: AktivitetApiParams) {
   if (!behandlingId || !aktivitetId) {
-    throw new Error('Missing required parameters')
+    throw new Error('Mangler behandlingId eller aktivitetId')
   }
   const AKTIVITET_API = `${env.penUrl}/api/saksbehandling/alde/behandling/${behandlingId}/aktivitet/${aktivitetId}`
 
