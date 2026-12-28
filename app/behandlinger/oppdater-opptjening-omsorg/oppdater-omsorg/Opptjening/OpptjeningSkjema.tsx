@@ -1,15 +1,5 @@
 import { InformationSquareIcon } from '@navikt/aksel-icons'
-import {
-  Button,
-  Heading,
-  HStack,
-  InfoCard,
-  InlineMessage,
-  List,
-  LocalAlert,
-  Page,
-  VStack,
-} from '@navikt/ds-react'
+import { Button, Heading, HStack, InfoCard, InlineMessage, List, LocalAlert, Page, VStack } from '@navikt/ds-react'
 import type { ReactNode } from 'react'
 import { useEffect, useRef, useState } from 'react'
 import { Form } from 'react-router'
