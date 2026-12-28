@@ -73,7 +73,7 @@ function closeAllSubscriptions() {
 }
 
 async function startConsumer() {
-  if (isMockEnv) throw new Error('Kafka is disabled in mock mode')
+  if (isMockEnv) throw new Error('Kafka er slått av i mock-modus')
 
   const { KAFKA_BROKERS, KAFKA_CERTIFICATE, KAFKA_PRIVATE_KEY, KAFKA_CA, BEHANDLING_KAFKA_TOPIC } = process.env
   if (!KAFKA_BROKERS || !BEHANDLING_KAFKA_TOPIC) {

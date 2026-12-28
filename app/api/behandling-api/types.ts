@@ -6,8 +6,8 @@ export interface Attesteringsdata {
 
 export interface AktivitetAtt {
   aktivitetId: number
-  grunnlag: string // JSON string
-  vurdering: string // JSON string
+  grunnlag: unknown
+  vurdering: unknown
   vurdertTidspunkt: string
   vurdertAvBrukerId: string
   vurdertAvBrukerNavn: string

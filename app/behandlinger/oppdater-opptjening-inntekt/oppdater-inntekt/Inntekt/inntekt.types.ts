@@ -1,3 +1,4 @@
+import type { AktivitetTyper } from '~/types/aktivitet-typer'
 import type { OpptjeningTypeKode } from './opptjening.types'
 
 export type InntektFraFilDTO = {
@@ -52,6 +53,8 @@ export type ErstattInntektPerArDTO = {
 export type OppdaterInntektVurdering = {
   inntekterPerAr?: ErstattInntektPerArDTO[]
 }
+
+export type OppdaterInntektAktivitet = AktivitetTyper<OppdaterInntektGrunnlag, OppdaterInntektVurdering>
 
 export type InntektKategori = 'pgi' | 'filformat' | 'annet'
 

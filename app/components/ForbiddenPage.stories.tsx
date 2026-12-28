@@ -22,3 +22,11 @@ export const UtenTraceId: Story = {
     traceId: undefined,
   },
 }
+
+export const MedArsak: Story = {
+  args: {
+    dato: Date.now(),
+    traceId: 'abc123-def456-ghi789',
+    melding: 'Kun saksbehandlere med tilleggsrolle «Spesial PGI» kan gjøre endringer i Opptjeningsregisteret.',
+  },
+}

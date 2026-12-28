@@ -51,6 +51,19 @@ export const env = loadEnv({
   pidEncryptionKey: 'PSAK_PID_ENCRYPTION_KEY',
 })
 
+export const kodeverkEnv = {
+  url:
+    process.env.KODEVERK_URL ??
+    (process.env.NAIS_CLUSTER_NAME?.startsWith('prod')
+      ? 'https://kodeverk-api.nav.no'
+      : 'https://kodeverk-api.intern.dev.nav.no'),
+  scope:
+    process.env.KODEVERK_SCOPE ??
+    (process.env.NAIS_CLUSTER_NAME?.startsWith('prod')
+      ? 'api://prod-gcp.team-rocket.kodeverk-api/.default'
+      : 'api://dev-gcp.team-rocket.kodeverk-api/.default'),
+}
+
 export const isLocalEnv = process.env.IS_LOCAL_ENV === 'true'
 export const isMockEnv = process.env.NODE_ENV === 'mock' && !process.env.NAIS_CLUSTER_NAME
 export const isAktivitetDebugEnabled = process.env.NAIS_CLUSTER_NAME !== 'prod-gcp'

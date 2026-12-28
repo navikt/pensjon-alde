@@ -200,8 +200,9 @@
         "sokerSivilstand": "UGIFT"
       },
       "vurdering": {
+        "samboerFnr": "11111111111",
         "samboerFra": "2020-06-01",
-        "vurdering": "SAMBOER_3_2"
+        "samboerType": "SAMBOER_3_2"
       },
       "vurdertAvBrukerNavn": "Kari Nordmann",
       "vurdertAvBrukerId": "Z999999",

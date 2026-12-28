@@ -1,0 +1,40 @@
+{
+  "betydninger": {
+    "AVGSYS": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "Avgiftssystemet",
+            "tekst": "Avgiftssystemet"
+          }
+        }
+      }
+    ],
+    "MEDL": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "MEDL",
+            "tekst": "MEDL"
+          }
+        }
+      }
+    ],
+    "srvmelosys": [
+      {
+        "gyldigFra": "1900-01-01",
+        "gyldigTil": "9999-12-31",
+        "beskrivelser": {
+          "nb": {
+            "term": "Melosys",
+            "tekst": "Melosys"
+          }
+        }
+      }
+    ]
+  }
+}

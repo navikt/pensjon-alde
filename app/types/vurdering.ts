@@ -1,15 +1,15 @@
-export interface VurderingBase {
-  begrunnelse?: string | null
-  validering?: Validering | null
+export interface AktivitetVurdering<T> {
+  vurdering: T
+  begrunnelse: string | null
+  validering: Validering | null
+  vurdertTidspunkt: string | null
+  vurdertAvBrukerId: string | null
+  vurdertAvBrukerNavn: string | null
 }
 
-export interface VurderingRespons<T> {
-  vurdering: T | null
-  vurdertTidspunkt?: string | null
-  vurdertAvBrukerId?: string | null
-  vurdertAvBrukerNavn?: string | null
+export interface VurderingInnsending<T> {
+  data: T
   begrunnelse?: string | null
-  validering?: Validering | null
 }
 
 export interface Validering {

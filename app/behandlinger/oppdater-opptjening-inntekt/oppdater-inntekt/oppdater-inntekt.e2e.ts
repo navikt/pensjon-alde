@@ -206,6 +206,15 @@ test.describe('oppdater opptjening – inntekt', () => {
 })
 
 test.describe('oppdater opptjening inntekt – attestering', () => {
+  test('viser en fullført aktivitet uten redigeringsmulighet på aktivitetsruta', async ({ page }) => {
+    await goto(page, aktivitetUrl(`${INNTEKT}/ferdigVurdert`))
+
+    await expect(page.getByRole('heading', { name: 'Oppdater inntekt' })).toBeVisible()
+    await expect(arSeksjon(page, '2020')).toBeVisible()
+    await expect(page.getByRole('combobox', { name: 'Inntektsår' })).not.toBeEditable()
+    await expect(page.getByRole('button', { name: /Lagre og gå videre|Legg til|Endre|Slett/ })).toHaveCount(0)
+  })
+
   test('viser endrede, nye og slettede inntekter attestanten skal godkjenne', async ({ page }) => {
     await goto(page, ATTESTERING)
 

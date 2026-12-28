@@ -13,10 +13,10 @@ import { buildPsakOversiktUrl } from '~/utils/psak-oversikt-url.server'
 import type { Route } from './+types/index'
 import styles from './BehandlingHeaderLayout.module.css'
 
-export async function loader({ params, request }: Route.LoaderArgs) {
+export async function loader({ params, request, url }: Route.LoaderArgs) {
   const { behandlingId } = params
 
-  const api = createBehandlingApi({ request, behandlingId })
+  const api = createBehandlingApi({ request, url, behandlingId })
   const toppbarinfo = await api.hentToppbarinfo()
 
   return {
@@ -35,7 +35,7 @@ export default function BehandlingHeaderLayout({ loaderData }: Route.ComponentPr
   const { toppbarinfo, psakOppgaveoversiktUrl, psakPensjonsoversiktUrl, forsideUrl } = loaderData
 
   const root = useRouteLoaderData<typeof rootLoader>('root')
-  if (!root) throw new Error('Root loader data not found')
+  if (!root) throw new Error('Fant ikke data fra root-loaderen')
 
   const { me, verdandeAktivitetUrl, verdandeBehandlingUrl, telemetry } = root
   const { setDarkmode, isDarkmode } = useOutletContext<RootOutletContext>()

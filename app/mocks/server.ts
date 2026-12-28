@@ -1,6 +1,9 @@
+import fs from 'node:fs'
+import path from 'node:path'
 import type { JsonBodyType } from 'msw'
 import { HttpResponse, http } from 'msw/http'
 import { setupServer } from 'msw/node'
+import type { AktivitetVurdering } from '~/types/vurdering'
 import { finnAktivitetMock, hentBehandling, hentSammensattBehandling } from './behandlinger.server'
 import { lagToppbarinfo } from './mock-behandling'
 import {
@@ -12,19 +15,48 @@ import {
 } from './mock-tilstand'
 
 /**
- * MSW-handlere for PEN i mock-modus. Behandlinger, grunnlag, vurderinger og attesteringsdata lages fra
- * aktivitetsmockene (`app/behandlinger/<behandling>/<aktivitet>/<aktivitet>.mock.ts`).
+ * MSW-handlere for PEN og kodeverk i mock-modus. Behandlinger, grunnlag, vurderinger og attesteringsdata lages fra
+ * aktivitetsmockene (`app/behandlinger/<behandling>/<aktivitet>/<aktivitet>.mock.ts`), kodeverk fra
+ * `app/mocks/data/kodeverk`.
  */
 
 const BEHANDLING = '*/api/saksbehandling/alde/behandling/:behandlingId'
 const AKTIVITET = `${BEHANDLING}/aktivitet/:aktivitetId`
+const KODEVERK_MAPPE = path.join(process.cwd(), 'app', 'mocks', 'data', 'kodeverk')
 
 /** Innlogget saksbehandler i mock-modus, som i `user-middleware`. Lagrede vurderinger får denne som saksbehandler. */
 const MOCK_BRUKER = { navident: 'Z990000', fornavn: 'Mock', etternavn: 'Bruker', enhet: '0001' }
 
 const ikkeFunnet = (hva: string) => HttpResponse.text(`${hva} finnes ikke i mockene`, { status: 404 })
 
+const IKKE_VURDERT: AktivitetVurdering<null> = {
+  vurdering: null,
+  begrunnelse: null,
+  validering: null,
+  vurdertTidspunkt: null,
+  vurdertAvBrukerId: null,
+  vurdertAvBrukerNavn: null,
+}
+
+function kodeverkBetydninger(kodeverksnavn: string): Record<string, unknown[]> {
+  const fil = path.join(KODEVERK_MAPPE, `${kodeverksnavn}.json`)
+  return fs.existsSync(fil) ? (JSON.parse(fs.readFileSync(fil, 'utf-8')).betydninger ?? {}) : {}
+}
+
 const handlers = [
+  http.get('*/api/v1/kodeverk', () => {
+    const filer = fs.existsSync(KODEVERK_MAPPE) ? fs.readdirSync(KODEVERK_MAPPE) : []
+    return HttpResponse.json({ kodeverksnavn: filer.map(f => f.replace(/\.json$/, '')) })
+  }),
+
+  http.get('*/api/v1/kodeverk/:kodeverksnavn/koder', ({ params }) =>
+    HttpResponse.json({ koder: Object.keys(kodeverkBetydninger(String(params.kodeverksnavn))) }),
+  ),
+
+  http.get('*/api/v1/kodeverk/:kodeverksnavn/koder/betydninger', ({ params }) =>
+    HttpResponse.json({ betydninger: kodeverkBetydninger(String(params.kodeverksnavn)) }),
+  ),
+
   http.get('*/api/saksbehandling/alde/me', () => HttpResponse.json(MOCK_BRUKER)),
 
   http.get(BEHANDLING, async ({ params }) => {
@@ -55,18 +87,8 @@ const handlers = [
     const aktivitetId = Number(params.aktivitetId)
     const lagret = registrertBehandling(Number(params.behandlingId))?.tilstand.vurderinger.get(aktivitetId)
     const mock = await finnAktivitetMock(aktivitetId)
-    return HttpResponse.json(
-      ((lagret ?? mock?.vurdering) as JsonBodyType) ?? {
-        vurdering: null,
-        vurdertTidspunkt: null,
-        vurdertAvBrukerId: null,
-        vurdertAvBrukerNavn: null,
-        begrunnelse: null,
-      },
-    )
+    return HttpResponse.json((lagret ?? mock?.vurdering ?? IKKE_VURDERT) as JsonBodyType)
   }),
-
-  http.post(`${AKTIVITET}/grunnlagsdata/retry`, () => new HttpResponse(null, { status: 200 })),
 
   /**
    * I sammensatte behandlinger lagres vurderingen. En endelig vurdering fullfører aktiviteten, så behandlingen går
@@ -89,6 +111,7 @@ const handlers = [
     lagreVurdering(behandlingId, Number(params.aktivitetId), {
       vurdering: data,
       begrunnelse,
+      validering: null,
       vurdertTidspunkt: foreløpig ? null : new Date().toISOString(),
       vurdertAvBrukerId: foreløpig ? null : MOCK_BRUKER.navident,
       vurdertAvBrukerNavn: foreløpig ? null : `${MOCK_BRUKER.fornavn} ${MOCK_BRUKER.etternavn}`,

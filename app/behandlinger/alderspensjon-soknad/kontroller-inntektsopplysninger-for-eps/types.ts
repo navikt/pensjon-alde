@@ -1,5 +1,4 @@
 import type { AktivitetTyper } from '~/types/aktivitet-typer'
-import type { VurderingBase } from '~/types/vurdering'
 
 export enum EpsType {
   EKTEFELLE = 'EKTEFELLE',
@@ -27,7 +26,7 @@ export interface KontrollerInntektsopplysningerForEpsGrunnlag {
   epsType: EpsType | null
 }
 
-export interface KontrollerInntektsopplysningerForEpsVurdering extends VurderingBase {
+export interface KontrollerInntektsopplysningerForEpsVurdering {
   epsInntektOver2G: boolean
 }
 

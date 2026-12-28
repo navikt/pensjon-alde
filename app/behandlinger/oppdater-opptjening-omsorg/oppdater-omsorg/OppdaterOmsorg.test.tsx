@@ -30,10 +30,16 @@ function renderReadOnly(grunnlagTilVisning: OppdaterOpptjeningGrunnlag) {
         <OppdaterOmsorg
           readOnly
           grunnlag={grunnlagTilVisning}
-          vurdering={vurdering}
+          vurdering={{
+            vurdering,
+            begrunnelse: 'Registrert på feil forelder',
+            validering: null,
+            vurdertTidspunkt: null,
+            vurdertAvBrukerId: null,
+            vurdertAvBrukerNavn: null,
+          }}
           aktivitet={{} as AktivitetDTO}
           behandling={{} as BehandlingDTO}
-          begrunnelse="Registrert på feil forelder"
           visNotat
         />
       ),
@@ -53,7 +59,6 @@ describe('OppdaterOmsorg (attestering og oppsummering)', () => {
     expect(html).toContain('23077283 – ALDER (LOPENDE)')
     expect(html).toContain('Registrert på feil forelder')
     expect(html).not.toContain('Lagre og gå videre')
-    expect(html).not.toContain('Mangler rolletilgang')
     expect(html).not.toContain('<form')
   })
 

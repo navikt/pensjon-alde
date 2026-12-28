@@ -2,10 +2,10 @@ import { ArrowDownIcon, NewspaperIcon } from '@navikt/aksel-icons'
 import { BodyShort, Box, Button, Heading, HStack, Label, Page, Radio, RadioGroup, VStack } from '@navikt/ds-react'
 import React, { useEffect, useRef } from 'react'
 import { Form, useOutletContext } from 'react-router'
+import type { AktivitetTilAttestering } from '~/api/behandling-api/attesteringsdata'
 import commonStyles from '~/common.module.css'
 import { useIsSubmitting } from '~/hooks/use-is-submitting'
 import type { AktivitetOutletContext } from '~/types/aktivitetOutletContext'
-import type { AktivitetDTO } from '~/types/behandling'
 import { getAllServerComponents } from '~/utils/component-discovery'
 import { formatDateToNorwegian } from '~/utils/date'
 import './attestering.css'
@@ -13,19 +13,6 @@ import './attestering.css'
 export enum AttesteringUtfall {
   GODKJENN = 'GODKJENN',
   IKKE_GODKJENN = 'IKKE_GODKJENN',
-}
-
-export interface AktivitetTilAttestering {
-  aktivitetId: number
-  handlerName: string
-  friendlyName: string
-  grunnlag: string
-  vurdering: string
-  aktivitet: AktivitetDTO
-  vurdertTidspunkt?: string
-  vurdertAvBrukerId?: string
-  vurdertAvBrukerNavn?: string
-  begrunnelse?: string
 }
 
 export interface AttesteringActionData {
@@ -164,7 +151,6 @@ export default function Attestering({ aktiviteter, notatUrl, visNotat, actionDat
                     <div className="component">
                       <Component
                         readOnly={true}
-                        begrunnelse={aktivitet.begrunnelse}
                         grunnlag={aktivitet.grunnlag}
                         vurdering={aktivitet.vurdering}
                         aktivitet={aktivitet.aktivitet}
@@ -186,10 +172,10 @@ export default function Attestering({ aktiviteter, notatUrl, visNotat, actionDat
                     <VStack>
                       <Label>Saksbehandler</Label>
                       <div>
-                        {aktivitet.vurdertAvBrukerNavn} ({aktivitet.vurdertAvBrukerId})
+                        {aktivitet.vurdering.vurdertAvBrukerNavn} ({aktivitet.vurdering.vurdertAvBrukerId})
                       </div>
                       <BodyShort textColor="subtle" size="small">
-                        {formatDateToNorwegian(aktivitet.vurdertTidspunkt, { showTime: true })}
+                        {formatDateToNorwegian(aktivitet.vurdering.vurdertTidspunkt, { showTime: true })}
                       </BodyShort>
                     </VStack>
                     {aktiviteter.length > 1 && (

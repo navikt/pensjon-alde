@@ -1,45 +1,23 @@
 import { data, redirect } from 'react-router'
 import { createBehandlingApi } from '~/api/behandling-api'
-import type { AktivitetAtt } from '~/api/behandling-api/types'
+import { enhanceAttesteringAktivitet, erVurdert } from '~/api/behandling-api/attesteringsdata'
 import { userContext } from '~/context/user-context'
 import { Features } from '~/features'
-import { AldeBehandlingStatus, type BehandlingDTO } from '~/types/behandling'
+import { AldeBehandlingStatus } from '~/types/behandling'
 import { buildUrl } from '~/utils/build-url'
 import { getAllServerComponents } from '~/utils/component-discovery'
 import { env } from '~/utils/env.server'
 import { isFeatureEnabled } from '~/utils/unleash.server'
 import type { Route } from './+types'
-import Attestering, { type AktivitetTilAttestering, AttesteringUtfall } from './Attestering'
+import Attestering, { AttesteringUtfall } from './Attestering'
 import VenterAttestering from './VenterAttestering'
 
-const enhanceAttesteringAktivitet =
-  (beh: BehandlingDTO) =>
-  (aktivitet: AktivitetAtt): AktivitetTilAttestering => {
-    const behandlingAktivitet = beh.aktiviteter.find(ba => ba.aktivitetId === aktivitet.aktivitetId)
-    if (!behandlingAktivitet) {
-      throw new Error(
-        `Aktivitet ${aktivitet.aktivitetId} not found in behandling ${JSON.stringify(beh.aktiviteter, null, 2)}`,
-      )
-    }
-    return {
-      aktivitetId: behandlingAktivitet.aktivitetId,
-      handlerName: behandlingAktivitet.handlerName,
-      friendlyName: behandlingAktivitet.friendlyName,
-      grunnlag: aktivitet.grunnlag ? JSON.parse(aktivitet.grunnlag) : null,
-      vurdering: aktivitet.vurdering ? JSON.parse(aktivitet.vurdering) : null,
-      aktivitet: behandlingAktivitet,
-      vurdertTidspunkt: aktivitet.vurdertTidspunkt,
-      vurdertAvBrukerId: aktivitet.vurdertAvBrukerId,
-      vurdertAvBrukerNavn: aktivitet.vurdertAvBrukerNavn,
-      begrunnelse: aktivitet.begrunnelse,
-    }
-  }
-
-export const loader = async ({ params, request, context }: Route.LoaderArgs) => {
+export const loader = async ({ params, request, url, context }: Route.LoaderArgs) => {
   const { behandlingId } = params
   const { enhet } = context.get(userContext)
   const behandlingApi = createBehandlingApi({
     request,
+    url,
     behandlingId,
   })
   const behandling = await behandlingApi.hentBehandling()
@@ -66,13 +44,10 @@ export const loader = async ({ params, request, context }: Route.LoaderArgs) => 
   const visNotat = isFeatureEnabled(Features.NOTAT, { enhet: enhet })
 
   const parsedData = attesteringData.aktiviter
+    .filter(erVurdert)
     .map(enhanceAttesteringAktivitet(behandling))
-    .filter(aktivitet => aktivitet.grunnlag || aktivitet.vurdering)
-    .filter(aktivitet => aktivitet.handlerName !== 'send-til-attestering')
     .filter(aktivitet => aktivitet.handlerName !== 'attestering')
-    .filter(aktivitet => aktivitet.handlerName !== 'generer-notat')
-    .filter(aktivitet => aktivitet.vurdertAvBrukerId)
-    .sort((a, b) => (a.vurdertTidspunkt ?? '').localeCompare(b.vurdertTidspunkt ?? ''))
+    .sort((a, b) => (a.vurdering.vurdertTidspunkt ?? '').localeCompare(b.vurdering.vurdertTidspunkt ?? ''))
     .map(aktivitet => ({
       ...aktivitet,
       hasComponent: serverComponents.has(aktivitet.handlerName),
@@ -86,13 +61,13 @@ export const loader = async ({ params, request, context }: Route.LoaderArgs) => 
   }
 }
 
-export const action = async ({ params, request }: Route.ActionArgs) => {
+export const action = async ({ params, request, url }: Route.ActionArgs) => {
   const { behandlingId } = params
 
   const formData = await request.formData()
   const utfall = formData.get('utfall') as AttesteringUtfall
 
-  const behandlingApi = createBehandlingApi({ request, behandlingId })
+  const behandlingApi = createBehandlingApi({ request, url, behandlingId })
   if (utfall === AttesteringUtfall.GODKJENN) {
     await behandlingApi.attester()
     return redirect(`/behandling/${behandlingId}/attestert-og-iverksatt`)

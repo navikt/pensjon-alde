@@ -1,13 +1,10 @@
 import type { AktivitetMocks, MockAktivitet, MockBehandling } from '~/mocks/aktivitet-mock'
-import type { AktivitetTyper } from '~/types/aktivitet-typer'
-import type { OppdaterInntektGrunnlag, OppdaterInntektVurdering } from './Inntekt/inntekt.types'
+import type { OppdaterInntektAktivitet, OppdaterInntektGrunnlag } from './Inntekt/inntekt.types'
 
 export const aktivitet = {
   navn: 'Oppdater opptjeningsgrunnlag inntekt',
   type: 'OppdaterOpptjeningsgrunnlagInntekt_oppdater',
 } satisfies MockAktivitet
-
-type OppdaterInntektAktivitet = AktivitetTyper<OppdaterInntektGrunnlag, OppdaterInntektVurdering>
 
 const behandling = {
   person: { fornavn: 'Ola', etternavn: 'Nordmann', fnr: '12345678901', fodselsdato: '1962-03-15' },
@@ -78,6 +75,7 @@ export default {
       vurdertAvBrukerId: 'A123456',
       vurdertAvBrukerNavn: 'Siri Saksbehandler',
       begrunnelse: 'Lønn for 2020 var feilrapportert av arbeidsgiver.',
+      validering: null,
       vurdering: {
         inntekterPerAr: [
           {

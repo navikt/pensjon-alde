@@ -108,18 +108,17 @@ export type Props = AktivitetComponentProps<LivsvarigOffentligAfpGrunnlag, Livsv
   psakOppgaveoversiktUrl?: string
 }
 
-export async function loader({ params, request }: Route.LoaderArgs) {
+export async function loader({ params, request, url }: Route.LoaderArgs) {
   const { behandlingId, aktivitetId } = params
 
   const visMedMulighetForVurdering = isFeatureEnabled(Features.AFP_LIVSVARIG_MED_VURDERING)
 
-  const api = createAktivitetApi<LivsvarigAfpOffentligAktivitet>({ request, behandlingId, aktivitetId })
+  const api = createAktivitetApi<LivsvarigAfpOffentligAktivitet>({ request, url, behandlingId, aktivitetId })
 
   const grunnlag = await api.hentGrunnlagsdata()
   const vurdering = await api.hentVurdering()
 
   return {
-    readOnly: false,
     grunnlag,
     vurdering,
     visMedMulighetForVurdering,
@@ -127,10 +126,11 @@ export async function loader({ params, request }: Route.LoaderArgs) {
   }
 }
 
-export async function action({ params, request }: Route.ActionArgs) {
+export async function action({ params, request, url }: Route.ActionArgs) {
   const { behandlingId, aktivitetId } = params
   const api = createAktivitetApi<LivsvarigAfpOffentligAktivitet>({
     request,
+    url,
     behandlingId,
     aktivitetId,
   })
@@ -143,7 +143,7 @@ export async function action({ params, request }: Route.ActionArgs) {
       utfall: 'ingen',
     }
     try {
-      return await api.lagreVurderingOgFortsett(vurdering)
+      return await api.lagreVurderingOgFortsett({ data: vurdering })
     } catch {
       return data(
         {
@@ -273,7 +273,7 @@ export async function action({ params, request }: Route.ActionArgs) {
   }
 
   try {
-    return await api.lagreVurderingOgFortsett(vurdering)
+    return await api.lagreVurderingOgFortsett({ data: vurdering })
   } catch {
     return data(
       {
@@ -293,10 +293,10 @@ export async function action({ params, request }: Route.ActionArgs) {
 }
 
 export default function LivsvarigAfpOffentligRoute({ loaderData, actionData }: Route.ComponentProps) {
-  const { grunnlag, vurdering, readOnly, psakOppgaveoversiktUrl, visMedMulighetForVurdering } = loaderData
+  const { grunnlag, vurdering, psakOppgaveoversiktUrl, visMedMulighetForVurdering } = loaderData
   const { psakPensjonsoversiktUrl } = useBehandlingHeaderData()
   const { errors } = actionData || {}
-  const { aktivitet, behandling, avbrytAktivitet } = useOutletContext<AktivitetOutletContext>()
+  const { aktivitet, behandling, avbrytAktivitet, readOnly } = useOutletContext<AktivitetOutletContext>()
 
   if (visMedMulighetForVurdering) {
     return (
@@ -340,7 +340,8 @@ function AfpLivsvarigVurdering(
     }>
   },
 ) {
-  const { grunnlag, vurdering, readOnly, aktivitet, avbrytAktivitet, errors } = props
+  const { grunnlag, readOnly, aktivitet, avbrytAktivitet, errors } = props
+  const vurdering = props.vurdering?.vurdering
   const isSubmitting = useIsSubmitting()
 
   const soknadTpLeverandorer = grunnlag.afpOffentligStatus

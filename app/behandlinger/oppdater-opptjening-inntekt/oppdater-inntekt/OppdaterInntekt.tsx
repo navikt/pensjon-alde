@@ -25,7 +25,6 @@ type OppdaterInntektProps = Omit<
   'errors'
 > & {
   errors?: ActionErrors
-  manglerTilgang?: boolean
 }
 
 export function OppdaterInntekt({
@@ -34,15 +33,13 @@ export function OppdaterInntekt({
   readOnly,
   avbrytAktivitet,
   errors,
-  begrunnelse,
   visNotat,
-  manglerTilgang,
 }: OppdaterInntektProps) {
   const typer = useMemo(() => inntektstyperPerKategori(grunnlag?.inntektstyper), [grunnlag])
   const kodebeskrivelser = useMemo(() => Object.values(typer).flat(), [typer])
 
   const { linjer, leggTil, slett, gjenopprett, oppdater } = useLinjeState<InntektLinje>(
-    () => inntektLinjerFraVurdering(grunnlag, vurdering),
+    () => inntektLinjerFraVurdering(grunnlag, vurdering?.vurdering),
     INNTEKT_FELTER,
     beregnInntektStatus,
   )
@@ -60,12 +57,11 @@ export function OppdaterInntekt({
       tittel="Oppdater inntekt"
       opptjeningstyper={kodebeskrivelser}
       readOnly={readOnly}
-      manglerTilgang={manglerTilgang}
       errors={errors}
       visNotat={visNotat}
       endringSummary={endringSummary}
       payload={payload}
-      begrunnelse={begrunnelse}
+      begrunnelse={vurdering?.begrunnelse}
       avbrytAktivitet={avbrytAktivitet}
       harKlientFeil={Object.keys(feil).length > 0}
       feiloppsummering={feiloppsummering}

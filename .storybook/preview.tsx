@@ -29,13 +29,6 @@ const preview: Preview = {
   initialGlobals: {
     theme: 'light',
   },
-  parameters: {
-    options: {
-      storySort: {
-        method: 'alphabetical',
-      },
-    },
-  },
   decorators: [withTheme],
 }
 

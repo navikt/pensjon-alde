@@ -11,32 +11,30 @@ export function meta() {
   return [{ title: 'Oppdater inntekt' }]
 }
 
-export async function loader({ params, request, context }: Route.LoaderArgs) {
+export async function loader({ params, request, url, context }: Route.LoaderArgs) {
   const { behandlingId, aktivitetId } = params
   const { enhet } = context.get(userContext)
   return {
-    ...(await hentOpptjeningLoaderData({ request, behandlingId, aktivitetId })),
+    ...(await hentOpptjeningLoaderData({ request, url, behandlingId, aktivitetId })),
     visNotat: isFeatureEnabled(Features.NOTAT, { enhet }),
   }
 }
 
-export async function action({ params, request }: Route.ActionArgs) {
+export async function action({ params, request, url }: Route.ActionArgs) {
   const { behandlingId, aktivitetId } = params
-  return lagreOpptjeningVurdering({ request, behandlingId, aktivitetId })
+  return lagreOpptjeningVurdering({ request, url, behandlingId, aktivitetId })
 }
 
 export default function OppdaterInntektRoute({ loaderData, actionData }: Route.ComponentProps) {
-  const { grunnlag, readOnly, visNotat, vurdering, begrunnelse, errors } = loaderData
-  const { aktivitet, behandling, avbrytAktivitet } = useOutletContext<AktivitetOutletContext>()
+  const { grunnlag, visNotat, vurdering, errors } = loaderData
+  const { aktivitet, behandling, avbrytAktivitet, readOnly } = useOutletContext<AktivitetOutletContext>()
 
   return (
     <OppdaterInntekt
       key={aktivitet.aktivitetId}
       readOnly={readOnly}
-      manglerTilgang={readOnly}
       grunnlag={grunnlag}
       vurdering={vurdering}
-      begrunnelse={begrunnelse}
       aktivitet={aktivitet}
       behandling={behandling}
       avbrytAktivitet={avbrytAktivitet}

@@ -57,7 +57,7 @@ async function buildApiError(response: Response) {
       // leser error.data.status/violations (f.eks. validering fra pen) fungerer.
       // problemDetails beholdes for ErrorBoundary (root.tsx).
       status,
-      title: redactTokens(problemDetails.title) || response.statusText || 'API Error',
+      title: redactTokens(problemDetails.title) || response.statusText || 'Feil fra API',
       message: redactTokens(detailText),
       detail: redactTokens(detailText),
       violations,
@@ -84,7 +84,7 @@ async function buildApiError(response: Response) {
 
   return {
     status: response.status,
-    title: redactTokens(errorBody.error) || response.statusText || 'API Error',
+    title: redactTokens(errorBody.error) || response.statusText || 'Feil fra API',
     message: redactTokens(messageText),
     traceId,
     detail: redactTokens(detailText),
@@ -96,9 +96,9 @@ async function buildApiError(response: Response) {
 export type Fetcher = <T>(url: string, options: RequestInit) => Promise<T>
 
 export const fetcher =
-  (BASE_URL: string, request: Request): Fetcher =>
-  async <T>(url: string, options: RequestInit = {}): Promise<T> => {
-    const token = isMockEnv ? 'mock-token' : await requireAccessToken(request)
+  (BASE_URL: string, request: Request, url: URL, scope?: string): Fetcher =>
+  async <T>(path: string, options: RequestInit = {}): Promise<T> => {
+    const token = isMockEnv ? 'mock-token' : await requireAccessToken(request, url, { scope })
     const headers = new Headers(options.headers)
     headers.set('Authorization', `Bearer ${token}`)
 
@@ -112,7 +112,7 @@ export const fetcher =
       headers,
     }
 
-    const response = await fetch(`${BASE_URL}${url}`, mergedOptions)
+    const response = await fetch(`${BASE_URL}${path}`, mergedOptions)
 
     if (!response.ok) {
       const apiError = await buildApiError(response)

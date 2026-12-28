@@ -1,51 +1,28 @@
 import { data } from 'react-router'
 import { createAktivitetApi } from '~/api/aktivitet-api'
 import { isApiError } from '~/api/error.types'
-import type { VurderingRespons } from '~/types/vurdering'
-import type { OppdaterInntektGrunnlag, OppdaterInntektVurdering } from './inntekt.types'
+import type { OppdaterInntektAktivitet } from './inntekt.types'
 import { harInntektEndringer } from './inntekt.utils'
 import type { ActionErrors } from './opptjening.types'
 
-const MANGLER_ROLLE = 'Mangler rolletilgang. Kun saksbehandlere med tilleggsrolle «Spesial PGI» kan lagre endringer.'
-
 interface AktivitetRef {
   request: Request
+  url: URL
   behandlingId?: string
   aktivitetId?: string
 }
 
-export async function hentOpptjeningLoaderData({ request, behandlingId, aktivitetId }: AktivitetRef) {
-  const api = createAktivitetApi({ request, behandlingId, aktivitetId })
-
-  let grunnlag: OppdaterInntektGrunnlag = {}
-  let readOnly = false
-  let vurderingRespons: VurderingRespons<OppdaterInntektVurdering> | null = null
-
-  try {
-    grunnlag = (await api.hentGrunnlagsdata<OppdaterInntektGrunnlag>()) ?? {}
-    vurderingRespons = await api.hentVurdering<VurderingRespons<OppdaterInntektVurdering>>()
-  } catch (error) {
-    if (isApiError(error) && error.data.status === 403) {
-      readOnly = true
-    } else {
-      throw error
-    }
-  }
-
-  const meldinger = vurderingRespons?.validering?.feil.map(feil => feil.melding) ?? []
+export async function hentOpptjeningLoaderData({ request, url, behandlingId, aktivitetId }: AktivitetRef) {
+  const api = createAktivitetApi<OppdaterInntektAktivitet>({ request, url, behandlingId, aktivitetId })
+  const [grunnlag, vurdering] = await Promise.all([api.hentGrunnlagsdata(), api.hentVurdering()])
+  const meldinger = vurdering?.validering?.feil.map(feil => feil.melding) ?? []
   const errors: ActionErrors | undefined = meldinger.length > 0 ? { _server: meldinger } : undefined
 
-  return {
-    grunnlag,
-    readOnly,
-    vurdering: vurderingRespons?.vurdering ?? null,
-    begrunnelse: vurderingRespons?.begrunnelse ?? undefined,
-    errors,
-  }
+  return { grunnlag, vurdering, errors }
 }
 
-export async function lagreOpptjeningVurdering({ request, behandlingId, aktivitetId }: AktivitetRef) {
-  const api = createAktivitetApi({ request, behandlingId, aktivitetId })
+export async function lagreOpptjeningVurdering({ request, url, behandlingId, aktivitetId }: AktivitetRef) {
+  const api = createAktivitetApi<OppdaterInntektAktivitet>({ request, url, behandlingId, aktivitetId })
 
   const formData = await request.formData()
   const payloadRaw = formData.get('payload')
@@ -68,7 +45,7 @@ export async function lagreOpptjeningVurdering({ request, behandlingId, aktivite
   }
 
   try {
-    return await api.lagreVurderingOgFortsett({ ...(payload as object), ...(begrunnelse ? { begrunnelse } : {}) })
+    return await api.lagreVurderingOgFortsett({ data: payload, begrunnelse })
   } catch (error) {
     if (isApiError(error)) {
       if (error.data.status === 400) {
@@ -78,7 +55,7 @@ export async function lagreOpptjeningVurdering({ request, behandlingId, aktivite
         return data({ errors: { _server: meldinger } as ActionErrors }, { status: 400 })
       }
       if (error.data.status === 403) {
-        return data({ errors: { _server: [MANGLER_ROLLE] } as ActionErrors }, { status: 403 })
+        throw error
       }
     }
     return data({ errors: { _server: ['Det oppstod en feil ved lagring'] } as ActionErrors }, { status: 500 })

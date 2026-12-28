@@ -399,7 +399,7 @@ export function byggInntektPayload(linjer: InntektLinjeState[]): OppdaterInntekt
   return { inntekterPerAr }
 }
 
-export function harInntektEndringer(payload: unknown): boolean {
+export function harInntektEndringer(payload: unknown): payload is OppdaterInntektVurdering {
   if (payload === null || typeof payload !== 'object' || Array.isArray(payload)) return false
   const { inntekterPerAr } = payload as Partial<OppdaterInntektVurdering>
   return Array.isArray(inntekterPerAr) && inntekterPerAr.length > 0

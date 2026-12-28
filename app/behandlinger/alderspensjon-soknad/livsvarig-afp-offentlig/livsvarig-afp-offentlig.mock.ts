@@ -51,6 +51,7 @@ export default {
         sistRegulert: 130000,
       },
       begrunnelse: null,
+      validering: null,
       vurdertTidspunkt: '2026-11-03T09:30:00',
       ...MOCK_SAKSBEHANDLER,
     },

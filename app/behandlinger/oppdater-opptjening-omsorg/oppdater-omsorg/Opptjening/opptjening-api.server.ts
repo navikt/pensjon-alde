@@ -1,10 +1,7 @@
 import { data } from 'react-router'
 import { createAktivitetApi } from '~/api/aktivitet-api'
 import { isApiError } from '~/api/error.types'
-import type { ActionErrors, OppdaterOpptjeningGrunnlag, OppdaterOpptjeningVurdering } from './opptjening.types'
-import { opptjeningstyperFraGrunnlag } from './opptjeningstyper.utils'
-
-const MANGLER_ROLLE = 'Mangler rolle tilgang. Kun saksbehandlere med tilleggsrolle «Spesial PGI» kan lagre endringer.'
+import type { ActionErrors, OppdaterOpptjeningVurdering } from './opptjening.types'
 
 function erVurderingMedSletting(payload: unknown): payload is OppdaterOpptjeningVurdering {
   if (payload === null || typeof payload !== 'object' || Array.isArray(payload)) {
@@ -16,33 +13,13 @@ function erVurderingMedSletting(payload: unknown): payload is OppdaterOpptjening
 
 interface AktivitetRef {
   request: Request
+  url: URL
   behandlingId?: string
   aktivitetId?: string
 }
 
-export async function hentOpptjeningLoaderData({ request, behandlingId, aktivitetId }: AktivitetRef) {
-  const api = createAktivitetApi({ request, behandlingId, aktivitetId })
-
-  let grunnlag: OppdaterOpptjeningGrunnlag = {}
-  let readOnly = false
-
-  try {
-    grunnlag = (await api.hentGrunnlagsdata<OppdaterOpptjeningGrunnlag>()) ?? {}
-  } catch (error) {
-    if (isApiError(error) && error.data.status === 403) {
-      readOnly = true
-    } else {
-      throw error
-    }
-  }
-
-  const opptjeningstyper = opptjeningstyperFraGrunnlag(grunnlag)
-
-  return { grunnlag, opptjeningstyper, readOnly }
-}
-
-export async function lagreOpptjeningVurdering({ request, behandlingId, aktivitetId }: AktivitetRef) {
-  const api = createAktivitetApi({ request, behandlingId, aktivitetId })
+export async function lagreOpptjeningVurdering({ request, url, behandlingId, aktivitetId }: AktivitetRef) {
+  const api = createAktivitetApi({ request, url, behandlingId, aktivitetId })
 
   const formData = await request.formData()
   const sakIdRaw = formData.get('sakId')
@@ -80,7 +57,7 @@ export async function lagreOpptjeningVurdering({ request, behandlingId, aktivite
   }
 
   try {
-    return await api.lagreVurderingOgFortsett({ ...vurdering, ...(begrunnelse ? { begrunnelse } : {}) })
+    return await api.lagreVurderingOgFortsett({ data: vurdering, begrunnelse })
   } catch (error) {
     if (isApiError(error)) {
       if (error.data.status === 400) {
@@ -90,7 +67,7 @@ export async function lagreOpptjeningVurdering({ request, behandlingId, aktivite
         return data({ errors: { _server: meldinger } as ActionErrors }, { status: 400 })
       }
       if (error.data.status === 403) {
-        return data({ errors: { _server: [MANGLER_ROLLE] } as ActionErrors }, { status: 403 })
+        throw error
       }
     }
     return data({ errors: { _server: ['Det oppstod en feil ved lagring'] } as ActionErrors }, { status: 500 })

@@ -63,6 +63,7 @@ const config: StorybookConfig = {
     config.plugins.push(stubServerModules())
     return config
   },
+  storySorts: [{ method: 'alphabetical' }],
 }
 
 export default config

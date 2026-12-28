@@ -54,11 +54,19 @@ function render(readOnly: boolean, vurderingTilVisning: OppdaterInntektVurdering
         <OppdaterInntekt
           readOnly={readOnly}
           grunnlag={grunnlag}
-          vurdering={vurderingTilVisning}
+          vurdering={
+            vurderingTilVisning && {
+              vurdering: vurderingTilVisning,
+              begrunnelse: 'Feil lønn fra arbeidsgiver',
+              validering: null,
+              vurdertTidspunkt: null,
+              vurdertAvBrukerId: null,
+              vurdertAvBrukerNavn: null,
+            }
+          }
           errors={errors}
           aktivitet={{} as AktivitetDTO}
           behandling={{} as BehandlingDTO}
-          begrunnelse="Feil lønn fra arbeidsgiver"
           visNotat
         />
       ),

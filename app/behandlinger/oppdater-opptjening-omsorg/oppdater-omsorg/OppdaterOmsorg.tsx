@@ -22,7 +22,6 @@ type OppdaterOmsorgProps = Omit<
   'errors'
 > & {
   errors?: ActionErrors
-  manglerTilgang?: boolean
 }
 
 export function OppdaterOmsorg({
@@ -31,16 +30,14 @@ export function OppdaterOmsorg({
   readOnly,
   avbrytAktivitet,
   errors,
-  begrunnelse,
   visNotat,
-  manglerTilgang,
 }: OppdaterOmsorgProps) {
   const grunnlagDto = grunnlag?.opptjeningsGrunnlagDto
 
   const opptjeningstyper = useMemo(() => opptjeningstyperFraGrunnlag(grunnlag), [grunnlag])
 
   const { linjer, slett, gjenopprett } = useLinjeState<OmsorgGrunnlagDTO>(
-    () => omsorgLinjerFraVurdering(grunnlagDto, vurdering),
+    () => omsorgLinjerFraVurdering(grunnlagDto, vurdering?.vurdering),
     OMSORG_FELTER,
   )
 
@@ -57,13 +54,12 @@ export function OppdaterOmsorg({
       grunnlag={grunnlag ?? {}}
       opptjeningstyper={opptjeningstyper}
       readOnly={readOnly}
-      manglerTilgang={manglerTilgang}
       errors={errors}
       visNotat={visNotat}
       endringSummary={endringSummary}
       payload={payload}
-      sakId={vurdering?.sakId}
-      begrunnelse={begrunnelse}
+      sakId={vurdering?.vurdering.sakId}
+      begrunnelse={vurdering?.begrunnelse}
       avbrytAktivitet={avbrytAktivitet}
     >
       <OmsorgSeksjon

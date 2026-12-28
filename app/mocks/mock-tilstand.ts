@@ -1,3 +1,4 @@
+import type { AktivitetVurdering } from '~/types/vurdering'
 import { NY_TILSTAND, type SammensattTilstand, type SammensattValg } from './sammensatt-behandling'
 
 /**
@@ -39,10 +40,10 @@ function oppdaterTilstand(behandlingId: number, endre: (tilstand: SammensattTils
 }
 
 /** Lagrer vurderingen i formatet `GET .../vurdering` gir. */
-export function lagreVurdering(behandlingId: number, aktivitetId: number, vurderingsrespons: unknown) {
+export function lagreVurdering(behandlingId: number, aktivitetId: number, lagret: AktivitetVurdering<unknown>) {
   oppdaterTilstand(behandlingId, tilstand => ({
     ...tilstand,
-    vurderinger: new Map(tilstand.vurderinger).set(aktivitetId, vurderingsrespons),
+    vurderinger: new Map(tilstand.vurderinger).set(aktivitetId, lagret),
   }))
 }
 

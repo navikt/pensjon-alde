@@ -36,7 +36,7 @@ describe('fetcher error-håndtering', () => {
     )
 
     const request = new Request('https://app.intern.nav.no/path')
-    const doFetch = fetcher('https://pen', request)
+    const doFetch = fetcher('https://pen', request, new URL(request.url))
 
     const error = await doFetch('/vurdering', { method: 'POST' }).then(
       () => null,
@@ -67,7 +67,7 @@ describe('fetcher error-håndtering', () => {
     )
 
     const request = new Request('https://app.intern.nav.no/path')
-    const doFetch = fetcher('https://pen', request)
+    const doFetch = fetcher('https://pen', request, new URL(request.url))
 
     const error = (await doFetch('/vurdering', { method: 'POST' }).then(
       () => null,
@@ -97,7 +97,7 @@ describe('fetcher error-håndtering', () => {
     )
 
     const request = new Request('https://app.intern.nav.no/path')
-    const doFetch = fetcher('https://pen', request)
+    const doFetch = fetcher('https://pen', request, new URL(request.url))
 
     const error = await doFetch('/vurdering', { method: 'POST' }).then(
       () => null,
@@ -126,7 +126,7 @@ describe('fetcher error-håndtering', () => {
     )
 
     const request = new Request('https://app.intern.nav.no/path')
-    const doFetch = fetcher('https://pen', request)
+    const doFetch = fetcher('https://pen', request, new URL(request.url))
 
     const error = await doFetch('/vurdering', { method: 'GET' }).then(
       () => null,
@@ -150,7 +150,7 @@ describe('fetcher error-håndtering', () => {
     )
 
     const request = new Request('https://app.intern.nav.no/path')
-    const doFetch = fetcher('https://pen', request)
+    const doFetch = fetcher('https://pen', request, new URL(request.url))
 
     const error = await doFetch('/vurdering', { method: 'GET' }).then(
       () => null,
@@ -177,7 +177,7 @@ describe('fetcher error-håndtering', () => {
     )
 
     const request = new Request('https://app.intern.nav.no/path')
-    const doFetch = fetcher('https://pen', request)
+    const doFetch = fetcher('https://pen', request, new URL(request.url))
 
     const error = await doFetch('/vurdering', { method: 'POST' }).then(
       () => null,
@@ -201,7 +201,7 @@ describe('fetcher error-håndtering', () => {
     )
 
     const request = new Request('https://app.intern.nav.no/path')
-    const doFetch = fetcher('https://pen', request)
+    const doFetch = fetcher('https://pen', request, new URL(request.url))
 
     const error = await doFetch('/vurdering', { method: 'GET' }).then(
       () => null,
@@ -227,7 +227,7 @@ describe('fetcher error-håndtering', () => {
     )
 
     const request = new Request('https://app.intern.nav.no/path')
-    const doFetch = fetcher('https://pen', request)
+    const doFetch = fetcher('https://pen', request, new URL(request.url))
 
     const error = await doFetch('/vurdering', { method: 'GET' }).then(
       () => null,
@@ -253,7 +253,7 @@ describe('fetcher error-håndtering', () => {
     )
 
     const request = new Request('https://app.intern.nav.no/path')
-    const doFetch = fetcher('https://pen', request)
+    const doFetch = fetcher('https://pen', request, new URL(request.url))
 
     const error = await doFetch('/vurdering', { method: 'GET' }).then(
       () => null,
@@ -276,7 +276,7 @@ describe('fetcher error-håndtering', () => {
     )
 
     const request = new Request('https://app.intern.nav.no/path')
-    const doFetch = fetcher('https://pen', request)
+    const doFetch = fetcher('https://pen', request, new URL(request.url))
 
     const error = await doFetch('/vurdering', { method: 'GET' }).then(
       () => null,
@@ -298,7 +298,7 @@ describe('fetcher error-håndtering', () => {
     )
 
     const request = new Request('https://app.intern.nav.no/path')
-    const doFetch = fetcher('https://pen', request)
+    const doFetch = fetcher('https://pen', request, new URL(request.url))
 
     const error = await doFetch('/vurdering', { method: 'GET' }).then(
       () => null,
@@ -320,7 +320,7 @@ describe('fetcher error-håndtering', () => {
     )
 
     const request = new Request('https://app.intern.nav.no/path')
-    const doFetch = fetcher('https://pen', request)
+    const doFetch = fetcher('https://pen', request, new URL(request.url))
 
     const error = await doFetch('/vurdering', { method: 'GET' }).then(
       () => null,
@@ -347,7 +347,7 @@ describe('fetcher error-håndtering', () => {
     )
 
     const request = new Request('https://app.intern.nav.no/path')
-    const doFetch = fetcher('https://pen', request)
+    const doFetch = fetcher('https://pen', request, new URL(request.url))
 
     const error = await doFetch('/vurdering', { method: 'GET' }).then(
       () => null,
@@ -377,7 +377,7 @@ describe('fetcher suksess-håndtering', () => {
     )
 
     const request = new Request('https://app.intern.nav.no/path')
-    const doFetch = fetcher('https://pen', request)
+    const doFetch = fetcher('https://pen', request, new URL(request.url))
 
     const result = await doFetch<{ saker: { sakId: number }[] }>('/grunnlagsdata', { method: 'GET' })
 
@@ -390,7 +390,7 @@ describe('fetcher suksess-håndtering', () => {
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(null, { status: 200 }))
 
     const request = new Request('https://app.intern.nav.no/path')
-    const doFetch = fetcher('https://pen', request)
+    const doFetch = fetcher('https://pen', request, new URL(request.url))
 
     const result = await doFetch('/vurdering', { method: 'POST' })
 

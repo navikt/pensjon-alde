@@ -12,7 +12,8 @@ export type OnBehalfOfTokenResponse = {
 }
 
 export async function exchange(assertion: string, scope: string) {
-  const cachedOboToken = oboTokenCache.get(assertion)
+  const cacheKey = `${scope}:${assertion}`
+  const cachedOboToken = oboTokenCache.get(cacheKey)
   if (cachedOboToken) {
     return cachedOboToken as OnBehalfOfTokenResponse
   }
@@ -48,7 +49,7 @@ export async function exchange(assertion: string, scope: string) {
     // Obo-tokenet har samme eller kortere levetid enn access-tokenet som ble brukt for å hente det.
     // Denne tjenesten skal aldri kalles med utløpte tokens, så de mellomlagrede tokenene vil alltid være gyldige når
     // de returneres her.
-    oboTokenCache.set(assertion, oboToken, oboToken.expires_in + 60)
+    oboTokenCache.set(cacheKey, oboToken, oboToken.expires_in + 60)
 
     return oboToken
   } else {

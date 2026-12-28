@@ -1,5 +1,5 @@
 import type { AktivitetTyper } from '~/types/aktivitet-typer'
-import type { VurderingRespons } from '~/types/vurdering'
+import type { AktivitetVurdering } from '~/types/vurdering'
 
 /**
  * Mockdata for en aktivitet, typet med aktivitetens egne typer (samme `AktivitetTyper` som loaderen bruker).
@@ -27,11 +27,8 @@ export interface AktivitetMock<A extends AktivitetTyper = AktivitetTyper> {
   behandling?: MockBehandling
   grunnlag: A['grunnlag']
   /** Svaret fra `GET .../vurdering`. Utelates eller `null` når aktiviteten ikke er vurdert ennå. */
-  vurdering?: VurderingRespons<IndreVurdering<A['vurdering']>> | null
+  vurdering?: AktivitetVurdering<A['vurdering']> | null
 }
-
-/** Noen aktiviteter typer `vurdering` som hele svaret fra PEN, andre bare som vurderingen inni. */
-type IndreVurdering<V> = V extends VurderingRespons<infer I> ? I : V
 
 /** Saksbehandleren i vurderingene til mockene. */
 export const MOCK_SAKSBEHANDLER = {
@@ -73,28 +70,18 @@ export interface MockBehandlingstype {
 
 export type AktivitetMocks<A extends AktivitetTyper = AktivitetTyper> = Record<string, AktivitetMock<A>>
 
-export interface FerdigVurdering {
-  vurdering: unknown
+export type FerdigVurdering = AktivitetVurdering<unknown> & {
   vurdertTidspunkt: string
   vurdertAvBrukerId: string
   vurdertAvBrukerNavn: string
-  begrunnelse: string | null
 }
 
 /** Vurderingen (svaret fra `GET .../vurdering`) når den er gjort av en saksbehandler, ellers `null`. */
-export function ferdigVurdering(vurderingsrespons: unknown): FerdigVurdering | null {
-  const respons = vurderingsrespons as Partial<Record<keyof FerdigVurdering, unknown>> | null | undefined
-  if (!respons || respons.vurdering == null) return null
-  const { vurdering, vurdertTidspunkt, vurdertAvBrukerId, vurdertAvBrukerNavn, begrunnelse } = respons
-  if (typeof vurdertTidspunkt !== 'string' || typeof vurdertAvBrukerId !== 'string') return null
-  if (typeof vurdertAvBrukerNavn !== 'string') return null
-  return {
-    vurdering,
-    vurdertTidspunkt,
-    vurdertAvBrukerId,
-    vurdertAvBrukerNavn,
-    begrunnelse: typeof begrunnelse === 'string' ? begrunnelse : null,
-  }
+export function ferdigVurdering(lagret: AktivitetVurdering<unknown> | null | undefined): FerdigVurdering | null {
+  if (lagret?.vurdering == null) return null
+  const { vurdertTidspunkt, vurdertAvBrukerId, vurdertAvBrukerNavn } = lagret
+  if (vurdertTidspunkt === null || vurdertAvBrukerId === null || vurdertAvBrukerNavn === null) return null
+  return { ...lagret, vurdertTidspunkt, vurdertAvBrukerId, vurdertAvBrukerNavn }
 }
 
 /** Personen i behandlingen når scenarioet ikke har en. */

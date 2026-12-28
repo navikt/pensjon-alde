@@ -32,18 +32,18 @@ import type { Route } from './+types'
 import AddressBlock from './AddressBlock/AddressBlock'
 import AddressWrapper from './AddressWrapper/AddressWrapper'
 import { DATO_FORMAT, type SamboerVurderingInput, samboerVurderingSchema } from './samboer-schema'
-import type { SamboerVurderingRespons, VurderSamboerAktivitet, VurderSamboerGrunnlag } from './samboer-types'
-import { normaliserSamboerVurdering, tilSamboerVurderingPayload } from './samboer-vurdering'
+import type { SamboerVurdering, VurderSamboerAktivitet, VurderSamboerGrunnlag } from './samboer-types'
 
 export function meta() {
   return [{ title: `Samboervurdering` }, { name: 'description', content: 'Samboervurdering' }]
 }
 
-export async function loader({ params, request, context }: Route.LoaderArgs) {
+export async function loader({ params, request, url, context }: Route.LoaderArgs) {
   const { behandlingId, aktivitetId } = params
 
   const api = createAktivitetApi<VurderSamboerAktivitet>({
     request,
+    url,
     behandlingId,
     aktivitetId,
   })
@@ -54,17 +54,17 @@ export async function loader({ params, request, context }: Route.LoaderArgs) {
   const { enhet } = context.get(userContext)
   const visNotat = isFeatureEnabled(Features.NOTAT, { enhet: enhet })
   return {
-    readOnly: false,
     samboerInformasjon: grunnlag,
     vurdering,
     visNotat,
   }
 }
 
-export async function action({ params, request }: Route.ActionArgs) {
+export async function action({ params, request, url }: Route.ActionArgs) {
   const { behandlingId, aktivitetId } = params
-  const api = createAktivitetApi({
+  const api = createAktivitetApi<VurderSamboerAktivitet>({
     request,
+    url,
     behandlingId,
     aktivitetId,
   })
@@ -77,7 +77,8 @@ export async function action({ params, request }: Route.ActionArgs) {
   }
 
   try {
-    return await api.lagreVurderingOgFortsett(tilSamboerVurderingPayload(submission.value))
+    const { begrunnelse, ...vurdering } = submission.value
+    return await api.lagreVurderingOgFortsett({ data: vurdering, begrunnelse })
   } catch {
     return data(
       {
@@ -91,9 +92,9 @@ export async function action({ params, request }: Route.ActionArgs) {
 }
 
 export default function VurderSamboerRoute({ loaderData, actionData }: Route.ComponentProps) {
-  const { samboerInformasjon, vurdering, readOnly, visNotat } = loaderData
+  const { samboerInformasjon, vurdering, visNotat } = loaderData
 
-  const { aktivitet, behandling, avbrytAktivitet } = useOutletContext<AktivitetOutletContext>()
+  const { aktivitet, behandling, avbrytAktivitet, readOnly } = useOutletContext<AktivitetOutletContext>()
 
   return (
     <VurdereSamboerComponent
@@ -109,7 +110,7 @@ export default function VurderSamboerRoute({ loaderData, actionData }: Route.Com
   )
 }
 
-type VurdereSamboerComponentProps = AktivitetComponentProps<VurderSamboerGrunnlag, SamboerVurderingRespons> & {
+type VurdereSamboerComponentProps = AktivitetComponentProps<VurderSamboerGrunnlag, SamboerVurdering> & {
   lastResult?: SubmissionResult | null
 }
 
@@ -120,14 +121,13 @@ function VurdereSamboerComponent({
   readOnly,
   avbrytAktivitet,
   lastResult,
-  begrunnelse,
   visNotat,
 }: VurdereSamboerComponentProps) {
   const isSubmitting = useIsSubmitting()
 
   const { samboer, sokersBostedsadresser, soknad, kravOnsketVirkningsdato } = grunnlag
 
-  const normalisertVurdering = normaliserSamboerVurdering(vurdering)
+  const lagretVurdering = vurdering?.vurdering
   const { gjeldendeSak } = samboer
 
   const [form, fields] = useForm<SamboerVurderingInput>({
@@ -137,11 +137,9 @@ function VurdereSamboerComponent({
     shouldRevalidate: 'onBlur',
     defaultValue: {
       samboerFnr: samboer.fnr,
-      samboerType: normalisertVurdering?.samboerType,
-      samboerFra: normalisertVurdering?.samboerFra
-        ? format(new Date(normalisertVurdering.samboerFra), DATO_FORMAT)
-        : '',
-      begrunnelse: begrunnelse ?? normalisertVurdering?.begrunnelse ?? '',
+      samboerType: lagretVurdering?.samboerType,
+      samboerFra: lagretVurdering?.samboerFra ? format(new Date(lagretVurdering.samboerFra), DATO_FORMAT) : '',
+      begrunnelse: vurdering?.begrunnelse ?? '',
     },
     onValidate({ formData }) {
       return parseWithZod(formData, { schema: samboerVurderingSchema })

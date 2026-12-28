@@ -37,25 +37,27 @@ import type {
   KontrollerInntektsopplysningerForEpsVurdering,
 } from './types'
 
-export async function loader({ params, request, context }: Route.LoaderArgs) {
+export async function loader({ params, request, url, context }: Route.LoaderArgs) {
   const { behandlingId, aktivitetId } = params
 
   const behandlingApi = createBehandlingApi({
     request,
+    url,
     behandlingId,
   })
 
   const aktivtetApi = createAktivitetApi<KontrollerInntektsopplysningerForEpsAktivitet>({
     request,
+    url,
     behandlingId,
     aktivitetId,
   })
 
-  const toppbarinfo = await behandlingApi.hentToppbarinfo()
-  const grunnlag = await aktivtetApi.hentGrunnlagsdata()
-
-  // const vurdering = await api.hentVurdering<KontrollerInntektsopplysningerForEpsVurdering>()
-  const vurdering = null
+  const [toppbarinfo, grunnlag, vurdering] = await Promise.all([
+    behandlingApi.hentToppbarinfo(),
+    aktivtetApi.hentGrunnlagsdata(),
+    aktivtetApi.hentVurdering(),
+  ])
 
   const modiaUrl = buildUrl(env.modia, request, { fnr: toppbarinfo.fnr })
 
@@ -70,31 +72,34 @@ export async function loader({ params, request, context }: Route.LoaderArgs) {
   }
 }
 
-export async function action({ params, request }: Route.ActionArgs) {
+export async function action({ params, request, url }: Route.ActionArgs) {
   const { behandlingId, aktivitetId } = params
-  const api = createAktivitetApi({
+  const api = createAktivitetApi<KontrollerInntektsopplysningerForEpsAktivitet>({
     request,
+    url,
     behandlingId,
     aktivitetId,
   })
   const formData = await request.formData()
 
-  const vurdering = parseForm<KontrollerInntektsopplysningerForEpsVurdering>(formData, {
+  const { begrunnelse, ...vurdering } = parseForm<
+    KontrollerInntektsopplysningerForEpsVurdering & { begrunnelse: string }
+  >(formData, {
     epsInntektOver2G: radiogroup({ over2G: true, under2G: false }),
     // TODO: Rydd opp string parsing
     begrunnelse: string,
   })
 
-  return api.lagreVurderingOgFortsett(vurdering)
+  return api.lagreVurderingOgFortsett({ data: vurdering, begrunnelse })
 }
 
 const KontrollerInntektsopplysningerForEPSRoute = ({ loaderData }: Route.ComponentProps) => {
-  const { aktivitet, behandling, avbrytAktivitet } = useOutletContext<AktivitetOutletContext>()
+  const { aktivitet, behandling, avbrytAktivitet, readOnly } = useOutletContext<AktivitetOutletContext>()
   const { grunnlag, vurdering, modiaUrl, visNotat } = loaderData
 
   return (
     <KontrollerInntektsopplysningerForEPS
-      readOnly={false}
+      readOnly={readOnly}
       grunnlag={grunnlag}
       modiaUrl={modiaUrl}
       vurdering={vurdering}
@@ -120,11 +125,10 @@ const KontrollerInntektsopplysningerForEPS: React.FC<KontrollerInntektsopplysnin
   readOnly,
   avbrytAktivitet,
   vurdering,
-  begrunnelse,
   visNotat,
 }) => {
   const isSubmitting = useIsSubmitting()
-  const defaultValue = vurdering ? (vurdering.epsInntektOver2G ? 'over2G' : 'under2G') : ''
+  const defaultValue = vurdering ? (vurdering.vurdering.epsInntektOver2G ? 'over2G' : 'under2G') : ''
   const [selectedValue, setSelectedValue] = useState(defaultValue)
   const oppgittInntektNum = parseFloat(grunnlag.oppgittInntekt)
   const grunnbelopNum = parseFloat(grunnlag.grunnbelop)
@@ -264,7 +268,7 @@ const KontrollerInntektsopplysningerForEPS: React.FC<KontrollerInntektsopplysnin
             <Radio value="under2G">Under 2G - fortsett behandling</Radio>
           </RadioGroup>
 
-          {visNotat && <BegrunnelseField readOnly={readOnly} defaultValue={begrunnelse} />}
+          {visNotat && <BegrunnelseField readOnly={readOnly} defaultValue={vurdering?.begrunnelse} />}
 
           {!readOnly && (
             <VStack gap="space-12">

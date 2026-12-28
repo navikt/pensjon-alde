@@ -194,8 +194,8 @@ describe('getRedirectPath', () => {
         aktiviteter: [
           {
             aktivitetId: 456,
-            handlerName: 'generer-notat',
-            friendlyName: 'Genererer Notat',
+            handlerName: 'kontroller-inntektsopplysninger-for-eps',
+            friendlyName: 'Kontroller inntektsopplysninger for EPS',
             status: AktivitetStatus.OPPRETTET,
             type: 'AKTIVITET',
             opprettet: '2024-01-01T10:00:00Z',
@@ -220,8 +220,8 @@ describe('getRedirectPath', () => {
         aktiviteter: [
           {
             aktivitetId: 456,
-            handlerName: 'generer-notat',
-            friendlyName: 'Genererer Notat',
+            handlerName: 'kontroller-inntektsopplysninger-for-eps',
+            friendlyName: 'Kontroller inntektsopplysninger for EPS',
             status: AktivitetStatus.OPPRETTET,
             type: 'AKTIVITET',
             opprettet: '2024-01-01T10:00:00Z',
@@ -237,7 +237,7 @@ describe('getRedirectPath', () => {
     expect(result).toBeNull()
   })
 
-  it('redirects to attestering and skips a machine-handled generer-notat still marked OPPRETTET', () => {
+  it('redirects to attestering and skips a machine-handled aktivitet still marked OPPRETTET', () => {
     const result = getRedirectPath({
       pathname: '/behandling/123',
       behandlingId: '123',
@@ -247,8 +247,8 @@ describe('getRedirectPath', () => {
         aktiviteter: [
           {
             aktivitetId: 456,
-            handlerName: 'generer-notat',
-            friendlyName: 'Genererer Notat',
+            handlerName: 'kontroller-inntektsopplysninger-for-eps',
+            friendlyName: 'Kontroller inntektsopplysninger for EPS',
             status: AktivitetStatus.OPPRETTET,
             type: 'AKTIVITET',
             opprettet: '2024-01-01T10:00:00Z',
@@ -339,8 +339,8 @@ describe('getRedirectPath', () => {
         aktiviteter: [
           {
             aktivitetId: 456,
-            handlerName: 'generer-notat',
-            friendlyName: 'Genererer Notat',
+            handlerName: 'kontroller-inntektsopplysninger-for-eps',
+            friendlyName: 'Kontroller inntektsopplysninger for EPS',
             status: AktivitetStatus.UNDER_BEHANDLING,
             type: 'AKTIVITET',
             opprettet: '2024-01-01T10:00:00Z',

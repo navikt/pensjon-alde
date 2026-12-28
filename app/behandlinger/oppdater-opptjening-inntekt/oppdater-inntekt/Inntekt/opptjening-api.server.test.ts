@@ -6,10 +6,16 @@ vi.mock('~/api/aktivitet-api', () => ({
 
 const { createAktivitetApi } = await import('~/api/aktivitet-api')
 const { hentOpptjeningLoaderData, lagreOpptjeningVurdering } = await import('./opptjening-api.server')
+const url = new URL('http://localhost/aktivitet')
+const tilgangsfeil = { data: { status: 403, title: 'Forbidden' } }
+const payload = {
+  inntekterPerAr: [{ inntektAr: 2020, inntekterPgi: [], inntekterFilformat: [] }],
+}
 
 function hentLoaderData() {
   return hentOpptjeningLoaderData({
-    request: new Request('http://localhost/aktivitet'),
+    request: new Request('http://localhost/aktivitet.data'),
+    url,
     behandlingId: '1',
     aktivitetId: '2',
   })
@@ -19,8 +25,8 @@ function lagre(payload: unknown) {
   const formData = new FormData()
   formData.set('payload', JSON.stringify(payload))
   formData.set('begrunnelse', ' Feil lønn ')
-  const request = new Request('http://localhost/aktivitet', { method: 'POST', body: formData })
-  return lagreOpptjeningVurdering({ request, behandlingId: '1', aktivitetId: '2' })
+  const request = new Request('http://localhost/aktivitet.data', { method: 'POST', body: formData })
+  return lagreOpptjeningVurdering({ request, url, behandlingId: '1', aktivitetId: '2' })
 }
 
 const redirectResponse = new Response(null, { status: 302, headers: { Location: '/aktivitet?forrigeKjoring=abc' } })
@@ -40,42 +46,30 @@ beforeEach(() => {
 
 describe('hentOpptjeningLoaderData for inntekt', () => {
   it('henter avvist vurdering, begrunnelse og feil etter asynkron POPP-validering', async () => {
-    const vurdering = {
-      inntekterPerAr: [{ inntektAr: 2020, inntekterPgi: [], inntekterFilformat: [] }],
-    }
     const meldinger = ['Inntektene ble avvist: Ugyldig beløp', 'En annen valideringsfeil']
-    api.hentVurdering.mockResolvedValue({
-      vurdering,
+    const vurdering = {
+      vurdering: payload,
       begrunnelse: 'Feil lønn',
       validering: { feil: meldinger.map(melding => ({ felt: 'inntekterPerAr', melding })) },
-    })
+      vurdertTidspunkt: null,
+      vurdertAvBrukerId: null,
+      vurdertAvBrukerNavn: null,
+    }
+    api.hentVurdering.mockResolvedValue(vurdering)
 
     expect(await hentLoaderData()).toMatchObject({
       vurdering,
-      begrunnelse: 'Feil lønn',
       errors: { _server: meldinger },
-      readOnly: false,
     })
   })
 
-  it.each([null, { vurdering: null, validering: { feil: [] } }])(
-    'viser ingen serverfeil når vurderingen mangler eller ingen valideringsfeil finnes',
-    async vurderingRespons => {
-      api.hentVurdering.mockResolvedValue(vurderingRespons)
+  it('viser ingen serverfeil når vurderingen mangler', async () => {
+    expect(await hentLoaderData()).toMatchObject({ vurdering: null, errors: undefined })
+  })
 
-      expect(await hentLoaderData()).toMatchObject({
-        vurdering: null,
-        errors: undefined,
-        readOnly: false,
-      })
-    },
-  )
-
-  it('beholder read-only ved manglende rolletilgang', async () => {
-    api.hentGrunnlagsdata.mockRejectedValue({ data: { status: 403, title: 'Forbidden' } })
-
-    expect(await hentLoaderData()).toMatchObject({ grunnlag: {}, readOnly: true, errors: undefined })
-    expect(api.hentVurdering).not.toHaveBeenCalled()
+  it('lar aktivitetsruta håndtere manglende rolletilgang', async () => {
+    api.hentGrunnlagsdata.mockRejectedValue(tilgangsfeil)
+    await expect(hentLoaderData()).rejects.toBe(tilgangsfeil)
   })
 
   it('skjuler ikke tekniske feil ved henting av valideringsresultatet', async () => {
@@ -87,15 +81,17 @@ describe('hentOpptjeningLoaderData for inntekt', () => {
 })
 
 describe('lagreOpptjeningVurdering for inntekt', () => {
-  it('sender de berørte årene med begrunnelse', async () => {
-    const payload = {
-      inntekterPerAr: [{ inntektAr: 2020, inntekterPgi: [], inntekterFilformat: [] }],
-    }
-
+  it('sender de berørte årene og begrunnelsen separat og bruker normalisert URL', async () => {
     const result = await lagre(payload)
 
-    expect(api.lagreVurderingOgFortsett).toHaveBeenCalledWith({ ...payload, begrunnelse: 'Feil lønn' })
+    expect(createAktivitetApi).toHaveBeenCalledWith(expect.objectContaining({ url }))
+    expect(api.lagreVurderingOgFortsett).toHaveBeenCalledWith({ data: payload, begrunnelse: 'Feil lønn' })
     expect(result).toBe(redirectResponse)
+  })
+
+  it('lar aktivitetsruta håndtere manglende rolletilgang ved lagring', async () => {
+    api.lagreVurderingOgFortsett.mockRejectedValue(tilgangsfeil)
+    await expect(lagre(payload)).rejects.toBe(tilgangsfeil)
   })
 
   it.each([
