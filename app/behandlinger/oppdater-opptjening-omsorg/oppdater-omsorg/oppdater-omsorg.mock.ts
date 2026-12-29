@@ -12,21 +12,9 @@ const behandling: MockBehandling = {
 
 export default {
   standard: {
-    beskrivelse: 'Ola Nordmann, omsorg for tre barn i 2010–2011, to saker å velge mellom.',
+    beskrivelse: 'Ola Nordmann, omsorg for tre barn i 2010–2011.',
     behandling,
     grunnlag: {
-      saker: [
-        {
-          sakId: 23077283,
-          sakType: 'ALDER',
-          sakStatus: 'LOPENDE',
-        },
-        {
-          sakId: 23077284,
-          sakType: 'UFOREP',
-          sakStatus: 'OPPRETTET',
-        },
-      ],
       opptjeningsGrunnlagDto: {
         fnr: '12345678901',
         omsorgListe: [
@@ -102,13 +90,6 @@ export default {
     beskrivelse: 'Ola Nordmann, omsorgen for 01011012345 i 2010 er slettet: registrert på feil forelder.',
     behandling: { ...behandling, aktivitetStatus: 'FULLFORT' },
     grunnlag: {
-      saker: [
-        {
-          sakId: 23077283,
-          sakType: 'ALDER',
-          sakStatus: 'LOPENDE',
-        },
-      ],
       opptjeningsGrunnlagDto: {
         fnr: '12345678901',
         omsorgListe: [
@@ -167,8 +148,6 @@ export default {
     },
     vurdering: {
       vurdering: {
-        sakId: 23077283,
-        fnr: '12345678901',
         omsorgTilSletting: [
           {
             ar: 2010,
