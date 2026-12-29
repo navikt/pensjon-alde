@@ -37,9 +37,14 @@ export function OppdaterInntekt({
 }: OppdaterInntektProps) {
   const typer = useMemo(() => inntektstyperPerKategori(grunnlag?.inntektstyper), [grunnlag])
   const kodebeskrivelser = useMemo(() => Object.values(typer).flat(), [typer])
+  const lagretVurdering = vurdering?.vurdering
+  const vurderteAr = useMemo(
+    () => lagretVurdering?.inntekterPerAr?.map(({ inntektAr }) => String(inntektAr)) ?? [],
+    [lagretVurdering],
+  )
 
   const { linjer, leggTil, slett, gjenopprett, oppdater } = useLinjeState<InntektLinje>(
-    () => inntektLinjerFraVurdering(grunnlag, vurdering?.vurdering),
+    () => inntektLinjerFraVurdering(grunnlag, lagretVurdering),
     INNTEKT_FELTER,
     beregnInntektStatus,
   )
@@ -69,6 +74,7 @@ export function OppdaterInntekt({
     >
       <InntektSeksjon
         linjer={linjer}
+        vurderteAr={vurderteAr}
         typer={typer}
         feil={feil}
         readOnly={readOnly}
