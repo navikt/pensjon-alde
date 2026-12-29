@@ -29,6 +29,7 @@ import {
 
 interface InntektSeksjonProps {
   linjer: InntektLinjeState[]
+  vurderteAr: string[]
   typer: InntektstyperPerKategori
   feil: Record<string, InntektFeil>
   readOnly: boolean
@@ -44,6 +45,7 @@ const harEndring = (linjer: InntektLinjeState[]) => linjer.some(linje => linje._
 
 export function InntektSeksjon({
   linjer,
+  vurderteAr,
   typer,
   feil,
   readOnly,
@@ -66,7 +68,8 @@ export function InntektSeksjon({
   const visAlleFeil = innsendingsforsok > 0
   const visEndring = !readOnly || harEndring(linjer)
 
-  const grupper = useMemo(() => grupperInntektLinjerPerAr(linjer, ekstraAr), [linjer, ekstraAr])
+  const arUtenLinjer = readOnly ? vurderteAr : ekstraAr
+  const grupper = useMemo(() => grupperInntektLinjerPerAr(linjer, arUtenLinjer), [linjer, arUtenLinjer])
   const arGrupper = grupper.flatMap(({ inntektAr, linjer: linjerForAr }) =>
     inntektAr === null ? [] : [{ inntektAr, linjer: linjerForAr }],
   )
@@ -92,7 +95,8 @@ export function InntektSeksjon({
   const alleAr = arGrupper.map(({ inntektAr }) => inntektAr)
   const linjerIAr = (inntektAr: string) => arGrupper.find(gruppe => gruppe.inntektAr === inntektAr)?.linjer ?? []
   const filtrerteAr = alleAr.filter(inntektAr => inntektAr.startsWith(sok.trim()))
-  const viste = arGrupper.filter(({ inntektAr }) => valgteAr.has(inntektAr))
+  const visteAr = readOnly ? new Set(vurderteAr) : valgteAr
+  const viste = arGrupper.filter(({ inntektAr }) => visteAr.has(inntektAr))
 
   const velgAr = (inntektAr: string, valgt: boolean) =>
     setValgteAr(forrige => {
@@ -238,7 +242,7 @@ export function InntektSeksjon({
             inputMode="numeric"
             options={alleAr}
             filteredOptions={filtrerteAr}
-            selectedOptions={alleAr.filter(inntektAr => valgteAr.has(inntektAr))}
+            selectedOptions={viste.map(({ inntektAr }) => inntektAr)}
             value={sok}
             onChange={verdi => {
               setSok(verdi)

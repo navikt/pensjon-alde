@@ -227,6 +227,40 @@ describe('finnInntektFeil', () => {
     expect(finnInntektFeil([{ ...endret, _status: 'modified' }])).toEqual({})
   })
 
+  it('lar saksbehandler rette en avvist typeendring uten å endre det lagrede 0-beløpet', () => {
+    const grunnlagMedNullbelop: OppdaterInntektGrunnlag = {
+      inntektsoversikt: {
+        inntekterPerAr: [
+          {
+            inntektAr: 2020,
+            inntekterPgi: [{ inntektsType: 'FastlandPgi', belopLoennsinntekt: 500000, belopNaeringsinntekt: 0 }],
+          },
+        ],
+      },
+    }
+    const [original] = inntektLinjerFraVurdering(grunnlagMedNullbelop, null)
+    const endretType = medStatus(endreInntektFelt(original, 'inntektsType', 'SvalbardPgi'), 'modified')
+    const lagretVurdering = byggInntektPayload([endretType])
+    const gjenapnet = inntektLinjerFraVurdering(grunnlagMedNullbelop, lagretVurdering)
+    const korrigert = gjenapnet.map(linje =>
+      linje.inntektsType === 'SvalbardPgi' ? endreInntektFelt(linje, 'belopLoennsinntekt', '510000') : linje,
+    )
+
+    const feil = finnInntektFeil(korrigert)
+    expect(feil).toEqual({})
+    const oppsummering = byggInntektEndringSummary(korrigert, typer, feil)
+    expect(oppsummering.nye).toHaveLength(1)
+    expect(oppsummering.slettede).toHaveLength(1)
+    expect(byggInntektPayload(korrigert).inntekterPerAr?.[0].inntekterPgi).toMatchObject([
+      { inntektsType: 'SvalbardPgi', belopLoennsinntekt: 510000, belopNaeringsinntekt: 0 },
+    ])
+
+    const medNyttNullbelop = korrigert.map(linje =>
+      linje.inntektsType === 'SvalbardPgi' ? endreInntektFelt(linje, 'belopLoennsinntekt', '0') : linje,
+    )
+    expect(Object.values(finnInntektFeil(medNyttNullbelop))).toEqual([{ belopLoennsinntekt: 'Lønn kan ikke være 0' }])
+  })
+
   it('avviser samme type to ganger i samme år og kategori', () => {
     const ny = { ...nyInntektLinje('pgi', 'FastlandPgi'), inntektAr: '2020', belopLoennsinntekt: '1' }
     const feil = finnInntektFeil([...inntektLinjerFraVurdering(grunnlag, null), ny])

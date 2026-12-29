@@ -142,6 +142,27 @@ describe('OppdaterInntekt', () => {
     expect(html).not.toContain('<form')
   })
 
+  it('viser vurderte år i skrivebeskyttet visning selv når de er uendret eller uten linjer', () => {
+    const html = render(true, {
+      inntekterPerAr: [
+        {
+          inntektAr: 2020,
+          inntekterPgi: [{ inntektsType: 'FastlandPgi', belopLoennsinntekt: 500000 }],
+          inntekterFilformat: [{ inntektsType: 'Innenlandsinntekt', belopLoenn: 480000 }],
+        },
+        { inntektAr: 2022, inntekterPgi: [], inntekterFilformat: [] },
+      ],
+    })
+
+    expect(html).toContain('Inntektsår 2020')
+    expect(html).toContain('500 000 kr')
+    expect(html).toContain('Inntektsår 2022')
+    expect(html).toContain('Ingen inntekter registrert for året.')
+    expect(html).not.toContain('Inntektsår 2019')
+    expect(html).not.toContain('Inntektsår 2021')
+    expect(html).not.toContain('Oppsummering av endringer')
+  })
+
   it('viser lagrede endringer i read-only selv om de ikke ville bestått utkastvalideringen', () => {
     const html = render(true, {
       ...vurdering,
