@@ -59,7 +59,7 @@ test.describe('oppdater opptjening – omsorg', () => {
     await expect(page.getByText('Ingen endringer', { exact: true })).toBeVisible()
   })
 
-  test('lagrer en sletting uten å velge sak', async ({ page }) => {
+  test('sender slettede omsorgslinjer til lagring', async ({ page }) => {
     await goto(page, SKJEMA.omsorg)
 
     const main = page.getByRole('main')
@@ -102,7 +102,7 @@ test.describe('oppdater opptjening – attestering', () => {
     ).toBeVisible()
   })
 
-  test('lenker til behandlingens sak fra toppbaren uten saksvalg i vurderingen', async ({ page }) => {
+  test('lenker til behandlingens sak fra toppbaren', async ({ page }) => {
     await goto(page, ATTESTERING.omsorg)
 
     const behandlingId = Number(new URL(page.url()).pathname.split('/')[2])
