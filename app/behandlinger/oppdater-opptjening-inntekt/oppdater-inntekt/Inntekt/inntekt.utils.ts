@@ -27,6 +27,7 @@ export type InntektLinjeState = InntektLinje & {
   _id: string
   _status: LinjeStatus
   _original: InntektLinje | null
+  _lagret?: InntektLinje
   _gruppeAr?: string
 }
 
@@ -176,7 +177,7 @@ export function inntektLinjerFraVurdering(
     if (treff === -1) return { ...original, ...felles, _status: 'deleted' }
 
     const [ny] = nyeForAr.splice(treff, 1)
-    const linje: InntektLinjeState = { ...ny, ...felles, _status: 'original' }
+    const linje: InntektLinjeState = { ...ny, ...felles, _lagret: ny, _status: 'original' }
     return { ...linje, _status: beregnInntektStatus(linje) }
   })
 
@@ -186,6 +187,7 @@ export function inntektLinjerFraVurdering(
       _id: `inntekt-ny-${i}`,
       _status: 'new',
       _original: null,
+      _lagret: linje,
       _gruppeAr: linje.inntektAr,
     }),
   )
@@ -341,7 +343,11 @@ export function finnInntektFeil(linjer: InntektLinjeState[]): Record<string, Inn
       const verdi = (linje[felt] ?? '').replace(/\s/g, '')
       if (verdi && !BELOP_REGEX.test(verdi)) settFeil(linje._id, felt, `${label} må være et helt kronebeløp`)
       else if (verdi && !Number.isSafeInteger(Number(verdi))) settFeil(linje._id, felt, `${label} har for mange siffer`)
-      else if (parseBelop(verdi) === 0 && kanoniskBelop(linje[felt]) !== kanoniskBelop(linje._original?.[felt])) {
+      else if (
+        parseBelop(verdi) === 0 &&
+        kanoniskBelop(linje._original?.[felt]) !== 0 &&
+        kanoniskBelop(linje._lagret?.[felt]) !== 0
+      ) {
         settFeil(linje._id, felt, `${label} kan ikke være 0`)
       }
     }
