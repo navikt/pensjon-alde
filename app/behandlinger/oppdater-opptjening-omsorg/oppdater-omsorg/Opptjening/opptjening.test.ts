@@ -50,11 +50,11 @@ function fakeApi(overrides: Partial<Record<'lagreVurdering', unknown>> = {}) {
 }
 
 const omsorgTilSletting = [{ ar: 2020, omsorgType: 'OMS_BARN' }]
-const gyldigPayload = JSON.stringify({ fnr: '12345678901', omsorgTilSletting })
+const gyldigPayload = JSON.stringify({ omsorgTilSletting })
 
 function requestMedFormData(fields: Record<string, string>): Request {
   const formData = new FormData()
-  for (const [key, value] of Object.entries({ sakId: '999', ...fields })) {
+  for (const [key, value] of Object.entries(fields)) {
     formData.set(key, value)
   }
   return new Request('http://localhost/aktivitet', { method: 'POST', body: formData })
@@ -252,7 +252,7 @@ describe('lagreOpptjeningVurdering', () => {
 
   it.each([
     ['tomt objekt', {}],
-    ['tom omsorgTilSletting-liste', { fnr: '12345678901', omsorgTilSletting: [] }],
+    ['tom omsorgTilSletting-liste', { omsorgTilSletting: [] }],
     ['null', null],
     ['array', []],
     ['tall', 42],
@@ -268,42 +268,14 @@ describe('lagreOpptjeningVurdering', () => {
     expect(api.lagreVurdering).not.toHaveBeenCalled()
   })
 
-  it('inkluderer sakId i vurderingen når det er sendt inn', async () => {
+  it('sender bare slettelinjene når klienten også oppgir sakId og fnr', async () => {
     const api = fakeApi()
     vi.mocked(createAktivitetApi).mockReturnValue(api as never)
 
-    await lagre(requestMedFormData({ payload: gyldigPayload, sakId: '999' }))
+    const payload = JSON.stringify({ sakId: 123, fnr: '12345678901', omsorgTilSletting })
+    await lagre(requestMedFormData({ payload, sakId: '999' }))
 
-    expect(api.lagreVurdering).toHaveBeenCalledWith(
-      expect.objectContaining({ data: expect.objectContaining({ sakId: 999 }) }),
-    )
-  })
-
-  it('krever sakId når vurderingen lagres', async () => {
-    const api = fakeApi()
-    vi.mocked(createAktivitetApi).mockReturnValue(api as never)
-
-    const result = await lagre(requestMedFormData({ payload: gyldigPayload, sakId: '' }))
-
-    expect(assertDataResult(result)).toMatchObject({ data: { errors: { _form: 'Mangler sakId' } } })
-    expect(api.lagreVurdering).not.toHaveBeenCalled()
-  })
-
-  it('sender Omsorg-data i lagreVurdering med sakId, fnr og flat omsorgTilSletting-liste', async () => {
-    const api = fakeApi()
-    vi.mocked(createAktivitetApi).mockReturnValue(api as never)
-    const omsorg = { ar: 2020, omsorgType: 'OMS_BARN' }
-
-    await lagre(
-      requestMedFormData({
-        payload: JSON.stringify({ fnr: '12345678901', omsorgTilSletting: [omsorg] }),
-        sakId: '999',
-      }),
-    )
-
-    expect(api.lagreVurdering).toHaveBeenCalledWith({
-      data: { sakId: 999, fnr: '12345678901', omsorgTilSletting: [omsorg] },
-    })
+    expect(api.lagreVurdering).toHaveBeenCalledWith({ data: { omsorgTilSletting }, begrunnelse: undefined })
   })
 
   it('sender begrunnelse til lagreVurdering når den er fylt ut', async () => {
@@ -313,7 +285,7 @@ describe('lagreOpptjeningVurdering', () => {
     await lagre(requestMedFormData({ payload: gyldigPayload, begrunnelse: '  Feilregistrert  ' }))
 
     expect(api.lagreVurdering).toHaveBeenCalledWith({
-      data: { sakId: 999, fnr: '12345678901', omsorgTilSletting },
+      data: { omsorgTilSletting },
       begrunnelse: 'Feilregistrert',
     })
   })
