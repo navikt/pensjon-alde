@@ -79,7 +79,7 @@
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitest/coverage-v8": "5.1.2",
-    "glob": "^15.0.3",
+    "glob": "^15.0.10",
     "lefthook": "^2.3.3",
     "msw": "^3.0.10",
     "playwright": "1.66.0",
