@@ -81,7 +81,7 @@
     "@vitest/coverage-v8": "5.1.2",
     "glob": "^15.0.10",
     "lefthook": "^2.3.3",
-    "msw": "^3.0.10",
+    "msw": "^3.0.13",
     "playwright": "1.66.0",
     "react-router-devtools": "^6.2.3",
     "storybook": "^11.0.7",
