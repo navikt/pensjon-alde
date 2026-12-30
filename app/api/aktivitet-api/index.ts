@@ -41,12 +41,15 @@ export function createAktivitetApi<A extends AktivitetTyper = AktivitetTyper>({
   const hentVurdering = <T = A['vurdering']>() => api.hentVurdering<T>()
 
   const lagreVurdering = <T = A['vurdering']>(innsending: VurderingInnsending<T>) => api.lagreVurdering(innsending)
+  const lagreForeløpigVurdering = <T = A['vurdering']>(innsending: VurderingInnsending<T>) =>
+    api.lagreForeløpigVurdering(innsending)
 
   return {
     ...api,
     hentGrunnlagsdata,
     hentVurdering,
     lagreVurdering,
+    lagreForeløpigVurdering,
     lagreVurderingOgFortsett,
   }
 }

@@ -118,6 +118,11 @@ describe('lagreVurdering', () => {
     await api().lagreVurdering({ data: { a: 1 }, begrunnelse: '' })
     expect(body()).toEqual({ data: { a: 1 }, begrunnelse: null })
   })
+
+  it('markerer foreløpig lagring', async () => {
+    await api().lagreForeløpigVurdering({ data: { a: 1 } })
+    expect(body()).toEqual({ data: { a: 1 }, begrunnelse: null, foreløpig: true })
+  })
 })
 
 describe('hentGrunnlagsdata', () => {

@@ -6,24 +6,42 @@ import {
   BehandlingStatus,
 } from '~/types/behandling'
 
-export function finnAktivitetSomSkalVises(aktiviteter: AktivitetDTO[]): AktivitetDTO | undefined {
-  const erAktivOgVenter = (aktivitet: AktivitetDTO) =>
+function erAktivOgVenter(aktivitet: AktivitetDTO): boolean {
+  return (
     !aktivitet.behandletFerdigMaskinelt &&
     (aktivitet.status === AktivitetStatus.UNDER_BEHANDLING ||
       aktivitet.status === AktivitetStatus.FEILET ||
       aktivitet.status === AktivitetStatus.OPPRETTET)
+  )
+}
 
+export function finnAktivitetSomSkalVises(aktiviteter: AktivitetDTO[]): AktivitetDTO | undefined {
   return (
     aktiviteter.find(aktivitet => erAktivOgVenter(aktivitet) && aktivitet.handlerName && aktivitet.friendlyName) ??
     aktiviteter.find(aktivitet => erAktivOgVenter(aktivitet) && aktivitet.handlerName)
   )
 }
 
+/**
+ * Om saksbehandler skal bli stående på aktiviteten. Det gjelder den første åpne aktiviteten, og også en senere åpen
+ * aktivitet som maskinen nettopp har kjørt og avvist (saksbehandler kan ha flere aktiviteter under arbeid og bytte
+ * mellom dem i stegviseren).
+ */
 export function venterSaksbehandlerPaAktivitet(behandling: BehandlingDTO, aktivitetId: string): boolean {
+  if (
+    behandling.status === BehandlingStatus.FEILENDE ||
+    behandling.aldeBehandlingStatus !== AldeBehandlingStatus.VENTER_SAKSBEHANDLER
+  ) {
+    return false
+  }
+  if (finnAktivitetSomSkalVises(behandling.aktiviteter)?.aktivitetId.toString() === aktivitetId) return true
+
+  const aktivitet = behandling.aktiviteter.find(a => a.aktivitetId.toString() === aktivitetId)
   return (
-    behandling.status !== BehandlingStatus.FEILENDE &&
-    behandling.aldeBehandlingStatus === AldeBehandlingStatus.VENTER_SAKSBEHANDLER &&
-    finnAktivitetSomSkalVises(behandling.aktiviteter)?.aktivitetId.toString() === aktivitetId
+    aktivitet !== undefined &&
+    !!aktivitet.handlerName &&
+    erAktivOgVenter(aktivitet) &&
+    behandling.sisteKjoring?.aktivitetId?.toString() === aktivitetId
   )
 }
 

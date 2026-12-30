@@ -1,0 +1,18 @@
+/*
+ * Ytre ramme rundt alle aktiviteter. Ligger her (og ikke i AktivitetVurderingLayout) fordi
+ * aktiviteter som ikke bruker den layouten (f.eks. registrere trygdetid) ellers mister
+ * paddingen når klienten hydrerer.
+ */
+.aktivitet {
+  --aktivitet-gutter: var(--ax-space-16);
+
+  display: flex;
+  flex-direction: column;
+  padding-inline-start: var(--aktivitet-gutter);
+}
+
+@media (min-width: 1024px) {
+  .aktivitet {
+    --aktivitet-gutter: var(--ax-space-48);
+  }
+}
