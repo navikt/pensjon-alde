@@ -36,7 +36,7 @@
     "prepare": "lefthook install"
   },
   "dependencies": {
-    "@conform-to/react": "^1.21.4",
+    "@conform-to/react": "^1.21.5",
     "@conform-to/zod": "^1.21.4",
     "@grafana/faro-web-sdk": "^2.18.0",
     "@grafana/faro-web-tracing": "^2.18.0",

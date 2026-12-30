@@ -169,8 +169,8 @@ importers:
   .:
     dependencies:
       '@conform-to/react':
-        specifier: ^1.21.4
-        version: 1.21.4(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: ^1.21.5
+        version: 1.21.5(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@conform-to/zod':
         specifier: ^1.21.4
         version: 1.21.4(zod@4.6.7)
@@ -481,8 +481,11 @@ packages:
   '@conform-to/dom@1.21.4':
     resolution: {integrity: sha512-PuahPkUmr1LaQu5Rsuls8xtmiWujz6bVERvRbFW1ILVq8Pg0ub5ubBqNSQGS7FOFbhvB3vqdHeMwbLcocAiwEg==}
 
-  '@conform-to/react@1.21.4':
-    resolution: {integrity: sha512-T0mwZceg7hIpx+kSlPscF6834W6uOIdv5CUmDh3EbrfKvUJuC/DwBUA4N5nh6BjehHXvRIq0au9JDRR+I30Ogw==}
+  '@conform-to/dom@1.21.5':
+    resolution: {integrity: sha512-HMQ4Jt0sg7K4puW/JFCDBqahHz3+INAbmyGSMs0BrPDFpzHAfwl6AhbqZztrZjefTopDlTFnXvMFgIHrmfwJyg==}
+
+  '@conform-to/react@1.21.5':
+    resolution: {integrity: sha512-gRsqCNswfUgFhU28TpV+LSTKbYmWiqCS2u7G+WulZdD4elcaDEyFQxTMk3edsKlHzth0Gf0KEItrNQ1+ac231w==}
     peerDependencies:
       react: '>=18'
       react-dom: '>=18'
@@ -3753,9 +3756,11 @@ snapshots:
 
   '@conform-to/dom@1.21.4': {}
 
-  '@conform-to/react@1.21.4(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@conform-to/dom@1.21.5': {}
+
+  '@conform-to/react@1.21.5(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
-      '@conform-to/dom': 1.21.4
+      '@conform-to/dom': 1.21.5
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
 
