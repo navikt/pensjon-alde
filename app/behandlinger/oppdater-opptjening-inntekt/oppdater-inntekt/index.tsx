@@ -31,7 +31,11 @@ export default function OppdaterInntektRoute({ loaderData, actionData }: Route.C
 
   return (
     <OppdaterInntekt
-      key={aktivitet.aktivitetId}
+      key={JSON.stringify([
+        aktivitet.aktivitetId,
+        readOnly,
+        vurdering ? [vurdering.vurdering, vurdering.begrunnelse, vurdering.vurdertTidspunkt] : null,
+      ])}
       readOnly={readOnly}
       grunnlag={grunnlag}
       vurdering={vurdering}
