@@ -1,4 +1,4 @@
-import { BodyShort, Label, List, VStack } from '@navikt/ds-react'
+import { BodyShort, VStack } from '@navikt/ds-react'
 import { type EndringSummary, harEndringer } from './opptjening.utils'
 
 interface EndringsOppsummeringProps {
@@ -9,45 +9,45 @@ export const EndringsOppsummering = ({ summary }: EndringsOppsummeringProps) => 
   <VStack gap="space-12">
     {harEndringer(summary) || <BodyShort>Ingen endringer</BodyShort>}
     {summary.nye.length > 0 && (
-      <VStack gap="space-4">
-        <Label as="p">Nye linjer ({summary.nye.length})</Label>
-        <List size="small">
+      <div>
+        <strong>Nye linjer ({summary.nye.length})</strong>
+        <ul>
           {summary.nye.map(item => (
-            <List.Item key={item.id}>{item.label}</List.Item>
+            <li key={item.id}>{item.label}</li>
           ))}
-        </List>
-      </VStack>
+        </ul>
+      </div>
     )}
 
     {summary.endrede.length > 0 && (
-      <VStack gap="space-4">
-        <Label as="p">Endrede linjer ({summary.endrede.length})</Label>
-        <List size="small">
+      <div>
+        <strong>Endrede linjer ({summary.endrede.length})</strong>
+        <ul>
           {summary.endrede.map(item => (
-            <List.Item key={item.id}>
+            <li key={item.id}>
               {item.label}
               {item.endringer && item.endringer.length > 0 && (
-                <List size="small">
+                <ul>
                   {item.endringer.map(e => (
-                    <List.Item key={e}>{e}</List.Item>
+                    <li key={e}>{e}</li>
                   ))}
-                </List>
+                </ul>
               )}
-            </List.Item>
+            </li>
           ))}
-        </List>
-      </VStack>
+        </ul>
+      </div>
     )}
 
     {summary.slettede.length > 0 && (
-      <VStack gap="space-4">
-        <Label as="p">Slettede linjer ({summary.slettede.length})</Label>
-        <List size="small">
+      <div>
+        <strong>Slettede linjer ({summary.slettede.length})</strong>
+        <ul>
           {summary.slettede.map(item => (
-            <List.Item key={item.id}>{item.label}</List.Item>
+            <li key={item.id}>{item.label}</li>
           ))}
-        </List>
-      </VStack>
+        </ul>
+      </div>
     )}
   </VStack>
 )
