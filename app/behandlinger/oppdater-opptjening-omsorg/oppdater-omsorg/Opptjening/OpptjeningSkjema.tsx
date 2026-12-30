@@ -7,12 +7,12 @@ import styles from '~/common.module.css'
 import BegrunnelseField from '~/components/shared/BegrunnelseField'
 import { useIsSubmitting } from '~/hooks/use-is-submitting'
 import { EndringsOppsummering } from './EndringsOppsummering'
-import type { ActionErrors, OpptjeningstyperResponse, OpptjeningTypeKode } from './opptjening.types'
+import type { ActionErrors, OpptjeningstyperResponse } from './opptjening.types'
 import { type EndringSummary, harEndringer as harEndringerISummary, oversettKoderIMelding } from './opptjening.utils'
 
 interface OpptjeningSkjemaProps {
   tittel: string
-  opptjeningstyper: OpptjeningstyperResponse | OpptjeningTypeKode[]
+  opptjeningstyper: OpptjeningstyperResponse
   readOnly: boolean
   errors?: ActionErrors
   endringSummary: EndringSummary
